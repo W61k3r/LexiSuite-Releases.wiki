@@ -2,24 +2,31 @@
 
 Use **Overview** for the node summary, **Help** for offline instructions, **Find a feature** to search registered controls, and **Guided tasks** for operator workflows. Every link opens a Panel page, not an external search.
 
-## One navigation for every page
+## Tabs on top, drop-down menus and sub-tabs
 
-At `/` and `/rust/...`, the Panel uses a single shared frame. **Overview** leads back to Home and each registered destination appears once in **Primary navigation**, grouped by the operator's task:
+The Panel is the classic Panel page at `/`. Its tabs run across the top, and each tab opens a drop-down menu of its
+pages; the tab that is open shows the same pages as a row of sub-tabs under the bar. Every page opens inside this
+frame, so the header, instance bar and tabs stay the same wherever you are.
 
-| Group | Where to look |
+| Tab | Pages |
 | --- | --- |
-| **Chat** | Conversations and chat settings |
-| **Models** | Model files, downloads and library |
-| **Run** | Instances, serving, engine and decision controls |
-| **Tune** | Fit, optimization, training, token pruning |
-| **Measure** | Benchmarks, evaluations, statistics and measurements |
-| **System** | Access, network, storage, power, updates, devices and files |
-| **Fleet** | Enrolled remote nodes and campaigns |
-| **Help** | Overview, Search, Help and Guided tasks |
+| **Status** | Overview, Statistics, Crashes, Chat, Chat workspace, My chat settings, Chat administration, Alerts, Notifications |
+| **Models** | Models, Download, Templates, Fit, Builds, Model library, Model modalities, Lexification, Storage cache |
+| **Run** | Parameters, Workload, LexiEngine, Engines, Llama engine, Inference plane, Decisions, Speculation, images, video and audio, speech synthesis, transcription, video generation, API |
+| **Optimize** | Optimize, Bench, GPU Tuning, GPU, Validate, Monitor, Benchmark comparison, Backend tuning, Training, Abliteration lab |
+| **Fleet** | Fleet, Fleet sync, Multi-node, Fleet links |
+| **Files** | The file manager |
+| **System** | Network, Storage, Users & access, Power options, Diagnostics, Logs, Terminal, System overview, Firewall, Updates, Time, Services, Hardware & drivers, Backup & recovery, Security, VM hosting, Passwords, Guard and policies, LexiOS, Installers & USB, Branding, Attestation, Administration hub |
+| **Help** | Help, Guided tasks, Find a feature |
 
-Use the group headings to expand or collapse destinations with the keyboard or pointer. The navigation is responsive at narrow widths and does not rely on JavaScript. A link means that the page is discoverable, not that its operation is permitted or its hardware is available; permission checks still run on the owning route. Previously separate **System** sub-navigation is now integrated in the **System** group.
+Hover or click a tab to open its menu; with the keyboard, focus a tab and press the down arrow, and Escape closes the
+menu. Clicking a tab opens its first page. A page is listed only where it exists on this machine, and administration
+pages only for administrators; a link means that the page is discoverable, not that its operation is permitted or its
+hardware is available, because permission checks still run on the owning route. An old address of a page that only
+repeated a classic tab (for example `/rust/files` or `/rust/parameters`) opens the classic tab. Pages not in a menu
+are reached from the pages that link to them, from **System overview**, and from **Find a feature**.
 
-**Search features, settings and tasks** submits a read-only search to `/rust/search`. It searches registry names, tooltips, native paths, API descriptions and command descriptions, and also guided-task titles and summaries. Administrative tasks do not appear in results for viewers. Select a result to open its real page or guided task. A direct `/rust/help/features` registry finder is also available.
+**Find a feature** submits a read-only search to `/rust/search`. It searches registry names, tooltips, native paths, API descriptions and command descriptions, and also guided-task titles and summaries. Administrative tasks do not appear in results for viewers. Select a result to open its real page or guided task. A direct `/rust/help/features` registry finder is also available.
 
 ## Help topics and feature search
 

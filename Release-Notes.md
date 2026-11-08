@@ -4,6 +4,12 @@
 
 ## USB images described in the supplied release context
 
+### `c4ce6d8` — Secure Boot development image (November 8, 2026, evening)
+
+- File: **`LexiSuite-c4ce6d8-secureboot-dev.img.xz`**, with its **`.img.xz.sha256`** and the decompressed **`.img.sha256`**. Passed the VM qualification: LexiKernel first and second start, rollback variable creation, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model without PCID, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
+- New since `1c5fa3c`: the classic Panel page is the Panel again, with tabs on top, drop-down menus and sub-tabs ([Panel Navigation and Help](Panel-Navigation-and-Help)). Pages that existed only in the 11/07 interface open inside the classic frame, and old addresses of pages that only repeated a classic tab open the classic tab.
+- The full gate set passed on its source commit. Not yet booted on the Ryzen desktop where the earlier images stopped.
+
 ### `1c5fa3c` — Secure Boot development test image (November 8, 2026)
 
 - Test image of the 11/08 source, not a published release. Passed the VM qualification: LexiKernel first and second start, rollback variable creation, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model without PCID, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
