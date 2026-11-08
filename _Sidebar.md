@@ -1,0 +1,53 @@
+## Welcome and installation
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [Install from USB](Install-From-USB)
+- [First Boot](First-Boot)
+- [Secure Boot](Secure-Boot)
+- [Kernels](Kernels)
+- [Hardware](Hardware)
+
+## Using the Panel
+- [Overview / Home](Panel-Overview)
+- [Search and grouped navigation](Panel-Navigation-and-Help)
+- [Models](Panel-Models)
+- [Instances](Panel-Instances)
+- [LexiChat](Panel-LexiChat)
+- [Builds and Engines](Panel-Builds-and-Engines)
+- [Optimizer](Panel-Optimizer)
+- [Fit Lab](Panel-Fit-Lab)
+- [Benchmarks and Evals](Panel-Benchmarks-and-Evals)
+- [Training](Panel-Training)
+- [Decisions](Panel-Decisions)
+- [TokenGate](Panel-TokenGate)
+- [Inference Fabric](Panel-Inference-Fabric)
+- [Media Generation](Panel-Media-Generation)
+- [Agents and MCP](Panel-Agents-and-MCP)
+
+## Operating the appliance
+- [Power and Hardware](Panel-Power-and-Hardware)
+- [Network and Access](Panel-Network-and-Access)
+- [Storage, Backup and Updates](Panel-Storage-Backup-Updates)
+- [Files, Terminal and Passwords](Panel-Files-Terminal-Passwords)
+- [Diagnostics](Panel-Diagnostics)
+- [Fleet](Panel-Fleet)
+- [Virtual Machines](Panel-Virtual-Machines)
+- [LexiOS and Secure Boot](Panel-LexiOS-and-Secure-Boot)
+- [macOS](Panel-macOS)
+
+## APIs and reference
+- [Panel API](Panel-API)
+- [OpenAI-compatible API](API-OpenAI-Compatible)
+- [Anthropic Messages API](API-Anthropic-Messages)
+- [Embeddings API](API-Embeddings)
+- [Typed Decisions API](API-Typed-Decisions)
+- [Guided Tasks](Reference-Guided-Tasks)
+- [Panel Feature Reference](Reference-Panel-Features)
+
+## Evidence, policy and help
+- [Benchmarks](Benchmarks)
+- [Security](Security)
+- [Troubleshooting](Troubleshooting)
+- [FAQ](FAQ)
+- [Licence](Licence)
+- [Release Notes](Release-Notes)

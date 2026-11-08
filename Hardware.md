@@ -1,0 +1,55 @@
+# Hardware compatibility
+
+**Outcome:** Choose the Linux or LexiKernel boot entry using measured evidence, not the mere presence of a driver in the source tree. The development USB image targets **x86-64 UEFI** hardware, a bootable USB device of **8 GB or more** and a supported network path.
+
+## Inference GPU evidence
+
+| GPU | Engine lane | Evidence and boundary |
+|---|---|---|
+| **Radeon RX 7900 XTX** | Vulkan | Primary measured card. On a Linux 7.3 benchmark host with a 291 W cap, Qwen3.8 27B results are in [Benchmarks](Benchmarks). Also used on LexiOS from USB for the 1.7B test. |
+| **GeForce RTX 2060** | CUDA | Supported engine lane; **not re-measured on the November 2026 benchmark commit**. |
+| **Intel UHD 630 / Gen9** | Vulkan | Engine runs using the Intel ANV Vulkan implementation; no claimed contemporary performance table. |
+
+The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and available GPU memory will vary with model and system. Device capability probing and model-fit planning are available in [Instances](Panel-Instances), [Power and Hardware](Panel-Power-and-Hardware) and [Fit Lab](Panel-Fit-Lab). A supported GPU on Linux **does not imply a working native LexiKernel GPU driver**.
+
+## LexiKernel platform prerequisites
+
+- x86-64 hardware with **IOMMU enabled and functioning**: Intel **VT-d** or AMD **AMD-Vi**. LexiKernel refuses to boot without this isolation capability.
+- **xHCI USB** for the boot/storage path. The current boot medium is USB; image installation does not require writing an internal disk.
+- A supported **connected network adapter**; the physical device family and revision matter. No network link means remote Panel access will not succeed.
+- Secure Boot, if enabled, requires the **`051033e` development certificate** appended to firmware `db`. Physical Secure Boot boot has not yet been confirmed.
+
+## LexiKernel device and driver evidence
+
+| Device / driver family | Reported coverage | Validation scope |
+|---|---|---|
+| Intel e1000, e1000e, igb | Ethernet | Virtual-machine tests with Intel and AMD IOMMU modes; load tested. |
+| Intel I219 | Ethernet | **Physical ThinkPad P71**, network brought up and Panel served (Nov 3, 2026). |
+| Intel I225 (igc) | Ethernet | Written, **not run on hardware**. |
+| Virtio network / block | Virtual I/O | VM tested with both IOMMU types. |
+| USB CDC ECM / NCM Ethernet | USB networking | ECM tested with emulated USB network device; **NCM not hardware-tested**. |
+| Realtek RTL8125B 2.5G, RTL8168/8169 | Ethernet | Emulated/unit tests only; **no physical-chip validation**. RTL8125B rejects unsupported chip revisions. |
+| xHCI and USB mass storage | USB host / media | **Physical ThinkPad P71** boot and storage test (Nov 3, 2026). |
+| NVMe / AHCI | Storage | VM tested; no broad physical-device compatibility claim. |
+| Native AMD Navi 31 (RDNA3) GPU | Compute / memory / reset / render-node components | Mock and kernel test suites passed; **no physical GPU validation**, native Vulkan unavailable. GPU work uses a Linux driver-domain guest. |
+
+The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. LexiKernel's first physical AMD Secure Boot boot and RTL8125B hardware validation remain open.
+
+## Boot decision and inventory
+
+1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; image `051033e` uses **7.4-rc1**. Earlier testing media had Linux 7.3.
+2. For **1 LexiKernel**, check IOMMU and supported USB/networking in firmware and local device documentation *before* boot. If the kernel refuses unsupported hardware, do not disable protection simply to reach the Panel.
+3. After boot, consult **System / Hardware** and **Power** for available telemetry; compare selected GPU and memory against the intended GGUF and context. [Fit Lab](Panel-Fit-Lab) can estimate whether a quantization fits.
+4. Record successful kernel, device model/revision, engine lane and any **unavailable** status when reporting a compatibility problem. A missing telemetry counter is not a zero reading.
+
+## Device controls
+
+| Choice / control | Consequence |
+|---|---|
+| **Firmware VT-d / AMD-Vi** | Enables DMA translation required by LexiKernel; lack of it blocks boot. |
+| **Kernel choice: Linux 7.4 / LexiKernel** | Changes driver and system service coverage without changing hardware. |
+| **Instance device selector** | Assigns CPU, a specific GPU or a supported multi-device configuration to that instance. |
+| **Power / Hardware telemetry** | Displays supported counters; an unsupported LexiKernel readout must not be treated as measured data. |
+| **Model fit / quantization planner** | Estimates memory needs; it does not prove real-hardware stability or quality. |
+
+See [Kernels](Kernels), [Benchmarks](Benchmarks), [Troubleshooting](Troubleshooting) and [Release Notes](Release-Notes).

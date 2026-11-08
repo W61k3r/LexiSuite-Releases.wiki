@@ -1,0 +1,103 @@
+# Release notes and development image history
+
+**Outcome:** Find what changed, which build the instructions describe and what has actually been tested. LexiSuite is in **active development**, not a generally available, production-qualified release. Versioned Panel changelog entries and USB image revisions are **different release streams**; an image name should not be mistaken for a Panel package version.
+
+## USB images described in the supplied release context
+
+### `051033e` — Secure Boot development image (status November 7, 2026)
+
+- File: **`LexiSuite-051033e-secureboot-dev.img.xz`**; published under the **`LexiSuitet6`** release entry. Verify with its matching **`.img.xz.sha256`**; decompressed **`.img.sha256`** is separately provided.
+- Boot menu: **1 LexiKernel** or **2 LexiOS on Linux 7.4** (actual kernel **7.4-rc1**). Both are development-signed with the LexiSuite owner certificate; Secure Boot requires owner certificate **append** to `db`.
+- Verified in a **virtual machine** from unenrolled Secure Boot: both boot paths, LexiKernel first-boot anti-rollback-variable creation and reuse, AMD-IOMMU path and refusals of unenrolled/tampered kernel/tampered rollback material. **Physical Secure Boot boot remains unverified.**
+- The `LEXIDATA` partition/filesystem grows to fill the USB stick at first boot; this was later confirmed on a **physical stick** as well as in a VM.
+- Browser audits fixed issues in System, storage, model upload, start-at-boot, engine-start errors, chat initialization and Secure Boot status. Known LexiKernel limits include CPU/storage measurement and one intermittent freeze after console appearance.
+- Development appliance ships **no models**; CPU/Vulkan upstream runtime on LexiOS passed referenced CPU/GPU text parity tests, with HTTPS downloads validating certificates.
+- The native LexiKernel Navi 31 GPU driver remains **software/mock-tested only**; production and physical hardware GPU qualification not claimed. [Read the full status](Hardware).
+
+### Earlier `LexiSuite-testing.img.xz` — Linux 7.3 testing image (context dated November 4, 2026)
+
+- Booted LexiKernel and LexiOS **Linux 7.3** from one image. A 32 GiB virtual disk expanded its data partition successfully on both kernels; at the time physical-stick expansion was **not yet verified** (the later `051033e` status above supersedes this gap).
+- Signed with a development owner key; initial instructions warned that an unenrolled key would prevent Secure Boot LexiKernel startup.
+- Physical Intel laptop boot brought up networking, the console and Panel. Native AMD GPU remained untested; the driver-domain guest provided GPU access under LexiKernel.
+- Performance claims for the earlier engine build were superseded by the later [benchmark record](Benchmarks); do not treat the Linux 7.3 image results as Linux 7.4 image results.
+- Legacy checksum label **`SHA256SUMS`** belongs to this earlier image's release entry, not automatically to `051033e`.
+
+## Panel version history from the checked-in changelog
+
+The following are dated **October 4–6, 2026** in the source changelog. They describe changes in Panel/engine and release packaging, **not additional tested USB images**.
+
+### 2.8.0-rc.2 — October 6, 2026 (private testing candidate)
+
+- Integrated 24 performance batches across Panel, engine and OS integration; Responses API composition, GPU residency and scheduling interfaces, benchmark components and capability-guided controls.
+- Fixed subset-logits handling, optimizer restoration/promotion safeguards, secret handling and packaging integration.
+- Explicit release gates still open: accelerator factories, full GPU graph dispatch and physical-appliance qualification; unavailable operations must fail explicitly.
+
+### 2.8.0-rc.1 — October 6, 2026 (testing candidate)
+
+- Added bundled CPU reference runtime, engine catalog and validated separate-instance launch, with before/after binary backup.
+- Added model-share cache, platform planning, runtime capability probes, maintenance windows and guarded integration/test coverage.
+- Public qualification remained gated on physical inference, model parity and soak evidence; candidate is not a general-availability declaration.
+
+### 2.7.0 — October 5, 2026
+
+- Notifications, backup/diff and restore, model library integrity and cleanup, fleet model synchronization, maintenance windows, signed LexiOS evidence and network-share storage locations.
+- Added scoped expiring/rotatable tokens and route-derived API discovery, observability, measured tests and configuration-transfer tooling.
+- Added guarded network/storage operations with rollback planning and explicit privileged controls.
+
+### 2.6.0 — October 5, 2026
+
+- Reworked network changes around reviewed **apply / confirm / revert** workflows; added fleet link measurements and crash evidence.
+- Added read-only/native Rust views for Status, Bench, Optimize, GPU/Power, Models, Builds, Files, Access/Fleet and related sections; privileged operations kept their confirmations.
+- Added per-instance metrics, bounded telemetry and appliance protocol-v0 integration with explicit Linux fallbacks.
+
+### 2.5.0 — October 5, 2026
+
+- Reunified the classic Panel as the normal UI, retaining advanced native views at `/rust`.
+- Exposed alerts, engine capabilities, benchmark comparisons and per-instance engine flag checking in familiar tabs.
+- Kept Fleet hidden in the default single-server layout unless enabled in Panel layout; customized UI files remain respected.
+
+### 2.4.0 — October 4, 2026
+
+- Introduced reproducible CPU perplexity/KLD and deterministic compatible-API task evaluation, bootstrap confidence intervals, qualification records and Quant Forge quality gates.
+- Added evaluation history/UI and repaired navigation and release-route metadata.
+
+### 2.3.0 — October 4, 2026
+
+- Added inference-fabric streaming with backpressure, disconnect cancellation for streaming, failover and timing metrics.
+- Added engine capability catalogs and validation, node telemetry/alerts, the hardware safety governor, measured tuning and Quant Forge changes.
+- Expanded native Panel pages, signed update bundles and localized navigation with English fallback; selective localization was **not** full-product translation coverage.
+
+### 2.2.1 — October 4, 2026
+
+- Corrected file/folder download naming, including international filename encoding.
+
+### 2.2.0 and earlier — grouped in the changelog (individual earlier numbers not supplied)
+
+- Added typed decision, scoring, routing and calibration work, including exact model/runtime/candidate binding and later deployment quality gates.
+- Added language selection and the earlier inference integration; validation results and restrictions are feature-specific rather than broad guarantees.
+- The changelog **does not enumerate separate patch releases inside this grouped section**; no imaginary version history is implied.
+
+### Unreleased — Phase 1 hardening (separate changelog entry)
+
+- Added durable bounded inference-fabric state, failover, quantization integrity checks and transaction recovery.
+- Hardened authentication, malformed-request rejection, secret comparison and single-user listener restrictions.
+- **Unreleased** does not mean included in every distributed image; inspect the exact build before relying on a capability.
+
+## Benchmarks and tested status cross-reference
+
+- **November 6–7**, newer source benchmark record: 27B RX 7900 XTX on host **Linux 7.3**, **not the USB image**, controlled context and power; see [Benchmarks](Benchmarks). The benchmark-context engine revision and later README revision are not identical; compare only runs with known provenance.
+- **November 4**, smaller 1.7B model on an RX 7900 XTX booted from the older USB Linux 7.3 image: the comparator was **25–30% faster** at generation. Keep it separate from later 27B results.
+- The source snapshot reports approximately **1.78 million Rust lines / 327 crates / 15,405 test functions**. Source counts do not establish production readiness.
+- LexiKernel still has incomplete CPU/storage telemetry and native RDNA3 physical qualification; [Kernels](Kernels), [Hardware](Hardware), [Security](Security) explain boundaries.
+
+## Release and update controls
+
+| Control / artifact | Meaning |
+|---|---|
+| **Image filename and matching SHA-256** | Binds a specific archive to its published digest; never mix checksum files across releases. |
+| **Boot menu 1 / 2** | Chooses LexiKernel or this image's Linux 7.4-rc1 path. |
+| **Secure Boot `db` Append** | Adds trust for the *matching* development signing certificate; future keys need separate enrollment. |
+| **Storage / Backup / Updates** | Review, sign, stage, confirm and recover appliance changes; do not skip verification or rollback policy. |
+| **Panel version/build display** | Helps distinguish changelog claims from the binary actually running. |
+
+[Home](Home) · [Install from USB](Install-From-USB) · [Secure Boot](Secure-Boot) · [Benchmarks](Benchmarks) · [Licence](Licence)
