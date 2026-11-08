@@ -4,6 +4,12 @@
 
 ## USB images described in the supplied release context
 
+### `1c5fa3c` — Secure Boot development test image (November 8, 2026)
+
+- Test image of the 11/08 source, not a published release. Passed the VM qualification: LexiKernel first and second start, rollback variable creation, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model without PCID, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
+- New since `051033e`: on a PC that does not verify the stick, a development image asks before starting LexiKernel unverified and says NOT VERIFIED on its status page; LexiKernel runs on CPUs without PCID; devices behind PCIe ports (USB and network on Ryzen desktops) get DMA; a stop page shows its diagnostic lines; IOMMU events of every type are reported; the Panel no longer restarts when it records an event on LexiKernel, and threads of a process stay on one CPU again.
+- Not yet booted on the Ryzen desktop where the earlier images stopped.
+
 ### `051033e` — Secure Boot development image (status November 7, 2026)
 
 - File: **`LexiSuite-051033e-secureboot-dev.img.xz`**; published under the **`LexiSuitet6`** release entry. Verify with its matching **`.img.xz.sha256`**; decompressed **`.img.sha256`** is separately provided.

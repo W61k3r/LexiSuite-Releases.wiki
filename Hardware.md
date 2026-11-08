@@ -35,6 +35,16 @@ The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and av
 
 The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. LexiKernel's first physical AMD Secure Boot boot and RTL8125B hardware validation remain open.
 
+## AMD Ryzen desktops
+
+LexiKernel was first started on an MSI X570 board with a Ryzen 9 5900X on 11/08/2026. Three problems found there are fixed in the current source and covered by the VM qualification. It has not yet been booted on that PC again:
+
+- The CPU reports INVPCID without PCID: LexiKernel now runs address spaces untagged on such CPUs.
+- Every USB controller and the network card sit behind PCIe ports, which LexiKernel left closed to DMA, so USB storage was never found. Ports on a device's path are now opened when that device starts DMA.
+- When the PC does not verify the stick, a development image now asks before starting unverified (see [Secure Boot](Secure-Boot)).
+
+The board's network card is an RTL8125B, which LexiKernel's Realtek driver supports; it has not been run on real silicon yet.
+
 ## Boot decision and inventory
 
 1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; image `051033e` uses **7.4-rc1**. Earlier testing media had Linux 7.3.

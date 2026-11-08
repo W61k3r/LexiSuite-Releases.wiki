@@ -47,6 +47,10 @@ Only the MSI path above has a device-specific walkthrough in the project context
 
 The recorded virtual-machine qualification included successful boots on both entries, repeat rollback-variable creation/use, refusal without enrollment, refusal after rollback-file tampering and refusal after kernel tampering. **Do not generalize that to every physical motherboard.**
 
+## If your PC does not verify the stick
+
+Some PCs run the stick without checking it, or have Secure Boot off. A development image then shows a notice before LexiKernel starts: Secure Boot is not verifying this boot. Press **Y** to start LexiKernel anyway as an unverified development boot; press **N**, or wait two minutes, to stop. An unverified boot says so: LexiKernel's status page and the LexiOS console show **Secure Boot: NOT VERIFIED by this PC's firmware**. To get a verified boot, enroll the certificate as described above. Production images never start unverified.
+
 ## Undo one enrollment
 
 Return to **Key Management → Authorized Signatures (`db`)** and select **only** the LexiSuite development certificate to delete. Verify other certificates remain and save. Removing it means the same development-signed stick should no longer boot with Secure Boot on. Do not use reset-to-factory as a routine removal procedure; that may affect unrelated owner keys. Obtain your disk-encryption recovery key before changes.

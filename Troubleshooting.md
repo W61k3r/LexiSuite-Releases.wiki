@@ -17,6 +17,10 @@
 | USB data partition seems smaller than the stick | First-boot expansion is incomplete or usage reporting is unavailable (especially under LexiKernel). | Allow first boot to complete. Compare capacity using the Linux entry; missing LexiKernel storage metrics are a **known gap**. Do not repartition live evidence media impulsively. |
 | Secure Boot status displays development signing | Expected `051033e` signing, **not** a production certificate. | Read [Security](Security); do not present development-signed media as production-qualified. |
 
+### "LEXIKERNEL STOPPED" on a blue page
+
+The large text names the stage and the reason. Smaller yellow lines underneath, when present, are the diagnosis: `LK:USB:INITIAL_SCAN_ERROR` lines describe each USB controller that failed (its status registers and connected ports), and `LK:IOMMU:AMD-VI` lines report what the IOMMU refused. Photograph the whole page and include it in a report. The Linux entry (2) still boots on the same stick.
+
 ## First boot, account and Panel
 
 | Symptom | Likely cause / what to check | Safe recovery |
