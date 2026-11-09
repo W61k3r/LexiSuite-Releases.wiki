@@ -4,6 +4,13 @@
 
 ## USB images described in the supplied release context
 
+### `0839e30` — Secure Boot development image with Linux 7.4-rc2 (November 9, 2026)
+
+- File: **`LexiSuite-0839e30-secureboot-dev.img.xz`**, with its **`.img.xz.sha256`** and the decompressed **`.img.sha256`**. Same LexiSuite code as `c4ce6d8` (the classic Panel with tabs on top, drop-down menus and sub-tabs); the Linux entry moves from 7.4-rc1 to **7.4-rc2** (`7.4.0-rc2-lexios-usb`).
+- The kernel is built from the `v7.4-rc2` tag, whose signature by Linus Torvalds was verified, with the same LexiOS configuration as 7.4-rc1 (no setting changed) and all 133 modules signed.
+- Passed the VM qualification: LexiKernel first and second start, rollback variable creation, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model without PCID, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel. Not yet booted on the Ryzen desktop.
+- Supersedes `c4ce6d8`.
+
 ### `c4ce6d8` — Secure Boot development image (November 8, 2026, evening)
 
 - File: **`LexiSuite-c4ce6d8-secureboot-dev.img.xz`**, with its **`.img.xz.sha256`** and the decompressed **`.img.sha256`**. Passed the VM qualification: LexiKernel first and second start, rollback variable creation, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model without PCID, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
