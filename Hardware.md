@@ -17,7 +17,7 @@ The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and av
 - x86-64 hardware with **IOMMU enabled and functioning**: Intel **VT-d** or AMD **AMD-Vi**. LexiKernel refuses to boot without this isolation capability.
 - **xHCI USB** for the boot/storage path. The current boot medium is USB; image installation does not require writing an internal disk.
 - A supported **connected network adapter**; the physical device family and revision matter. No network link means remote Panel access will not succeed.
-- Secure Boot, if enabled, requires the **`051033e` development certificate** appended to firmware `db`. Physical Secure Boot boot has not yet been confirmed.
+- Secure Boot, if enabled, requires the **LexiSuite development certificate** appended to firmware `db`. Physical Secure Boot boot has not yet been confirmed.
 
 ## LexiKernel device and driver evidence
 
@@ -47,7 +47,7 @@ The board's network card is an RTL8125B, which LexiKernel's Realtek driver suppo
 
 ## Boot decision and inventory
 
-1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; image `051033e` uses **7.4-rc1**. Earlier testing media had Linux 7.3.
+1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; the current image uses **7.4-rc2**. Earlier testing media had Linux 7.3.
 2. For **1 LexiKernel**, check IOMMU and supported USB/networking in firmware and local device documentation *before* boot. If the kernel refuses unsupported hardware, do not disable protection simply to reach the Panel.
 3. After boot, consult **System / Hardware** and **Power** for available telemetry; compare selected GPU and memory against the intended GGUF and context. [Fit Lab](Panel-Fit-Lab) can estimate whether a quantization fits.
 4. Record successful kernel, device model/revision, engine lane and any **unavailable** status when reporting a compatibility problem. A missing telemetry counter is not a zero reading.

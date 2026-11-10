@@ -1,12 +1,12 @@
 # Secure Boot — development certificate enrollment
 
-**Outcome:** Boot the `051033e` development image while leaving **Secure Boot enabled and the existing platform and Microsoft keys intact**. The certificate is a **development signing key**, not a production or third-party certification. The verified Secure Boot boot/refusal sequence was run in a **virtual machine**; physical Secure Boot qualification is still open.
+**Outcome:** Boot the development image while leaving **Secure Boot enabled and the existing platform and Microsoft keys intact**. The certificate is a **development signing key**, not a production or third-party certification. The verified Secure Boot boot/refusal sequence was run in a **virtual machine**; physical Secure Boot qualification is still open.
 
 > **Never select `Replace`, `Update`, `Clear`, `Delete all` or `Restore Factory Keys` as a substitute for `Append`.** Those operations can remove existing trusted certificates, disrupt another installed OS or create a recovery event.
 
 ## Before touching firmware
 
-1. [Download, check and flash](Install-From-USB) the exact `LexiSuite-051033e-secureboot-dev.img.xz` image. It carries `EFI/LEXIOS/OWNER.DER` on the `LEXIOS` volume.
+1. [Download, check and flash](Install-From-USB) the newest `LexiSuite-<id>-secureboot-dev.img.xz` image. It carries `EFI/LEXIOS/OWNER.DER` on the `LEXIOS` volume.
 2. If the PC has BitLocker or similar disk encryption, **secure the recovery key first**. Modifying firmware Secure Boot policy can trigger recovery at the next start. On Windows an administrator can temporarily suspend BitLocker for one restart using `manage-bde -protectors -disable C: -RebootCount 1`; do not proceed without a recovery route.
 3. Identify the expected certificate by its display name `CN=LexiSuite Development Secure Boot` and **SHA-256 fingerprint**:
 

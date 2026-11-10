@@ -6,7 +6,7 @@
 
 | Layer | Trust boundary and observable behavior | Limits / operator action |
 |---|---|---|
-| **UEFI boot** | The `051033e` image is signed with a development certificate. Unknown keys, altered kernel material and rollback tampering were rejected in VM qualification. | Certificate **must be appended to firmware `db`**; development signing is not production certification. Physical Secure Boot qualification remains open. |
+| **UEFI boot** | The image is signed with a development certificate. Unknown keys, altered kernel material and rollback tampering were rejected in VM qualification. | Certificate **must be appended to firmware `db`**; development signing is not production certification. Physical Secure Boot qualification remains open. |
 | **LexiKernel** | Requires active IOMMU for DMA isolation; verifies hardening state (SMEP, SMAP, write protection, NX), checks supported boot policy and refuses unknown hardware revisions. | Kernel and native GPU features have not all run on physical hardware; missing IOMMU is a refusal, not a warning. |
 | **LexiOS** | Boot-time firewall and verified-image executable admission; signed update/rollback decisions and self-test reporting. | Read the self-test and unavailable state; don't infer every service is implemented on both kernels. |
 | **LexiPanel** | Authenticated sessions, scrypt passwords, role permissions and scoped API keys; origin/CSRF controls on writes, rate limiting, audit records and content-security restrictions. | **First-boot setup code is optional and absent by default**, leaving a first-visitor enrollment risk until an administrator is created. |

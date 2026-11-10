@@ -15,7 +15,7 @@
 | LexiKernel boots but cannot get network link | Unsupported NIC or revision, unplugged cable, or driver initialization mismatch. | Verify link and model/revision against [Hardware](Hardware). Boot Linux entry for a wider set of drivers; include NIC details in a report. |
 | No available Panel address on console | Network did not configure, service did not start, or boot incomplete. | Read local boot/status messages, verify physical link and DHCP, and use [Diagnostics](Panel-Diagnostics) if accessible. Do not invent an address or assume another port. |
 | USB data partition seems smaller than the stick | First-boot expansion is incomplete or usage reporting is unavailable (especially under LexiKernel). | Allow first boot to complete. Compare capacity using the Linux entry; missing LexiKernel storage metrics are a **known gap**. Do not repartition live evidence media impulsively. |
-| Secure Boot status displays development signing | Expected `051033e` signing, **not** a production certificate. | Read [Security](Security); do not present development-signed media as production-qualified. |
+| Secure Boot status displays development signing | Expected development signing, **not** a production certificate. | Read [Security](Security); do not present development-signed media as production-qualified. |
 
 ### "LEXIKERNEL STOPPED" on a blue page
 
@@ -51,7 +51,7 @@ The large text names the stage and the reason. Smaller yellow lines underneath, 
 
 ## Reporting a reproducible problem
 
-Record **image identity** (`051033e` versus earlier testing), boot choice, observed signing state, device model/revision, engine/model quantization, exact **error text**, successful/failed steps and whether the behavior repeats. Capture local logs and a diagnostic bundle through [Diagnostics](Panel-Diagnostics). **Remove secrets and personal data** before sharing: passwords, enrollment codes, API tokens, private model prompts and unrelated files. Hardware qualification requires real-device evidence; virtual-machine results cannot be described as physical runs.
+Record **image identity** (the `<id>` in the image file name), boot choice, observed signing state, device model/revision, engine/model quantization, exact **error text**, successful/failed steps and whether the behavior repeats. Capture local logs and a diagnostic bundle through [Diagnostics](Panel-Diagnostics). **Remove secrets and personal data** before sharing: passwords, enrollment codes, API tokens, private model prompts and unrelated files. Hardware qualification requires real-device evidence; virtual-machine results cannot be described as physical runs.
 
 ## Troubleshooting controls
 
