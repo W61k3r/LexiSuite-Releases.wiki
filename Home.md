@@ -1,31 +1,36 @@
-# LexiSuite — your machine, your models, one control panel
+# LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Boot a local inference appliance from USB, open LexiPanel, and put your own models to work.** LexiSuite unites four Rust-first components rather than requiring a separate operating system, service manager, model server and dashboard.
+**LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
+
+It is not a front end for someone else's engine and not a wrapper around llama.cpp. The engine, its GPU kernels and the Panel are original Rust code, 1.85 million lines in one codebase, developed daily by its author as their own primary AI platform.
 
 | Component | What it does |
 |---|---|
-| **LexiOS** | Bootable appliance: startup, network, firewall, disk growth, recovery and updates |
-| **LexiKernel** | Experimental Rust kernel with a Linux application interface; an alternative boot choice |
-| **LexiEngine** | Local model inference over CPU, Vulkan and CUDA with compatible HTTP interfaces |
-| **LexiPanel** | Browser UI for models, instances, chat, benchmarks, access, storage and fleet operations |
+| **LexiEngine** | Runs GGUF models on Vulkan (AMD, Intel, NVIDIA), CUDA and CPU, behind OpenAI-compatible and Anthropic Messages-compatible APIs |
+| **LexiPanel** | One browser GUI for models, instances, chat, benchmarks, tuning, training, users, storage, fleets and virtual machines |
+| **LexiOS** | Bootable appliance OS: startup, network, firewall, disk growth, recovery and signed updates |
+| **LexiKernel** | A Rust kernel with a Linux application interface, built around inference; the second boot choice on the same stick |
+
+## Why nothing else is like it
+
+Local AI is usually assembled from separate projects: a Linux distribution, an inference server, a chat front end, a hypervisor, quantization and training scripts, monitoring. LexiSuite is all of those layers as one product, written to one set of rules and tested together.
+
+- **An engine measured against llama.cpp on every change.** On a Radeon RX 7900 XTX on November 10, 2026, against llama.cpp b12230: a 27B model at a 240,128-token context generated faster at every depth measured, and LexiEngine completed 138,000-token and 231,000-token prompts where llama.cpp lost its Vulkan device three times out of three. A 9B model at a 524,288-token context generated faster at every depth, 48% faster at 509,000 tokens deep, where it also processed the prompt almost twice as fast. Full tables, and the cases where llama.cpp is still ahead, are on [Benchmarks](Benchmarks).
+- **One GUI for the whole machine.** 1,158 features and 58 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
+- **Local by design.** Prompts, models and data stay on the machine.
+- **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
+- **Security that is tested.** About 4,600 of the 15,607 tests exist to prove that something is refused.
+- **Honest status.** It is in active development, not a general release; every page says what has been proven and what has not.
 
 ## Start here
 
-1. [Getting Started](Getting-Started) — download the development image, verify it and choose a boot path.
-2. [Install from USB](Install-From-USB) — flash with a graphical writer or `dd`, without overwriting the wrong drive.
-3. [Secure Boot](Secure-Boot) — enroll the development certificate **by appending** to the firmware allow-list.
-4. [First Boot](First-Boot) — locate the Panel and create the administrator account immediately.
-5. [Hardware](Hardware) and [Kernels](Kernels) — select the best-supported environment.
+1. [Getting Started](Getting-Started): download the development image, verify it and choose a boot path.
+2. [Install from USB](Install-From-USB): flash with a graphical writer or `dd`, without overwriting the wrong drive.
+3. [Secure Boot](Secure-Boot): enroll the development certificate **by appending** to the firmware allow-list.
+4. [First Boot](First-Boot): locate the Panel and create the administrator account immediately.
+5. [Hardware](Hardware) and [Kernels](Kernels): select the best-supported environment.
 
 **Already running?** [Models](Panel-Models) → [Instances](Panel-Instances) → [LexiChat](Panel-LexiChat). Then explore [Benchmarks](Benchmarks), [security](Security), [troubleshooting](Troubleshooting) and the [FAQ](FAQ).
-
-## Why it is different
-
-- **Local control:** prompts and models can remain on the operator's hardware; optional downloads and remote/fleet integrations are separate choices.
-- **One image, two kernels:** the development USB includes LexiOS on Linux **7.4-rc1** and LexiKernel. Secure Boot uses an owner development certificate, not a production key.
-- **Measured performance, not blanket promises:** on an RX 7900 XTX and a specific 27B configuration, the November 6–7, 2026 benchmark reports LexiEngine ahead by **12–24%** for non-speculative generation and **5–25%** with draft-head speculation. These are workload- and build-specific figures; see the [methods and full tables](Benchmarks).
-- **One source family:** the supplied November 2026 census reports approximately **1.78 million Rust lines**, **327 crates**, and **15,405 test functions**. A source count is not a release qualification.
-- **Refusal-aware design:** authentication, signed artifacts, input validation and explicit unsupported-hardware states are part of the design, with limitations [documented openly](Security).
 
 ## One Panel interface
 
