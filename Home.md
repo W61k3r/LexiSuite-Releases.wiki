@@ -34,7 +34,7 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
 
 ## One Panel interface
 
-After first-boot enrollment, Home (`/`) opens the same native **Overview** as `/rust` and `/rust/overview`. Every native page uses one header, one grouped navigation and a page guide. The **Search features, settings and tasks** box finds registered controls, settings and guided procedures without changing configuration. Start with [Panel Overview](Panel-Overview), then follow [Navigation and Help](Panel-Navigation-and-Help). Status and telemetry pages continue to work as static snapshots when browser scripting is disabled.
+After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top (**Status, Models, Run, Optimize, Fleet, Files, System, Help**); each tab opens a drop-down menu of its pages, and the open tab shows them as a row of sub-tabs. Every page opens inside that frame. **Help → Find a feature** searches every control, setting and guided task by name without changing anything. Start with [Panel Overview](Panel-Overview), then [Navigation and Help](Panel-Navigation-and-Help).
 
 ## What can I do in the Panel?
 
@@ -49,7 +49,7 @@ After first-boot enrollment, Home (`/`) opens the same native **Overview** as `/
 
 Not all functions are available under LexiKernel; the Panel reports unsupported functions rather than silently claiming they worked. See [Kernels](Kernels).
 
-## Development status — November 7, 2026
+## Development status — November 10, 2026
 
 This is a **development/testing image**, not a generally available or production-qualified release. Secure Boot was qualified in a virtual machine, **not yet on a physical Secure Boot PC**. LexiKernel has booted a real Intel laptop and served the Panel, but its native RDNA3 GPU driver has not been exercised on a physical GPU; GPU operation there relies on a Linux driver-domain guest. CPU and storage-usage reporting on LexiKernel remain incomplete. One of five recent LexiKernel browser boots froze after its console appeared.
 

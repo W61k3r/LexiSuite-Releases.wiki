@@ -9,7 +9,7 @@
 
 ## Using the Panel
 - [Overview / Home](Panel-Overview)
-- [Search and grouped navigation](Panel-Navigation-and-Help)
+- [Navigation and Help](Panel-Navigation-and-Help)
 - [Models](Panel-Models)
 - [Instances](Panel-Instances)
 - [LexiChat](Panel-LexiChat)

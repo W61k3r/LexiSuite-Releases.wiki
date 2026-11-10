@@ -46,8 +46,8 @@ The machine's own screen shows a status page with the **Panel address** (port **
 The Panel has tabs across the top: **Status, Models, Run, Optimize, Fleet, Files, System, Help**. Each opens a menu of its pages.
 
 1. **Models:** download a GGUF model from the library, or upload one you have.
-2. **Run:** create an instance. Choose the model, the engine (LexiEngine) and the GPU, then start it. The engine sizes its memory from the card; there is no budget to set.
-3. **Run → Chat:** pick the running model and send a prompt. Any OpenAI-compatible or Anthropic-compatible client can use the same instance; see [OpenAI-compatible API](API-OpenAI-Compatible).
+2. **Run:** choose the model, the engine (LexiEngine) and the GPU for an instance and start it; [Instances](Panel-Instances) has the exact steps. The engine sizes its memory from the card; there is no budget to set.
+3. **Status → Chat:** pick the running model and send a prompt. Any OpenAI-compatible or Anthropic-compatible client can use the same instance; see [OpenAI-compatible API](API-OpenAI-Compatible).
 
 **Help → Find a feature** searches every page and setting by name, and **Help → Guided tasks** walks through jobs such as "serve your first model" step by step.
 
