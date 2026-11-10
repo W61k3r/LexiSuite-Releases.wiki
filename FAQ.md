@@ -8,13 +8,13 @@
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image documented here is `LexiSuite-051033e-secureboot-dev.img.xz` with a **Linux 7.4-rc1** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc2** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
 
 **What size stick do I need?**  **8 GB or larger**. An earlier development image was about **3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 
 **Can I use a graphical USB image writer?**  Yes. [balenaEtcher and Raspberry Pi Imager](Install-From-USB) accept the `.img.xz` file; a Linux `dd` pipeline is also documented with target and pipe-failure safeguards.
 
-**Does Secure Boot have to be disabled?**  Not for `051033e` if your firmware supports **appending** the development certificate to its allowed-signature `db`. Secure Boot tests passed in a VM, not yet on a physical Secure Boot PC. Read [Secure Boot](Secure-Boot) and preserve existing keys.
+**Does Secure Boot have to be disabled?**  Not if your firmware supports **appending** the development certificate to its allowed-signature `db`. Secure Boot tests passed in a VM, not yet on a physical Secure Boot PC. Read [Secure Boot](Secure-Boot) and preserve existing keys.
 
 **Will it affect Windows or disk encryption?**  Changing the firmware `db` can trigger BitLocker recovery. Keep the recovery key before enrolling; the guide preserves installed Microsoft keys and does not write the Windows disk.
 

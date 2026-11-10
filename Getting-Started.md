@@ -1,60 +1,56 @@
 # Getting Started
 
-**Outcome:** Boot a verified development USB image, complete the Panel's one-time setup and run a model. Allow a dedicated 8 GB-or-larger USB drive; its contents will be destroyed.
+**From download to a running model in five steps.** You need a PC with a 64-bit UEFI firmware, a USB stick of 8 GB or more (everything on it is erased), and a second device with a browser. A GPU is optional but is the point: AMD, Intel and NVIDIA cards are used through Vulkan, NVIDIA also through CUDA.
 
-## 1. Choose the image
+## 1. Download the newest image
 
-The **`051033e` Secure Boot development image** is the latest image identified in the supplied November 7, 2026 release context. It contains LexiKernel and LexiOS on **Linux 7.4-rc1** and can boot with Secure Boot enabled *after* the owner development certificate is enrolled in firmware `db`.
+Open the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases) and take the newest release. It has three kinds of file:
 
-- On the project's [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), select `LexiSuite-051033e-secureboot-dev.img.xz`, its corresponding compressed-image `.sha256` file, and, when needed, the decompressed `.img.sha256` file.
-- Older documentation refers to `LexiSuite-testing.img.xz`, Linux 7.3 and `SHA256SUMS`. These describe the earlier testing image, **not** the `051033e` Secure Boot image; do not mix their checksum files or boot instructions.
-- The earlier development image was reported as approximately **3 GiB** before expansion; do not assume the current compressed archive has the same size. The image has **no preloaded models**. Use a USB drive of **at least 8 GB**.
+| File | What it is |
+|---|---|
+| `LexiSuite-<id>-secureboot-dev.img.xz` | The USB image (about 320 MB compressed, 3 GiB written). `<id>` is the source commit it was built from. |
+| `LexiSuite-<id>-secureboot-dev.img.xz.sha256` | Its checksum. Keep it in the same folder as the image. |
+| `install-to-usb.sh` | The Linux installer script (when the release includes it). |
 
-## 2. Verify before writing
+The image contains LexiOS on Linux 7.4 and LexiKernel, the Panel and LexiEngine. It contains no models; you add your own in step 5. What changed in each image is on [Release Notes](Release-Notes).
 
-Keep the image and the checksum file for **that exact image** in one download folder. On a system with `sha256sum`, verify the archive:
+## 2. Write it to a USB stick
+
+**Linux, one command.** With the image, its `.sha256` file and `install-to-usb.sh` in one folder:
 
 ```sh
-sha256sum -c LexiSuite-051033e-secureboot-dev.img.xz.sha256
+sudo bash install-to-usb.sh
 ```
 
-If the checksum file is supplied without an embedded filename, calculate `sha256sum LexiSuite-051033e-secureboot-dev.img.xz` and compare the **entire** printed digest with the published digest. A mismatch means **stop**; redownload from the release and do not boot or flash the unverified image. The decompressed-image digest, if used, is a separate check on the `.img` bytes (see [Install from USB](Install-From-USB)). A checksum protects against accidental or unauthorized changes *only to the extent the published checksum source itself is trusted*.
+The script checks the image against its checksum, lists only USB disks, refuses a disk that is in use or too small, makes you type the disk's name, writes the image, reads it back to compare, and ejects. `bash install-to-usb.sh --dry-run` runs every check and writes nothing.
 
-## 3. Write and boot
+**Windows or macOS.** Use balenaEtcher or Raspberry Pi Imager and give it the `.img.xz` file directly. Details and the manual `dd` method are on [Install from USB](Install-From-USB).
 
-Choose **one** of [balenaEtcher, Raspberry Pi Imager or a guarded `dd` procedure](Install-From-USB). In UEFI firmware, boot the USB device. On systems with Secure Boot on, complete [development certificate enrollment](Secure-Boot) before booting; **append** the certificate without removing existing trusted keys. Windows disk encryption may require its recovery key after changing firmware state.
+## 3. Boot it
 
-The boot menu offers **1 LexiKernel** and **2 LexiOS on Linux 7.4**. For the broadest chance of first-boot success, start with **2**; the Linux version in this particular image is **7.4-rc1**. LexiKernel needs active VT-d/AMD-Vi, compatible network/USB hardware and has experimental limitations. [Compare them](Kernels).
+Restart the PC, open its boot-device menu (often F12, F11 or Esc) and choose the USB stick.
 
-## 4. Finish enrollment promptly
+- **Secure Boot on:** enroll the LexiSuite development certificate first, by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
+- **Secure Boot off:** the stick boots as it is. A development image asks before starting LexiKernel unverified.
 
-On first boot, the `LEXIDATA` partition expands to the USB drive's available space. Read the console status page for the **actual Panel address** (port **8090**) and any setup code it displays. Open the address from a browser on a network you trust.
+The boot menu offers two systems. Start with **2 LexiOS on Linux 7.4**: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. [Kernels](Kernels) compares them.
 
-The setup page presents **Secure enrollment** and **Complete first-boot setup**. Set the root password and administrator credentials. **A code field appears only when the owner-enabled setup-code requirement is active**; the current default has **no setup code**. This means the first visitor to the unconfigured setup page can create the administrator account. Complete setup immediately, without placing an unconfigured device on an untrusted LAN. See [First Boot](First-Boot) and [Security](Security).
+On the first boot the data partition grows to fill the stick.
 
-## 5. Find your way around the Panel
+## 4. Open the Panel and create the administrator
 
-Once signed in, open `/` to see **Overview**. The same page is available at `/rust` and `/rust/overview` even before any instance exists. There is one **Primary navigation**, grouped **Chat**, **Models**, **Run**, **Tune**, **Measure**, **System**, **Fleet**, and **Help**. Use **Search features, settings and tasks** to find the exact page or a step-by-step task. Search is read-only; a registered task never bypasses normal administrator requirements.
+The machine's own screen shows a status page with the **Panel address** (port **8090**) and, when one is required, a **setup code**. Open that address from a browser on the same network, enter the setup code if the page asks for one, and set the administrator and root passwords. Do this straight away and on a network you trust: until it is done, the setup page is open. More on [First Boot](First-Boot).
 
-The page guide explains what the current controls are for; **Help and explanations** leads to offline documentation. Status and telemetry summaries may refresh automatically on supported pages, while the page's static snapshot and **Refresh this page** link work with JavaScript disabled. See [Navigation and Help](Panel-Navigation-and-Help).
+## 5. Add a model and chat
 
-## 6. Import a model and run it
+The Panel has tabs across the top: **Status, Models, Run, Optimize, Fleet, Files, System, Help**. Each opens a menu of its pages.
 
-1. In LexiPanel, open **Models** and use the library/download or upload controls to add a GGUF. A network download is optional; offline import is also supported by the model-management APIs.
-2. If integrity matters, review the model's SHA-256/verification state and select verified-only admission. The optional hash-at-load switch trades startup time for additional verification.
-3. Open **Instances**. Select the model, an available engine, CPU or GPU device, and an appropriate memory/context plan. Save and start the instance.
-4. Open **LexiChat**, select the running model and send a prompt. If startup fails, check the [troubleshooting matrix](Troubleshooting) and [hardware support](Hardware).
-5. For an apples-to-apples speed comparison, follow the [benchmark method](Benchmarks), not a single first-run number.
+1. **Models:** download a GGUF model from the library, or upload one you have.
+2. **Run:** create an instance. Choose the model, the engine (LexiEngine) and the GPU, then start it. The engine sizes its memory from the card; there is no budget to set.
+3. **Run → Chat:** pick the running model and send a prompt. Any OpenAI-compatible or Anthropic-compatible client can use the same instance; see [OpenAI-compatible API](API-OpenAI-Compatible).
 
-## First-run controls and meaning
+**Help → Find a feature** searches every page and setting by name, and **Help → Guided tasks** walks through jobs such as "serve your first model" step by step.
 
-| On-screen control | Effect or consequence |
-|---|---|
-| **Boot menu: 1 LexiKernel** | Loads the experimental kernel and refuses unsupported IOMMU/hardware conditions. |
-| **Boot menu: 2 LexiOS on Linux 7.4** | Loads the Linux 7.4-rc1 appliance entry in the current development image. |
-| **Secure enrollment → Temporary setup password or console code** *(conditional)* | Accepts the locally shown enrollment credential only when setup-code gating is enabled. |
-| **Secure enrollment → Complete first-boot setup** | Records the initial root and administrator credentials; it is a privileged, one-time operation. |
-| **Models → download/upload** | Adds user-supplied model data; storage and verification requirements apply. |
-| **Instances → Start** | Launches a configured model server; a failed launch should report its reason. |
+If something does not start, the Panel names the reason; [Troubleshooting](Troubleshooting) lists the common ones. For speed comparisons use the method on [Benchmarks](Benchmarks).
 
-Next: [Hardware](Hardware) · [Panel Navigation](Panel-Navigation-and-Help) · [FAQ](FAQ) · [Licence](Licence).
+Next: [Hardware](Hardware) · [Panel Overview](Panel-Overview) · [FAQ](FAQ) · [Licence](Licence).

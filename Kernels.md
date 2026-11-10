@@ -7,7 +7,7 @@
 | Boot menu | Description | Recommended use |
 |---|---|---|
 | **1 LexiKernel** | Rust kernel with Linux-ABI compatibility, strict IOMMU requirements and partial device/telemetry coverage. | Testing, qualification and experiments on supported hardware. |
-| **2 LexiOS on Linux 7.4** | LexiOS userland over the **7.4-rc1** Linux entry of the `051033e` USB image. | First installation, broader hardware coverage and GPU workloads. |
+| **2 LexiOS on Linux 7.4** | LexiOS userland over the **7.4-rc2** Linux entry of the current USB image. | First installation, broader hardware coverage and GPU workloads. |
 
 Earlier testing images used **Linux 7.3**. Do not infer the kernel version from an older README or install instructions; the image build matters. An existing Linux host running the engine is not the same as running the USB appliance.
 
@@ -17,7 +17,7 @@ Earlier testing images used **Linux 7.3**. Do not infer the kernel version from 
 - **LexiKernel has booted a physical Intel ThinkPad P71** and brought up network/Panel service. An AMD-IOMMU boot was qualified in a virtual machine, not yet on physical AMD hardware.
 - **LexiKernel runs all threads of a process on one CPU**, which makes its CPU inference far slower than Linux on relevant workloads. A native RDNA3 GPU driver has passed mock/kernel tests **but has not run on real GPU hardware**. GPU compute currently relies on a Linux driver-domain guest.
 - **System feature availability differs**. LexiKernel's Panel should explicitly say **unavailable with a reason** for unsupported Linux services; storage-usage and CPU-usage measurement are known incomplete areas. Do not treat missing numbers as proof of success.
-- Secure Boot works with the **development-signed** `051033e` image after owner certificate append; qualification of both entries was in a VM. Follow [Secure Boot](Secure-Boot).
+- Secure Boot works with the **development-signed** image after owner certificate append; qualification of both entries was in a VM. Follow [Secure Boot](Secure-Boot).
 - One of five current LexiKernel browser boots froze just after the console appeared; root cause unresolved.
 
 ## How to decide
@@ -32,7 +32,7 @@ Earlier testing images used **Linux 7.3**. Do not infer the kernel version from 
 | Choice / control | Consequence |
 |---|---|
 | **1 LexiKernel** | Attempts experimental kernel boot and refuses unsafe/unsupported IOMMU state. |
-| **2 LexiOS on Linux 7.4** | Boots the image's Linux 7.4-rc1 environment, with wider driver coverage. |
+| **2 LexiOS on Linux 7.4** | Boots the image's Linux 7.4-rc2 environment, with wider driver coverage. |
 | **Secure Boot: Enabled** | Requires the appropriate development certificate in firmware `db` for this image. |
 | **Panel capability: unavailable with a reason** | Signals no supported kernel-side implementation; do not retry as an unauthorized mutation. |
 

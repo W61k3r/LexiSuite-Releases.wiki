@@ -4,9 +4,19 @@
 
 ## Prepare and verify
 
-1. Get the current `LexiSuite-051033e-secureboot-dev.img.xz` from [Releases](https://github.com/W61k3r/LexiSuite-Releases/releases), plus its matching `.img.xz.sha256` file. Choose an **8 GB or larger** USB stick. The development image includes **no model weights**.
-2. Confirm the archive checksum **before** writing. See [Getting Started](Getting-Started) for the verified command and the difference between compressed and decompressed hashes.
-3. Take note of any files you want to preserve, then identify the **entire removable device**, not a partition. Writing the wrong target can irreversibly destroy another operating system or data drive.
+1. From the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-secureboot-dev.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**.
+2. Identify the **entire removable device**, not a partition. Writing the wrong target destroys whatever is on it.
+
+## Recommended on Linux — `install-to-usb.sh`
+
+When the release includes `install-to-usb.sh`, put it in the same folder and run:
+
+```sh
+bash install-to-usb.sh --dry-run     # every check, nothing written, no root needed
+sudo bash install-to-usb.sh          # writes the newest image in the folder
+```
+
+It verifies the image against its `.sha256` file, offers only USB disks, refuses a disk that holds a mounted system folder or is too small, asks you to type the disk's name, writes the image, clears the old backup partition table at the end of the stick, reads the whole image back and compares it, then ejects. You can also name the image and the disk: `sudo bash install-to-usb.sh IMAGE /dev/sdX`.
 
 ## Option A — balenaEtcher
 
@@ -24,7 +34,7 @@
 
 ## Option C — Linux command line (`dd`)
 
-Identify the device before writing:
+Verify the archive first with `sha256sum -c LexiSuite-<id>-secureboot-dev.img.xz.sha256`, then identify the device:
 
 ```sh
 lsblk -o NAME,SIZE,MODEL,TRAN,RM,MOUNTPOINTS
@@ -33,7 +43,7 @@ lsblk -o NAME,SIZE,MODEL,TRAN,RM,MOUNTPOINTS
 **Replace `/dev/sdX` only after independently verifying its model, capacity and removable status.** `/dev/sdX` is a descriptive placeholder, **not** a real drive to copy literally. Unmount partitions of the selected stick if they were automounted, and check the selected whole-disk destination again. Then run:
 
 ```sh
-xz -dc LexiSuite-051033e-secureboot-dev.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+xz -dc LexiSuite-<id>-secureboot-dev.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 sync
 ```
 
@@ -41,18 +51,18 @@ Because this is a pipe, `dd` can finish after `xz` fails. For a safer script, en
 
 ```bash
 set -o pipefail
-xz -dc LexiSuite-051033e-secureboot-dev.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+xz -dc LexiSuite-<id>-secureboot-dev.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-For extra integrity assurance, compare the SHA-256 of the decompressed `.img` stream with `LexiSuite-051033e-secureboot-dev.img.sha256` *before flashing*. Do not confuse it with the archive's `.img.xz.sha256` digest.
+For extra integrity assurance, compare the SHA-256 of the decompressed `.img` stream with the release's `.img.sha256` file *before flashing*. Do not confuse it with the archive's `.img.xz.sha256` digest.
 
 ## Boot and verify
 
 1. Reboot into the machine's **UEFI boot-device menu** and choose the USB entry, not the internal system disk.
 2. With Secure Boot enabled, the development certificate must first be [appended to the trusted `db`](Secure-Boot). A refusal before enrollment is expected and protects against unknown signing keys.
-3. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The latter runs 7.4-rc1 in the `051033e` image.
+3. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4**. Start with **2** on a new machine.
 4. On first boot the `LEXIDATA` partition and filesystem grow to fill the stick; this behavior was verified on a physical stick and in a virtual machine.
-5. Continue to [First Boot](First-Boot) and create the administrator account immediately. Do not assume the one-time code is required on a default image.
+5. Continue to [First Boot](First-Boot) and create the administrator account immediately. Enter the setup code if the machine's screen shows one.
 
 ## Write and boot controls
 

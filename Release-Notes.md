@@ -4,6 +4,14 @@
 
 ## USB images described in the supplied release context
 
+### `5f859a7` — Secure Boot development image with the November 10 engine (November 10, 2026)
+
+- File: **`LexiSuite-5f859a7-secureboot-dev.img.xz`**, with its **`.img.xz.sha256`** and the decompressed **`.img.sha256`**. Linux entry **7.4-rc2**, as in `0839e30`.
+- **LexiEngine is the build measured on [Benchmarks](Benchmarks):** ahead of llama.cpp b12230 on Qwen3.8 27B at a 240,128-token context at every depth, ahead on a 9B model at a 524,288-token context at every depth, and ahead on DeepSeek-V2-Lite from about 8,000 tokens of context.
+- New in the engine since `0839e30`: draft-head speculation for sampled requests as well as greedy ones; contexts up to 1,048,576 tokens accepted, with admission that charges working memory once; no fixed memory budget (the engine sizes itself from the card); DeepSeek-V2 on Vulkan rebuilt (batched prompt passes, matrix-core attention and experts, 16-bit and latent caches, the previous request's prefix kept).
+- The full gate set passed on its source commit, and the image passed the VM qualification: LexiKernel first and second start, rollback variable creation, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model without PCID, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
+- Supersedes `0839e30`. Install with `install-to-usb.sh` or an image writer: [Install from USB](Install-From-USB).
+
 ### `0839e30` — Secure Boot development image with Linux 7.4-rc2 (November 9, 2026)
 
 - File: **`LexiSuite-0839e30-secureboot-dev.img.xz`**, with its **`.img.xz.sha256`** and the decompressed **`.img.sha256`**. Same LexiSuite code as `c4ce6d8` (the classic Panel with tabs on top, drop-down menus and sub-tabs); the Linux entry moves from 7.4-rc1 to **7.4-rc2** (`7.4.0-rc2-lexios-usb`).

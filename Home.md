@@ -60,7 +60,7 @@ The USB image contains **no models**. It needs at least an **8 GB** USB device; 
 | Control or choice | What it does |
 |---|---|
 | **Boot menu: 1 LexiKernel** | Starts the experimental kernel; requires supported IOMMU, USB and networking. |
-| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc1 entry; use it for broader hardware support. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc2 entry; use it for broader hardware support. |
 | **First-boot setup → Complete first-boot setup** | Creates the administrator account and records setup; do this before exposing the appliance to an untrusted network. |
 | **Models / Instances** | Imports models and configures a running inference service; the image itself ships no model weights. |
 
