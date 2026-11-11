@@ -31,7 +31,8 @@ The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and av
 | Realtek RTL8125B 2.5G, RTL8168/8169 | Ethernet | Emulated/unit tests only; **no physical-chip validation**. RTL8125B rejects unsupported chip revisions. |
 | xHCI and USB mass storage | USB host / media | **Physical ThinkPad P71** boot and storage test (Nov 3, 2026). |
 | NVMe / AHCI | Storage | VM tested; no broad physical-device compatibility claim. |
-| Native AMD Navi 31 (RDNA3) GPU | Compute / memory / reset / render-node components | Mock and kernel test suites passed; **no physical GPU validation**, native Vulkan unavailable. GPU work uses a Linux driver-domain guest. |
+| Native AMD Navi 31 (RDNA3) GPU | Firmware, power, memory hubs, scheduler firmware, queues, interrupts, render-node components | **Physical RX 7900 XTX passed through to LexiKernel (11/11/2026):** firmware loaded, power controller up, scheduler firmware maps a compute queue, a command buffer from a user address space completes with an interrupt. No shader, no native Vulkan yet; GPU work still uses a Linux driver-domain guest. |
+| Native NVIDIA Turing GPU | GSP firmware path | **Physical RTX 2060 passed through (11/11/2026): read-only first contact only.** |
 
 The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. LexiKernel's first physical AMD Secure Boot boot and RTL8125B hardware validation remain open.
 

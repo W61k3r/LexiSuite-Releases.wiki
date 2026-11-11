@@ -51,7 +51,7 @@ Not all functions are available under LexiKernel; the Panel reports unsupported 
 
 ## Development status — November 10, 2026
 
-This is a **development/testing image**, not a generally available or production-qualified release. Secure Boot was qualified in a virtual machine, **not yet on a physical Secure Boot PC**. LexiKernel has booted a real Intel laptop and served the Panel, but its native RDNA3 GPU driver has not been exercised on a physical GPU; GPU operation there relies on a Linux driver-domain guest. CPU and storage-usage reporting on LexiKernel remain incomplete. One of five recent LexiKernel browser boots froze after its console appeared.
+This is a **development/testing image**, not a generally available or production-qualified release. Secure Boot was qualified in a virtual machine, **not yet on a physical Secure Boot PC**. LexiKernel has booted a real Intel laptop and served the Panel, and its own RDNA3 driver now starts a physical RX 7900 XTX up to a command buffer with an interrupt-delivered fence, but runs no shader yet; GPU operation there relies on a Linux driver-domain guest. CPU and storage-usage reporting on LexiKernel remain incomplete. One of five recent LexiKernel browser boots froze after its console appeared.
 
 The USB image contains **no models**. It needs at least an **8 GB** USB device; writing it erases that device. For installation and release changes, consult [Release Notes](Release-Notes); for the announced terms and an important difference between the published summary and repository licence, read [Licence](Licence).
 

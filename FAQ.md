@@ -46,7 +46,7 @@
 
 **Can I switch between engines?**  Yes, the Panel supports managed engine choices and installation of an upstream llama.cpp build. A missing library or unsupported device should yield an explicit start failure. See [Builds and Engines](Panel-Builds-and-Engines).
 
-**Can LexiKernel run native GPU compute?**  The native AMD RDNA3 driver has mock and kernel tests but **has not run on physical GPU hardware**. GPU work under LexiKernel currently uses a Linux driver-domain guest; native Vulkan is not yet available.
+**Can LexiKernel run native GPU compute?**  Not yet. LexiKernel's own AMD RDNA3 driver starts a physical RX 7900 XTX (passed through to LexiKernel in a virtual machine) up to running a command buffer with an interrupt-delivered fence, but it has **not run a shader**, and native Vulkan is not yet available. GPU work under LexiKernel currently uses a Linux driver-domain guest.
 
 **Why do some controls say unavailable?**  The Panel surfaces kernel or hardware restrictions explicitly. LexiKernel lacks some Linux services and current CPU/storage telemetry. Use the Linux entry for missing operations; an unavailable result is not success.
 

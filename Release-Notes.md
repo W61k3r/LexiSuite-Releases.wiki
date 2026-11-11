@@ -4,6 +4,13 @@
 
 ## USB images described in the supplied release context
 
+### `795b4a9` — Secure Boot development image of November 11 (November 11, 2026)
+
+- File: **`LexiSuite-795b4a9-secureboot-dev.img.xz`** (321,342,828 bytes), with its **`.img.xz.sha256`** (`3d2263196b4b7bf391aee3744969b3a488092ba0e1bfb9ac66887f95a43143e1`) and the decompressed **`.img.sha256`** (`ccda3083a7153465cecdcee6424cd1b9dc2f862b3fe0845995563b86675582d3`). Linux entry **7.4-rc2**, as in `5f859a7`.
+- **LexiEngine is unchanged from `5f859a7`**, so the [Benchmarks](Benchmarks) apply as measured.
+- New in LexiKernel: its own RDNA3 driver starts a physical Radeon RX 7900 XTX as far as running a command buffer from a user address space with an interrupt-delivered fence (tested with the card passed through to LexiKernel in a virtual machine; no shader yet, so GPU work under LexiKernel still uses the Linux driver-domain guest); a first read-only contact with a GeForce RTX 2060; `TCP_NODELAY` in its TCP stack. The GPU bring-up runs only when asked for with the `lk.gpu_probe` boot option.
+- The full gate set passed on its source commit, and the image passed the VM qualification: LexiKernel first and second start, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
+
 ### `5f859a7` — Secure Boot development image with the November 10 engine (November 10, 2026)
 
 - File: **`LexiSuite-5f859a7-secureboot-dev.img.xz`**, with its **`.img.xz.sha256`** and the decompressed **`.img.sha256`**. Linux entry **7.4-rc2**, as in `0839e30`.
