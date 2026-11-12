@@ -2,6 +2,14 @@
 
 **Outcome:** Find what changed, which build the instructions describe and what has actually been tested. LexiSuite is in **active development**, not a generally available, production-qualified release. Versioned Panel changelog entries and USB image revisions are **different release streams**; an image name should not be mistaken for a Panel package version.
 
+## Development since the newest image (November 12, 2026)
+
+Not in any image yet.
+
+- **GeForce RTX 2060 under LexiKernel: first work on the card.** With the physical card passed through to LexiKernel in a virtual machine, LexiKernel's own driver runs the card's firmware-security image, the booter and the GSP firmware; the firmware identifies the card (TU106-A, 6 GiB) and lists its ten engines; the instance-memory window works; a GPU address space with host-owned page tables and a command channel on a copy engine are accepted; and a copy-engine job copies a 4 KiB page with all 1,024 words equal. Ten assumptions the synthetic tests had passed were corrected by the card, each with a test. Bring-up code only: it needs a boot option and a build that carries the vendor's firmware, which release images do not. There is no graphics or compute context yet, so no model runs on this card under LexiKernel.
+- One Panel test that could fail when run beside others (it assumed a just-closed port stays free) was corrected.
+- The LexiOS, LexiKernel, Panel and server test sets were run again on this work with 0 failed.
+
 ## USB images described in the supplied release context
 
 ### `4b6d0cd` — Secure Boot development image of November 12 (November 12, 2026)

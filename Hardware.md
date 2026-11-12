@@ -32,7 +32,7 @@ The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and av
 | xHCI and USB mass storage | USB host / media | **Physical ThinkPad P71** boot and storage test (Nov 3, 2026). |
 | NVMe / AHCI | Storage | VM tested; no broad physical-device compatibility claim. |
 | Native AMD Navi 31 (RDNA3) GPU | Firmware, power, memory hubs, scheduler firmware, queues, interrupts, render-node components | **Physical RX 7900 XTX passed through to LexiKernel (11/11/2026):** firmware loaded, power controller up, scheduler firmware maps a compute queue, a command buffer from a user address space completes with an interrupt. No shader, no native Vulkan yet; GPU work still uses a Linux driver-domain guest. |
-| Native NVIDIA Turing GPU | GSP firmware path | **Physical RTX 2060 passed through (11/11/2026): read-only first contact only.** |
+| Native NVIDIA Turing GPU | GSP firmware path, resource-manager objects, card memory, command channel | **Physical RTX 2060 passed through to LexiKernel (11/12/2026):** the firmware-security image, booter and GSP firmware run; the firmware identifies the card and lists its ten engines; the instance-memory window works; a host-owned GPU address space and a command channel on a copy engine are accepted; one copy-engine job copies a 4 KiB page correctly. **Bring-up builds only** (boot option, vendor firmware not in the release image). No graphics or compute context, no shader, no model work yet. |
 
 The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. LexiKernel's first physical AMD Secure Boot boot and RTL8125B hardware validation remain open.
 
