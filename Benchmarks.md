@@ -4,7 +4,7 @@
 
 ## Current results (November 10, 2026)
 
-LexiEngine source `e83373cc` against **llama.cpp b12230** (Vulkan, flash attention). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** in an **Intel i7-9700** desktop on **Linux 7.3**, the host's own install, nothing else running beside any run, one slot. Both engines are started with the same context length, cache type, sampling and speculation settings. Generation is tokens per second after the first token; prompt processing is prompt tokens divided by the time to the first token.
+LexiEngine as of November 10, 2026 against **llama.cpp b12230** (Vulkan, flash attention). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** in an **Intel i7-9700** desktop on **Linux 7.3**, the host's own install, nothing else running beside any run, one slot. Both engines are started with the same context length, cache type, sampling and speculation settings. Generation is tokens per second after the first token; prompt processing is prompt tokens divided by the time to the first token.
 
 ### Qwen3.8 27B Q4_K_M, 240,128-token context, draft-head speculation on both engines
 
@@ -61,7 +61,7 @@ These used older engine builds and older llama.cpp releases. They are kept as hi
 
 ### Qwen3.8 27B at a 131,072-token context (November 6–7, 2026)
 
-The supplied benchmark record uses **LexiEngine build `a806753a`**, **llama.cpp b12180** (Vulkan, flash attention), **Qwen3.8 27B**, and a **Radeon RX 7900 XTX** capped at **291 W**. Host: **Intel i7-9700, Linux 7.3**, running on the host's own install — **not** the USB image. Both engines use **Q4_1 KV cache**, **131,072-token context**, **one slot**, **idle machine**, **no cache reuse**, and a **fresh random prefix** per prompt. Values are medians of **three runs** except the long 68k row, which had **one request** and should not be treated as a three-run median.
+The supplied benchmark record uses **an earlier LexiEngine build**, **llama.cpp b12180** (Vulkan, flash attention), **Qwen3.8 27B**, and a **Radeon RX 7900 XTX** capped at **291 W**. Host: **Intel i7-9700, Linux 7.3**, running on the host's own install — **not** the USB image. Both engines use **Q4_1 KV cache**, **131,072-token context**, **one slot**, **idle machine**, **no cache reuse**, and a **fresh random prefix** per prompt. Values are medians of **three runs** except the long 68k row, which had **one request** and should not be treated as a three-run median.
 
 **Generation, tokens per second after the first token**
 
