@@ -6,23 +6,37 @@
 
 1. From the USB boot menu select **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The Linux entry in the current image is **7.4-rc2**.
 2. The first boot expands the `LEXIDATA` data partition and filesystem to fill the stick (verified for both kernels).
-3. Read the **local status console**. It reports the signing/Secure Boot state, setup state and **Panel address**. In the USB appliance the Panel listens on **port 8090**; the actual network address is displayed locally. Do not guess an address.
+3. Read the **local status console**. It reports the signing/Secure Boot state, the **setup code** and the **Panel address**. In the USB appliance the Panel listens on **port 8090**; the actual network address is displayed locally. Do not guess an address.
 4. Use another browser on the **trusted local network** to open that displayed address. Before enrollment, the browser shows a standalone **First-boot setup** page with the **Secure enrollment** form, not the normal authenticated dashboard.
+
+## The local console keyboard
+
+The status console reads the machine's own USB keyboard. Type a letter and press **Enter**:
+
+| Key | Under LexiKernel | 
+|---|---|
+| **N** | Shows the address and that the Panel's port is open to the network. |
+| **U** | Shows the Panel URL. |
+| **Y** | Shows the version, Panel health and whether the data volume is mounted. |
+| **R** / **P** | Reboot / power off. Each asks you to type `YES REBOOT` or `YES POWER OFF` (either letter case) and press Enter; anything else cancels. Services are stopped first. |
+| Other letters | Under LexiKernel these actions are done from the Panel; the console says so. The Linux 7.4 entry performs them at the console. |
+
+**Esc** clears the line. USB keyboards and mice are on by default; the boot option `lexios.usb_hid=0` turns them off.
 
 ## Create the administrator
 
 1. Review the **hardware security summary** above the form, including any critical or unknown status; stop to investigate unexplained failures.
-2. If the form displays **Temporary setup password or console code**, read the code **only from the physical device console/installer** and enter it. The optional code unlocks this form only; it is not meant for reuse.
+2. In **Temporary setup password or console code**, enter the **setup code** shown on the machine's own screen: `Lp1-` and four groups of four characters, for example `Lp1-89f9-7763-6dd5-9030`. Type it in either letter case, with or without the `Lp1-` and the dashes. The code unlocks this form only and is discarded after enrollment. Five wrong codes from one address lock that address out, with the wait doubling after each further miss.
 3. Enter **Root password (12+ characters)** and **Confirm root password**.
 4. Review **Administrator username** (the installed default is supplied in the form), choose **Administrator password (12+ characters; uppercase, lowercase, digit)**, and confirm it.
 5. Optionally set **LexiOS hostname (optional)** according to your local naming policy.
 6. Select **Complete first-boot setup**. Do not interrupt a credential or network write. After enrollment, sign in as the administrator and review **Access**, **System**, **Network** and **Models** in the Panel.
 
-### Critical difference between desired and current behavior
+### Who needs the setup code
 
-The setup-code field is **conditional**, not universal. In the supplied Panel's first-boot implementation, `code_required` is an owner opt-in setting; **by default no code field appears**. Thus an unconfigured Panel on a reachable network is exposed to first-visitor administrator creation. The local six-word code is required only when that feature is explicitly enabled. **Complete first boot immediately on a trusted and isolated network.** A mandatory console-code default is a known unfinished security improvement.
+Every browser on another machine needs the setup code: someone who can reach the Panel over the network but cannot see the machine's screen cannot create the administrator. Only a browser on the machine itself (a loopback connection) may enroll without it. Complete first boot on a network you trust all the same.
 
-If a setup code is configured but missing, do not try random credentials or bypass the gate. Obtain the console-provided credential locally or return to the installation operator; the one-time enrollment flow is deliberately privileged.
+If you do not have the code, do not try values: read it from the machine's screen or ask whoever installed it.
 
 ## After enrollment
 
@@ -35,7 +49,7 @@ If a setup code is configured but missing, do not try random credentials or bypa
 
 | Control (label as shown) | What it does / consequence |
 |---|---|
-| **Temporary setup password or console code** *(conditional)* | Proves local enrollment access when the opt-in code requirement is enabled; absent by default. |
+| **Temporary setup password or console code** | The setup code from the machine's screen (`Lp1-xxxx-xxxx-xxxx-xxxx`); proves you can see the machine. Required from any other machine. |
 | **Root password (12+ characters)** | Sets the privileged system credential used for major system work. |
 | **Confirm root password** | Must match the root password; prevents an accidental unrepeatable value. |
 | **Administrator username** | Names the first Panel administrator. |

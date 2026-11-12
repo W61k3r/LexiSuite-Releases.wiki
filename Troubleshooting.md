@@ -25,8 +25,9 @@ The large text names the stage and the reason. Smaller yellow lines underneath, 
 
 | Symptom | Likely cause / what to check | Safe recovery |
 |---|---|---|
-| No setup code field appears | **Expected default**: the owner has not enabled setup-code gating. | **Immediately** enroll on a controlled LAN. Do not publish an unclaimed setup page on an untrusted network. |
-| Setup form requires a code not known to the browser user | Code gating is enabled, and the code is presented on local console/installer. | Obtain it from the device operator; do not guess, bypass or share it in support logs. |
+| No setup code on the machine's screen | Enrollment is already complete, or the data volume is not mounted. | Sign in with the administrator account; if the screen reports the data volume missing, see [Diagnostics](Panel-Diagnostics). |
+| Setup form requires a code not known to the browser user | Every remote enrollment needs the code shown on the machine's own screen (`Lp1-xxxx-xxxx-xxxx-xxxx`). | Read it from the screen or obtain it from the device operator; type it in either case, with or without dashes. Five wrong codes lock that address out for a while. Do not share it in support logs. |
+| Keys do nothing at the local console | A keyboard that is not a standard USB (boot-protocol) keyboard, or `lexios.usb_hid=0` on the boot line. | Try another USB keyboard or port; use the Panel from another machine. Type a letter, then Enter. |
 | Setup reports password validation failure | Root/admin confirmation mismatch or administrator password fails length/complexity. | Use the exact form labels: root 12+ characters; admin 12+ with uppercase, lowercase and a digit; match confirmation values. |
 | Setup page is visible to an unexpected visitor | Unenrolled Panel reachable from a shared network. | Isolate the device, have the legitimate operator complete enrollment before reconnecting, and assess whether another account was already created. |
 | Browser cannot open the Panel | Wrong displayed address, network isolation, firewall or incomplete enrollment. | Read the **console's address and setup state**; appliance Panel uses **port 8090**. Developer installs have different defaults. |

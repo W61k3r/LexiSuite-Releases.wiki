@@ -26,7 +26,7 @@
 
 **Where do I open LexiPanel?**  Use the **actual address printed on the local boot status console**. The USB appliance serves it on **port 8090**. Developer build listener defaults differ.
 
-**Is a one-time setup code mandatory?**  **No, not in the current default**. The first-boot form shows the temporary password/console-code field only when an owner-enforced code requirement is active. A default unconfigured Panel can be claimed by the first visitor; enroll immediately on a trusted LAN. See [First Boot](First-Boot).
+**Is a one-time setup code mandatory?**  **Yes, from any other machine.** The machine's own screen shows a code (`Lp1-` and four groups of four); the first-boot form asks for it, in either letter case, with or without the dashes. Only a browser on the machine itself may enroll without it. Enroll promptly on a trusted LAN. See [First Boot](First-Boot).
 
 **Do I need separate root and administrator passwords?**  The current **Secure enrollment** form requests both. The root password has a **12+ character** minimum and the administrator password requires **12+ characters, upper/lowercase and a digit**.
 
