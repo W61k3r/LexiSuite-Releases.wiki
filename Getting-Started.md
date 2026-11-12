@@ -4,7 +4,7 @@
 
 ## 1. Download the newest image
 
-The newest image, `1123d04` (November 12, 2026), is on Hugging Face: [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, `3db31f8` (November 12, 2026), is on Hugging Face: [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|
@@ -39,7 +39,7 @@ On the first boot the data partition grows to fill the stick.
 
 ## 4. Open the Panel and create the administrator
 
-The machine's own screen shows a status page with the **Panel address** (port **8090**) and, when one is required, a **setup code**. Open that address from a browser on the same network, enter the setup code if the page asks for one, and set the administrator and root passwords. Do this straight away and on a network you trust: until it is done, the setup page is open. More on [First Boot](First-Boot).
+The machine's own screen shows a status page with the **Panel address** (port **8090**) and, when one is required, a **setup code** (`Lp1-` and four groups of four; type it in either case, with or without the dashes). Open that address from a browser on the same network, enter the setup code if the page asks for one, and set the administrator and root passwords. Do this straight away and on a network you trust: until it is done, the setup page is open. More on [First Boot](First-Boot).
 
 ## 5. Add a model and chat
 

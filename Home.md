@@ -1,6 +1,6 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `1123d04`, November 12, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
+**Current version: `3db31f8`, November 12, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 

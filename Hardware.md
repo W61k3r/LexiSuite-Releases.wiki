@@ -28,23 +28,27 @@ The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and av
 | Intel I225 (igc) | Ethernet | Written, **not run on hardware**. |
 | Virtio network / block | Virtual I/O | VM tested with both IOMMU types. |
 | USB CDC ECM / NCM Ethernet | USB networking | ECM tested with emulated USB network device; **NCM not hardware-tested**. |
-| Realtek RTL8125B 2.5G, RTL8168/8169 | Ethernet | Emulated/unit tests only; **no physical-chip validation**. RTL8125B rejects unsupported chip revisions. |
+| Realtek RTL8125B 2.5G, RTL8168/8169 | Ethernet | **RTL8125B on a physical MSI X570 board (11/12/2026):** address over DHCP, Panel served to another machine, ping answered. RTL8168/8169: emulated/unit tests only. RTL8125B rejects unsupported chip revisions. |
 | xHCI and USB mass storage | USB host / media | **Physical ThinkPad P71** boot and storage test (Nov 3, 2026). |
-| NVMe / AHCI | Storage | VM tested; no broad physical-device compatibility claim. |
+| NVMe / AHCI | Storage | NVMe 1.2 and later. Two NVMe 1.3 drives bound on a physical Ryzen desktop (11/12/2026), read-only until approved; otherwise VM tested. No broad physical-device compatibility claim. |
 | Native AMD Navi 31 (RDNA3) GPU | Firmware, power, memory hubs, scheduler firmware, queues, interrupts, render-node components | **Physical RX 7900 XTX passed through to LexiKernel (11/11/2026):** firmware loaded, power controller up, scheduler firmware maps a compute queue, a command buffer from a user address space completes with an interrupt. No shader, no native Vulkan yet; GPU work still uses a Linux driver-domain guest. |
 | Native NVIDIA Turing GPU | GSP firmware path, resource-manager objects, card memory, command channel | **Physical RTX 2060 passed through to LexiKernel (11/12/2026):** the firmware-security image, booter and GSP firmware run; the firmware identifies the card and lists its ten engines; the instance-memory window works; a host-owned GPU address space and a command channel on a copy engine are accepted; one copy-engine job copies a 4 KiB page correctly. **Bring-up builds only** (boot option, vendor firmware not in the release image). No graphics or compute context, no shader, no model work yet. |
 
-The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. LexiKernel's first physical AMD Secure Boot boot and RTL8125B hardware validation remain open.
+The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. A boot with Secure Boot verified by a physical PC's firmware remains open.
 
 ## AMD Ryzen desktops
 
-LexiKernel was first started on an MSI X570 board with a Ryzen 9 5900X on 11/08/2026. Three problems found there are fixed in the current source and covered by the VM qualification. It has not yet been booted on that PC again:
+LexiKernel was first started on an MSI X570 board with a Ryzen 9 5900X on 11/08/2026. Three problems found there were fixed and are covered by the VM qualification, and on 11/12/2026 image `3db31f8` and its predecessors of the same day were booted on that PC:
 
 - The CPU reports INVPCID without PCID: LexiKernel now runs address spaces untagged on such CPUs.
 - Every USB controller and the network card sit behind PCIe ports, which LexiKernel left closed to DMA, so USB storage was never found. Ports on a device's path are now opened when that device starts DMA.
 - When the PC does not verify the stick, a development image now asks before starting unverified (see [Secure Boot](Secure-Boot)).
 
-The board's network card is an RTL8125B, which LexiKernel's Realtek driver supports; it has not been run on real silicon yet.
+On 11/12/2026 that PC (24 CPUs, AMD IOMMU, RTL8125B, two NVMe drives) boots LexiKernel to the local console:
+
+- Both NVMe drives bind (the driver had refused NVMe 1.3; it needs nothing newer than 1.2).
+- The RTL8125B binds, takes its address over DHCP, serves the Panel to another machine and answers ping. Two faults were found on the chip and fixed: its registers read as all ones because firmware had left memory decoding off, and receive stopped after 64 frames because the chip overwrites a descriptor's buffer address.
+- The USB keyboard works on the local console: type a letter and Enter. `N`, `U` and `Y` answer on the screen; `R` and `P` ask for a typed confirmation. The other actions are done from the Panel.
 
 ## Boot decision and inventory
 

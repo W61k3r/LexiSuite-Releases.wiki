@@ -4,10 +4,22 @@
 
 ## USB images described in the supplied release context
 
+### `3db31f8` — Secure Boot development image of November 12, third build (November 12, 2026)
+
+- File: **`LexiSuite-3db31f8-secureboot-dev.img.xz`** (350,680,412 bytes), with its **`.img.xz.sha256`** (`7fb993e68a2d75fe5633081173f0302c67ddf5d956f2f5bd4688c64139c66a1f`) and the decompressed **`.img.sha256`** (`4689a59c544c4ba739d8a0503967f6aea343425af1a548527063096d511341da`). Linux entry **7.4-rc2**, as in `1123d04`.
+- **The newest image you can download:** on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and from the [download page](https://lexipanel.com/download/).
+- **Boots LexiKernel on a Ryzen desktop** (MSI X570 Tomahawk, Ryzen 9 5900X, 24 CPUs): both NVMe drives and the Realtek RTL8125B 2.5G card bind, the card takes its address over DHCP, serves the Panel to another machine and answers ping, and the USB keyboard works on the local console. Each fix below was found by booting that PC.
+- Network card: mapping a device's registers now turns its memory decoding on (firmware leaves it off on devices it did not use, and the card was refused on a garbage revision); the receive ring keeps working past its first 64 frames; a damaged or oversized frame is dropped instead of ending the interface.
+- Storage: NVMe 1.2 and 1.3 drives are driven (1.4 was required before). Internal drives stay read-only until approved.
+- Local console: USB keyboards and mice are on by default and are read without holding the USB controller; lock LEDs work; typed actions are read (`N`, `U`, `Y`; `R` and `P` with a typed confirmation in any letter case).
+- **Setup code:** `Lp1-` and four groups of four instead of 64 digits; either case, with or without the dashes.
+- Ping is answered on development media; a refused disk or network card is named on the stop page with its reason; the setup page keeps its hardware-security report for 30 seconds.
+- The LexiOS, LexiKernel, Panel and server test sets passed on its source with one test corrected afterwards, and the image passed the VM qualification (the nine boots listed under `1123d04`) and a test that types on the local console. The GPU engine test set was last run on `4b6d0cdb`; no engine code changed since.
+
 ### `1123d04` — Secure Boot development image of November 12, second build (November 12, 2026)
 
 - File: **`LexiSuite-1123d04-secureboot-dev.img.xz`** (350,681,260 bytes), with its **`.img.xz.sha256`** (`8ecf1d43eac73264a889f1ee033c3a1c015f535045c301b859fddbecf555d14d`) and the decompressed **`.img.sha256`** (`a05a9d960444ef024abb2abc220838ce4e0dbea1e0a829ad980aea1e95e45335`). Linux entry **7.4-rc2**, as in `4b6d0cd`.
-- **The newest image you can download:** on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and from the [download page](https://lexipanel.com/download/). Not yet booted on physical hardware.
+- **Superseded by `3db31f8` above.**
 - **For someone using it, it is `4b6d0cd` below:** the Panel, LexiEngine and LexiOS in it are that source plus one corrected Panel test. Everything listed under `4b6d0cd` applies.
 - New in the source it is built from, and **switched off in this image**: LexiKernel's own driver takes a physical GeForce RTX 2060 from power-on to a finished job. With the card passed through to LexiKernel in a virtual machine, it runs the card's firmware-security image, the booter and the GSP firmware; the firmware identifies the card (TU106-A, 6 GiB) and lists its ten engines; the instance-memory window works; a GPU address space with host-owned page tables and a command channel on a copy engine are accepted; and a copy-engine job copies a 4 KiB page with all 1,024 words equal. Ten assumptions the synthetic tests had passed were corrected by the card, each with a test. This needs a boot option and a build that carries the vendor's firmware, which release images do not. There is no graphics or compute context yet, so no model runs on this card under LexiKernel.
 - The LexiOS, LexiKernel, Panel and server test sets passed on its source, and the image passed the VM qualification: LexiKernel first and second start, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel. The GPU engine test set was last run on `4b6d0cdb`; no engine code changed since.
