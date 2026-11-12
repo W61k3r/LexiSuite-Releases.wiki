@@ -2,20 +2,20 @@
 
 **Outcome:** Find what changed, which build the instructions describe and what has actually been tested. LexiSuite is in **active development**, not a generally available, production-qualified release. Versioned Panel changelog entries and USB image revisions are **different release streams**; an image name should not be mistaken for a Panel package version.
 
-## Development since the newest image (November 12, 2026)
-
-Not in any image yet.
-
-- **GeForce RTX 2060 under LexiKernel: first work on the card.** With the physical card passed through to LexiKernel in a virtual machine, LexiKernel's own driver runs the card's firmware-security image, the booter and the GSP firmware; the firmware identifies the card (TU106-A, 6 GiB) and lists its ten engines; the instance-memory window works; a GPU address space with host-owned page tables and a command channel on a copy engine are accepted; and a copy-engine job copies a 4 KiB page with all 1,024 words equal. Ten assumptions the synthetic tests had passed were corrected by the card, each with a test. Bring-up code only: it needs a boot option and a build that carries the vendor's firmware, which release images do not. There is no graphics or compute context yet, so no model runs on this card under LexiKernel.
-- One Panel test that could fail when run beside others (it assumed a just-closed port stays free) was corrected.
-- The LexiOS, LexiKernel, Panel and server test sets were run again on this work with 0 failed.
-
 ## USB images described in the supplied release context
+
+### `1123d04` — Secure Boot development image of November 12, second build (November 12, 2026)
+
+- File: **`LexiSuite-1123d04-secureboot-dev.img.xz`** (350,681,260 bytes), with its **`.img.xz.sha256`** (`8ecf1d43eac73264a889f1ee033c3a1c015f535045c301b859fddbecf555d14d`) and the decompressed **`.img.sha256`** (`a05a9d960444ef024abb2abc220838ce4e0dbea1e0a829ad980aea1e95e45335`). Linux entry **7.4-rc2**, as in `4b6d0cd`.
+- **The newest image you can download:** on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and from the [download page](https://lexipanel.com/download/). Not yet booted on physical hardware.
+- **For someone using it, it is `4b6d0cd` below:** the Panel, LexiEngine and LexiOS in it are that source plus one corrected Panel test. Everything listed under `4b6d0cd` applies.
+- New in the source it is built from (main `1123d04f`), and **switched off in this image**: LexiKernel's own driver takes a physical GeForce RTX 2060 from power-on to a finished job. With the card passed through to LexiKernel in a virtual machine, it runs the card's firmware-security image, the booter and the GSP firmware; the firmware identifies the card (TU106-A, 6 GiB) and lists its ten engines; the instance-memory window works; a GPU address space with host-owned page tables and a command channel on a copy engine are accepted; and a copy-engine job copies a 4 KiB page with all 1,024 words equal. Ten assumptions the synthetic tests had passed were corrected by the card, each with a test. This needs a boot option and a build that carries the vendor's firmware, which release images do not. There is no graphics or compute context yet, so no model runs on this card under LexiKernel.
+- The LexiOS, LexiKernel, Panel and server test sets passed on its source, and the image passed the VM qualification: LexiKernel first and second start, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel. The GPU engine test set was last run on `4b6d0cdb`; no engine code changed since.
 
 ### `4b6d0cd` — Secure Boot development image of November 12 (November 12, 2026)
 
 - File: **`LexiSuite-4b6d0cd-secureboot-dev.img.xz`** (350,681,560 bytes), with its **`.img.xz.sha256`** (`459b6e3e1a0bb584f30f116fc641ae80333ad3f20f12637ed749dfa6dd6832d1`) and the decompressed **`.img.sha256`** (`7fa13bee353d1d800338c1e06a12ceb3f64769ede03dcc527b2c4788d65f643b`). Linux entry **7.4-rc2**, as in `795b4a9`.
-- **Built and qualified, not yet published for download:** it is being tested on hardware first. Until it is published, `795b4a9` below is the newest image you can download.
+- **Superseded by `1123d04` above** before it was offered on the download page; what it introduced is in `1123d04`.
 - New in LexiEngine: it serves agent applications over the network. Thinking is returned apart from the answer (`reasoning_content`); a reasoning level in the request is accepted; tools and tool history go through the model's own chat template and calls are read in the JSON and the function/parameter form; ordinary tool schemas are served; several model names can be declared; a request can wait for a busy slot (`--queue-wait`); TLS in the engine, or plain HTTP on the network only with an API key. See [LexiEngine launch options and API behaviour](Engine-API) and [LexiEngine on the network](Engine-Network-Access). The engine also refuses at start a context that does not fit the card, with the largest that does.
 - Faults fixed that were found by running an agent application against it: one request with no possible token made the engine refuse every later request; an apostrophe followed by a multi-byte character crashed the tokenizer; a tool call made from the model's thinking was returned as thinking.
 - Measured before and after on an idle Radeon RX 7900 XTX: no slowdown on DeepSeek-V2-Lite, a 9B and a 27B model (prompt processing and generation within 1%, the 27B's generation within its run-to-run range).
