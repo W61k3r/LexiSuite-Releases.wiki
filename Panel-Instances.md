@@ -2,6 +2,41 @@
 
 The **Instances and runtime workflows** screen offers per-instance device selection, creation, launch parameters, reusable profiles, memory placement and guarded restarts. Open `/rust/instances/workflows` to see the current inventory and the action forms. Saved parameters do not necessarily equal the running launch configuration; check the running state and restart only when appropriate.
 
+## Main: select the serving engine
+
+`main` is the pre-existing host service, not a deletable named instance. By default it uses the existing llama.cpp system unit and its saved parameters. A second, private settings file supports LexiEngine at `panel/main-lexi-engine/params.env`, with the selected engine persisted at `panel/main-engine`. Switching back preserves the llama.cpp scripts and parameters; the selected runtime determines main's launch plan, process status, log source, health and stop/restart controls.
+
+The authenticated **admin-only** `POST /api/instance/update` route accepts `{"id":"main","engine":"lexi-engine","params":{...}}`, where `params` contains LexiEngine setting names such as `MODEL`, `MMPROJ`, `BACKEND`, `DEVICES`, `CTX`, `CACHE_TYPE_K`, `CACHE_TYPE_V`, `KV_VULKAN_DTYPE`, `IMAGE_MIN_TOKENS`, `SPEC_TYPE`, `SPEC_DRAFT_MAX`, `HOST`, `PORT` and `API_KEY`. For example:
+
+```json
+{
+  "id": "main",
+  "engine": "lexi-engine",
+  "devices": ["0000:01:00.0"],
+  "params": {
+    "MODEL": "/models/model.gguf",
+    "MMPROJ": "/models/projector.gguf",
+    "BACKEND": "vulkan",
+    "HOST": "127.0.0.1",
+    "PORT": 8081,
+    "CTX": 200000,
+    "PARALLEL": 1,
+    "KV_VULKAN_DTYPE": "Q4_1",
+    "IMAGE_MIN_TOKENS": 1024,
+    "SPEC_TYPE": "mtp",
+    "SPEC_DRAFT_MAX": 2
+  }
+}
+```
+
+Replace the example paths and PCI address with the installed files and reported device. A bare `{"id":"main","engine":"llama.cpp"}` switches back to the old service and its original parameters. To change the GPU selection, first stop main and submit the top-level `devices` array, or use the existing Change devices control. The `params.DEVICES` value, if supplied, must agree with the pinned selection. Legacy parameter edits remain on the Parameters page. All POST requests remain subject to the Panel's existing authenticated-session, same-origin and CSRF controls; do not send a bare unauthenticated HTTP request.
+
+**Safety and observability:** The switch stops the previous managed service before selecting or starting the replacement. An unsuccessful start restores the previous engine selection and attempts to restart its service. Main's new launch logs use the same native launcher log path as other instances; `/api/instances` reports `engine`, `unit`, `scope`, `pid`, `running`, `service_status` and, when applicable, `foreign_pid`. A process the Panel did not start can be shown as **served by another process (PID …)**, but Stop never adopts that PID. Native memory admission compares measured free VRAM or RAM with the GGUF shard size, projector and header-estimated KV allocation and rejects an insufficient card with required/free MiB figures. Memory required at the first actual inference request may exceed that lower bound; the native Engine's own admission checks still apply. When free memory cannot be measured, the switch is refused rather than trusting total device capacity.
+
+The installed LexiEngine must report the requested projector and image-token flags. For remote clients, bind the engine to loopback and provide an appropriate authenticated TLS proxy; exposing native cleartext HTTP directly on a LAN is refused by the Engine. The legacy launcher is not rewritten to emulate these flags.
+
+**Current classic UI limitation:** The API returns `engine_choices` for main, but the existing static classic Instances script does not yet render an engine-selector field; the separate JavaScript page is outside this update's allowed file ownership. The endpoint works independently of that missing visual picker. This implementation has not been qualified against a physical accelerator.
+
 ## Serve a model on the selected GPU or CPU
 
 1. Open **Instances and runtime workflows**, then **Create and preview**. Pick a *reported* GPU or **CPU only**, provide a new lowercase instance ID, optionally select the installed engine and backend, then provide a verified local model path and click **Preview auto-fit**. A preview does not start service and can refuse when a required signed runtime receipt or compatible build is unavailable.

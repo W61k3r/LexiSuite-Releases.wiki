@@ -30,6 +30,8 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
 4. [First Boot](First-Boot): locate the Panel and create the administrator account immediately.
 5. [Hardware](Hardware) and [Kernels](Kernels): select the best-supported environment.
 
+**New on 11/11/2026, each with its own status note:** [Write a stick](Write-A-Stick) from Linux, macOS or Windows; [install to an internal disk](Install-To-Disk); native installers for [Linux](Install-On-Linux), [macOS](Install-On-macOS) and [Windows](Install-On-Windows); [updating in place](Updating); [ternary models](Ternary-Models) (experimental).
+
 **Already running?** [Models](Panel-Models) → [Instances](Panel-Instances) → [LexiChat](Panel-LexiChat). Then explore [Benchmarks](Benchmarks), [security](Security), [troubleshooting](Troubleshooting) and the [FAQ](FAQ).
 
 ## One Panel interface

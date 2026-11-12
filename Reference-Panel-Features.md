@@ -687,6 +687,10 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Roll back saved settings | Restore saved settings from before candidate application; restart the instance separately. | /rust/lexification |
 | Per-node Lexification status | Show each member's own topology, receipt and active configuration without copying settings between nodes. | /rust/fleet |
 | Run Lexification there | Request a signed, permitted search on one member after verifying its reported topology identity. | /rust/fleet |
+| Convert to ternary | Experimental: converts a model to 1.6-bit ternary weights. Factual recall degrades; not yet qualified on a full model. | /rust/training/ternary |
+| Continue training (ternary) | Experimental: resumable memory-light ternary training. Whole-model and GPU training are not complete yet. | /rust/training/ternary |
+| Export ternary GGUF | Experimental: exports a finished ternary job as a verified GGUF file. No other model flow changes. | /rust/training/ternary |
+| Serve ternary GGUF | Experimental: serves a verified ternary GGUF on a chosen LexiEngine instance. GPU ternary kernels are not yet qualified. | /rust/training/ternary |
 | Guided training tasks | Follow guarded steps for training, evaluation, deployment and local parameter search. | /rust/training/guides |
 
 ## Inference fabric

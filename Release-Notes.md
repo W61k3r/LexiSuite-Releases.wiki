@@ -4,6 +4,18 @@
 
 ## USB images described in the supplied release context
 
+### `4b6d0cd` — Secure Boot development image of November 12 (November 12, 2026)
+
+- File: **`LexiSuite-4b6d0cd-secureboot-dev.img.xz`** (350,681,560 bytes), with its **`.img.xz.sha256`** (`459b6e3e1a0bb584f30f116fc641ae80333ad3f20f12637ed749dfa6dd6832d1`) and the decompressed **`.img.sha256`** (`7fa13bee353d1d800338c1e06a12ceb3f64769ede03dcc527b2c4788d65f643b`). Linux entry **7.4-rc2**, as in `795b4a9`.
+- **Built and qualified, not yet published for download:** it is being tested on hardware first. Until it is published, `795b4a9` below is the newest image you can download.
+- New in LexiEngine: it serves agent applications over the network. Thinking is returned apart from the answer (`reasoning_content`); a reasoning level in the request is accepted; tools and tool history go through the model's own chat template and calls are read in the JSON and the function/parameter form; ordinary tool schemas are served; several model names can be declared; a request can wait for a busy slot (`--queue-wait`); TLS in the engine, or plain HTTP on the network only with an API key. See [LexiEngine launch options and API behaviour](Engine-API) and [LexiEngine on the network](Engine-Network-Access). The engine also refuses at start a context that does not fit the card, with the largest that does.
+- Faults fixed that were found by running an agent application against it: one request with no possible token made the engine refuse every later request; an apostrophe followed by a multi-byte character crashed the tokenizer; a tool call made from the model's thinking was returned as thinking.
+- Measured before and after on an idle Radeon RX 7900 XTX: no slowdown on DeepSeek-V2-Lite, a 9B and a 27B model (prompt processing and generation within 1%, the 27B's generation within its run-to-run range).
+- New on the stick: a FAT32 `LEXISUITE` volume that opens on Windows, macOS and Linux, with the Linux installer, the stick writer, portable Linux binaries and the documents. The Windows and macOS folders hold a note: nothing has been linked or run on those systems yet. The stick cannot yet install itself to an internal disk.
+- New in the Panel: all 21 languages cover the feature names, tooltips and guided-task text (machine translation, not yet read by native speakers); main can be switched between llama.cpp and LexiEngine; Duplicate copies an instance of any engine. Ternary (1.6-bit) model support is experimental and off unless chosen.
+- New in LexiKernel: dynamically linked programs in its ELF loader (tested, not yet used by the booted system); `lk.user_cpus=all`; more of its RTX 2060 driver, which on the physical card reads the whole video BIOS and prepares the first firmware step, without yet running firmware on the card. LexiKernel now admits executables up to 128 MiB: the Panel had grown past the earlier 64 MiB limit, which this image's own boot test caught.
+- The full gate set passed on its source commit (`4b6d0cdb`), and the image passed the VM qualification: LexiKernel first and second start, the Linux entry, an AMD IOMMU boot, a Ryzen 5000 CPU model, devices behind PCIe ports, and refusal of an unenrolled stick, a tampered rollback file and a tampered kernel.
+
 ### `795b4a9` — Secure Boot development image of November 11 (November 11, 2026)
 
 - File: **`LexiSuite-795b4a9-secureboot-dev.img.xz`** (321,342,828 bytes), with its **`.img.xz.sha256`** (`3d2263196b4b7bf391aee3744969b3a488092ba0e1bfb9ac66887f95a43143e1`) and the decompressed **`.img.sha256`** (`ccda3083a7153465cecdcee6424cd1b9dc2f862b3fe0845995563b86675582d3`). Linux entry **7.4-rc2**, as in `5f859a7`.

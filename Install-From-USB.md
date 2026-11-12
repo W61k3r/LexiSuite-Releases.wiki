@@ -7,6 +7,32 @@
 1. From [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) (newest image, `795b4a9`) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-secureboot-dev.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**.
 2. Identify the **entire removable device**, not a partition. Writing the wrong target destroys whatever is on it.
 
+## Open the stick without booting
+
+Newly assembled distribution images expose a separate **LEXISUITE** FAT32 volume next to the boot partition. The EFI system partition is for firmware, not for copying the installer to a desktop computer.
+
+| Computer | What appears when the stick is inserted | What to open |
+|---|---|---|
+| Windows 10 (1703 or later) / Windows 11 | `LEXISUITE` removable volume in File Explorer | `README.html`, then `windows/LexiSuite-Setup.exe` when supplied in the release |
+| macOS | `LEXISUITE` volume in Finder | `README.html`, then `macos/Install LexiSuite.command` when supplied |
+| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` when supplied |
+
+The image builder **does not create native installer executables**: they and the portable program files must already exist in the release's staging directory. The volume contains `windows/`, `macos/`, `linux/`, `suite/` and `docs/` only when those folders were supplied. The builder creates `README.html`, `MANIFEST.json` (build identity, optional pinned source commit, version, relative paths, sizes and SHA-256 digests) and `SHA256SUMS`. Paths with invalid FAT32 names, symlinks and files of 4 GiB or more are rejected. Large model files belong on **LEXIDATA**, not FAT32.
+
+From a terminal in the volume's root, run `sha256sum -c SHA256SUMS` on Linux, or `shasum -a 256 -c SHA256SUMS` on macOS. On Windows, PowerShell's `Get-FileHash -Algorithm SHA256` computes a file digest for comparison with `SHA256SUMS` or `MANIFEST.json`. `SHA256SUMS` covers the manifest and all payload files except itself, since a checksum file cannot contain its own hash. An installer must not be trusted merely because it has a plausible filename; verify the release signature and checksums first.
+
+The USB image also contains a separate, read-only `LEXIOS_INSTALL` SquashFS partition with the installer source for a live-system install to an internal disk. This is **not** the same thing as the desktop installers on `LEXISUITE`. LEXIDATA remains the last partition on disk and is eligible for first-boot growth on the documented single- and dual-kernel layouts.
+
+For image integrators, the development assembly entry point now requires both sources:
+
+```sh
+lexios-image usb image --kernel KERNEL.EFI --initrd INITRD.CPIO \
+  --media-tree ./media-staging --install-tree ./install-staging \
+  --out ./lexisuite.img --size 16G --development-only yes
+```
+
+The authenticated A/B release builder accepts the same two source directories and includes both volumes in its partition plan and release receipt, which still needs external signing. Its `build-offline.sh` wrapper accepts the two directories as its final arguments (or through `LEXISUITE_MEDIA_TREE` and `LEXIOS_INSTALL_TREE`). Release publication still requires independent signing and qualification; staging files are not a substitute for a release signature. Set `LEXISUITE_BUILD_COMMIT` to the pinned 40-character lowercase commit digest for the manifest; when it is absent, `build_commit` is null rather than an invented commit. The desktop Panel's automatic media-verification interface is separate from the image-builder work and must be integrated before it can automatically report a changed or missing file.
+
 ## Recommended on Linux — `install-to-usb.sh`
 
 When the release includes `install-to-usb.sh`, put it in the same folder and run:
