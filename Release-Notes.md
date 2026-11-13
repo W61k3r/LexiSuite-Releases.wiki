@@ -4,10 +4,21 @@
 
 ## USB images described in the supplied release context
 
+### `5db82d6` — Secure Boot development image of November 13 (November 13, 2026)
+
+- File: **`LexiSuite-5db82d6-secureboot-dev.img.xz`** (350,878,240 bytes), with its **`.img.xz.sha256`** (`445e314a4e49ffeaa3a807f4b7db05e9410f25f463c85a594e9c2c13b7a68506`) and the decompressed **`.img.sha256`** (`34b836bd20246ecc6c97f37b0e5f8887045fa19c7106f5388351d639511b0836`). Linux entry **7.4-rc2**, as in `3db31f8`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Engine: long prompts are read 14% to 37% faster.** Every prompt pass rebuilt the row-index lists of its gathers and found the stored copy by comparing the whole list; they are now found by their short per-token form. On a 27B model at a 262,144-token context a 3,600-token prompt went from 660 to 905 tok/s and a 253,000-token prompt from 293 to 336 tok/s, with the same output.
+- **Engine, Vulkan: prompt attention on the default cache loads each key and value once** for the query heads that share it, in three passes whose sums keep their order, so the bytes written are unchanged. The kernel is 9 times faster at 4,096 cached tokens. With default settings a 3,600-token prompt on a 9B model went from 1,400 to 2,877 tok/s.
+- **Engine, RTX 2060: prompt processing is about three times faster** (a 9B model: 89 / 68 to 242 / 220 tok/s, same text): integer Q6_K tiles, compact Q4_K tiles, shared attention scores and kept gather bounds, each with an off switch.
+- **Against llama.cpp b12318** on one RX 7900 XTX, 27B Q4_K_M at a 262,144-token context with a 4-bit cache and draft-head speculation on both: generation 76.5 against 64.9 tok/s on a short prompt and 70.2 against 55.8 after 33,000 tokens; prompts read at 905 against 704 and 769 against 601 tok/s. llama.cpp lost its Vulkan device while reading a 134,000-token prompt in two of two attempts; LexiEngine answered it (50.8 tok/s) and a 253,000-token prompt (40.2 tok/s). The full tables, with the cases llama.cpp wins, are on the [Benchmarks](Benchmarks) page.
+- LexiOS, LexiKernel and the Panel are as in `3db31f8`.
+- The test sets passed on its source (engine 4,154, GPU server 568, the CUDA kernel suite on the card 149, LexiOS, LexiKernel and Panel as before), and the image passed the nine boots of the VM qualification.
+
 ### `3db31f8` — Secure Boot development image of November 12, third build (November 12, 2026)
 
 - File: **`LexiSuite-3db31f8-secureboot-dev.img.xz`** (350,680,412 bytes), with its **`.img.xz.sha256`** (`7fb993e68a2d75fe5633081173f0302c67ddf5d956f2f5bd4688c64139c66a1f`) and the decompressed **`.img.sha256`** (`4689a59c544c4ba739d8a0503967f6aea343425af1a548527063096d511341da`). Linux entry **7.4-rc2**, as in `1123d04`.
-- **The newest image you can download:** on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and from the [download page](https://lexipanel.com/download/).
+- **Superseded by `5db82d6` above.** This file is on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite).
 - **Boots LexiKernel on a Ryzen desktop** (MSI X570 Tomahawk, Ryzen 9 5900X, 24 CPUs): both NVMe drives and the Realtek RTL8125B 2.5G card bind, the card takes its address over DHCP, serves the Panel to another machine and answers ping, and the USB keyboard works on the local console. Each fix below was found by booting that PC.
 - Network card: mapping a device's registers now turns its memory decoding on (firmware leaves it off on devices it did not use, and the card was refused on a garbage revision); the receive ring keeps working past its first 64 frames; a damaged or oversized frame is dropped instead of ending the interface.
 - Storage: NVMe 1.2 and 1.3 drives are driven (1.4 was required before). Internal drives stay read-only until approved.

@@ -2,7 +2,47 @@
 
 **LexiEngine is measured against the newest llama.cpp release on the same card, with the same model file and the same settings, every time the engine changes.** This page has the current results, the cases where llama.cpp is still ahead, the older results, and the method.
 
-## Current results (November 10, 2026)
+## Current results (November 13, 2026)
+
+LexiEngine version `5db82d6` against **llama.cpp b12318** (Vulkan, flash attention on the RX 7900 XTX; CUDA on the RTX 2060). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** and one **RTX 2060** (6 GB) in an **Intel i7-9700** desktop on **Linux 7.3**, nothing else running beside any run, one slot, greedy. Generation is tokens per second after the first token.
+
+### Qwen3.8 27B Q4_K_M, 262,144-token context, 4-bit K/V cache, draft-head speculation on both engines
+
+This is one fixed configuration, the one the model is served with every day (batch 2048/512, at most 2 drafted tokens). Every engine change is measured in this table before and after.
+
+| Prompt tokens | Generation, LexiEngine | Generation, llama.cpp | Prompt processing, LexiEngine | Prompt processing, llama.cpp |
+|---:|---:|---:|---:|---:|
+| 62 | **76.5 tok/s** | 64.9 tok/s |  |  |
+| 76 (256-token answer) | **75.4 tok/s** | 63.3 tok/s |  |  |
+| 3,631 | **71.7 tok/s** | 57.2 tok/s | **905 tok/s** | 704 tok/s |
+| 33,002 | **70.2 tok/s** | 55.8 tok/s | **769 tok/s** | 601 tok/s |
+| 133,561 | **50.8 tok/s** | device lost | **491 tok/s** |  |
+| 253,291 | **40.2 tok/s** | not reachable | **336 tok/s** |  |
+
+One request per row. llama.cpp b12318 lost its Vulkan device (`vk::DeviceLostError`) while reading the 133,561-token prompt, at 88,000 tokens in the first attempt and 113,000 in the second. LexiEngine read both deep prompts on every attempt. The version before this one (`3db31f8`) generated at the same speeds and read these prompts at 660, 581, 404 and 293 tok/s.
+
+### Default settings: three models, both cards
+
+4,096-token context, each engine's defaults, no speculation; prompts of about 50, 580 and 3,600 tokens.
+
+| Card, model | Measure | LexiEngine | llama.cpp b12318 |
+|---|---|---:|---:|
+| RX 7900 XTX, Qwythos 9B Q4_K_M | Generation | **124 / 118 / 115 tok/s** | 108 / 107 / 105 |
+| | Prompt processing, 580 / 3,619 tokens | **2,311 / 2,877 tok/s** | 1,374 / 2,338 |
+| RX 7900 XTX, DeepSeek-V2-Lite Q4_K_M | Generation | 219 / 209 / 169 tok/s | 194 / **230** / **186** |
+| | Prompt processing, 547 / 3,586 tokens | **3,721 / 4,290 tok/s** | 1,968 / 4,127 |
+| RX 7900 XTX, Gemma 4 E4B Q4_K_M | Generation | 135 / 129 / 125 tok/s | **137 / 133 / 129** |
+| | Prompt processing, 556 / 3,595 tokens | 1,870 / 2,313 tok/s | 1,835 / **2,763** |
+| RTX 2060, Qwythos 9B Q4_K_M | Generation | 44.6 / 43.6 / 36.5 tok/s | **49.7 / 49.2 / 48.1** |
+| | Prompt processing, 580 / 3,619 tokens | 242 / 220 tok/s | **1,007 / 1,199** |
+| RTX 2060, Gemma 4 E4B Q4_K_M | Generation | 67.8 / 64.0 / 62.9 tok/s | **69.6 / 70.0 / 67.5** |
+| | Prompt processing, 556 / 3,595 tokens | 1,144 / 1,223 tok/s | **2,551 / 2,897** |
+
+**Where llama.cpp is ahead:** Gemma 4 on both cards, longer DeepSeek generation, and prompt processing on the RTX 2060, where LexiEngine is at about a quarter of llama.cpp's speed on a 9B model after tripling in this version. After a long prompt LexiEngine also holds more video memory on the default path (Gemma 4 on the RX 7900 XTX: 11.4 GB against 3.2 GB). These are the current engine work.
+
+With the 27B's draft head on and the same settings on both engines at a 4,096-token context, LexiEngine generates at 82.6 / 74.4 / 59.1 tok/s against llama.cpp's 68.2 / 66.0 / 61.0, and its text with the draft head on is identical to its text with it off.
+
+## Results of November 10, 2026
 
 LexiEngine as of November 10, 2026 against **llama.cpp b12230** (Vulkan, flash attention). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** in an **Intel i7-9700** desktop on **Linux 7.3**, the host's own install, nothing else running beside any run, one slot. Both engines are started with the same context length, cache type, sampling and speculation settings. Generation is tokens per second after the first token; prompt processing is prompt tokens divided by the time to the first token.
 
