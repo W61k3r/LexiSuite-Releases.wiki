@@ -17,7 +17,8 @@ This is one fixed configuration, the one the model is served with every day (bat
 | 3,631 | **71.4 tok/s** | 57.0 tok/s | **916 tok/s** | 725 tok/s |
 | 33,002 | **70.0 tok/s** | 55.8 tok/s | **832 tok/s** | 605 tok/s |
 | 133,561 | **50.4 tok/s** | device lost | **604 tok/s** |  |
-| 261,896 (the full window) | **39.9 tok/s** | no result | **451 tok/s** |  |
+| 253,291 | **40.1 tok/s** | no result | **455 tok/s** |  |
+| 261,896 (the full window) | **39.7 tok/s** | no result | **445 tok/s** |  |
 
 One request per row. llama.cpp 1.0.0 lost its Vulkan device (`vk::Queue::submit: ErrorDeviceLost`) while reading the 133,561-token prompt and returned nothing on the 261,896-token one. LexiEngine answered both. The version before this one (`5db82d6`) generated at the same speeds and read the 33,002-, 133,561- and 261,896-token prompts at 765, 489 and 335 tok/s.
 
@@ -31,6 +32,20 @@ One request per row. llama.cpp 1.0.0 lost its Vulkan device (`vk::Queue::submit:
 | Time to first token, turn 1 | **2.5 s** | 3.3 s |
 | Time to first token, turn 32 | **3.9 s** | 7.8 s |
 | Generation at turn 32 | **57.6 tok/s** | 42.0 tok/s |
+
+### A 9B Qwen-family model (Qwythos 9B Q4_K_M), 524,288-token context, no speculation
+
+4-bit K/V cache, batch 2048/512, on both engines.
+
+| Prompt tokens | Generation, LexiEngine | Generation, llama.cpp 1.0.0 | Prompt processing, LexiEngine | Prompt processing, llama.cpp 1.0.0 |
+|---:|---:|---:|---:|---:|
+| 50 | **126.1 tok/s** | 106.5 tok/s | **500 tok/s** | 485 tok/s |
+| 3,619 | **122.9 tok/s** | 103.3 tok/s | **2,758 tok/s** | 2,719 tok/s |
+| 32,990 | **112.5 tok/s** | 93.0 tok/s | **2,519 tok/s** | 2,186 tok/s |
+| 133,549 | **89.5 tok/s** | 67.5 tok/s | **1,815 tok/s** | 1,053 tok/s |
+| 253,279 | **73.3 tok/s** | 50.9 tok/s | **1,352 tok/s** | 622 tok/s |
+
+One request per row, greedy. LexiEngine is ahead at every depth and the lead grows with depth: 18% in generation on a short prompt, 44% at 253,000 tokens, where it also reads the prompt more than twice as fast (first token after 3 min 7 s against 6 min 47 s).
 
 ### Default settings: two models, both cards
 
@@ -48,6 +63,8 @@ One request per row. llama.cpp 1.0.0 lost its Vulkan device (`vk::Queue::submit:
 | | Prompt processing, 556 / 3,595 tokens | 1,161 / 1,247 tok/s | **2,493 / 2,853** |
 
 **Where llama.cpp 1.0.0 is ahead:** Gemma 4 on both cards, where its 1.0.0 release roughly doubled prompt processing on Vulkan, and the RTX 2060, where LexiEngine's prompt processing on a 9B model is about a third of llama.cpp's after rising from 245 / 233 to 378 / 352 tok/s in this version. These are the current engine work. Peak video memory on the default path came down in this version (a 9B model 7.4 to 5.6 GB, Gemma 4 11.4 to 5.6 GB on the RX 7900 XTX).
+
+With the 27B's draft head on and the same settings on both engines at a 4,096-token context, LexiEngine generates at 82.3 / 71.8 / 58.9 tok/s against llama.cpp 1.0.0's 67.7 / 60.9 / 60.5, and its text with the draft head on is identical to its text with it off.
 
 ## Results of November 10, 2026
 
