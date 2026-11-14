@@ -4,7 +4,7 @@
 
 ## 1. Download the newest image
 
-The newest image, `afaf544` (November 13, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, `14d173b` (November 14, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|

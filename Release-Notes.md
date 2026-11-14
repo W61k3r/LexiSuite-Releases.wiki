@@ -4,10 +4,24 @@
 
 ## USB images described in the supplied release context
 
+### `14d173b` — Secure Boot development image of November 14 (November 14, 2026)
+
+- File: **`LexiSuite-14d173b-secureboot-dev.img.xz`** (351,058,120 bytes), with its **`.img.xz.sha256`** (`66d1c50878a000cf6949b4dc6f2ea4eeb590fcd07e6e6281f651e2950abf02a0`) and the decompressed **`.img.sha256`** (`1bb47e45fc14dfc4eea1c7a6b64f65650e8a746bd89c1fa92cb71383225f0c0b`). Linux entry **7.4-rc2**, as in `afaf544`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Engine: Gemma 4 prompts are read about twice as fast.** Layers that reuse another layer's keys and values run only the rows that produce output, attention loads each key/value row once for the query heads that share it, and prompt passes are 512 rows. Output is identical bit for bit. Gemma 4 E4B on the RX 7900 XTX: 556 tokens 1,812 to 3,782 tok/s, 3,595 tokens 2,300 to 5,688 tok/s (llama.cpp 1.0.0: 3,370 and 5,923).
+- **Engine: a wrong result on Gemma 4 prompts longer than the sliding window is fixed.** The local key/value ring now holds the window plus one prompt pass; a device test passes with the fix and fails without it.
+- **Engine: Gemma 4 31B is supported.** Default settings on the RX 7900 XTX: prompts 561 / 684 tok/s against llama.cpp 1.0.0's 469 / 594, generation 35.4 / 34.7 / 33.7 against 37.2 / 36.2 / 34.8 tok/s.
+- **Engine: a 4-bit K/V cache for Gemma 4 and contexts up to 262,144 tokens.** The memory plan prints the largest context that fits the card (about 205,000 tokens for the 31B on 24 GB). At a 210,176-token context the 31B reads a 3,595-token prompt at 817 tok/s and a 32,966-token prompt at 548 tok/s, against 661 and 447 for llama.cpp 1.0.0. **Known fault:** on the 31B a prompt beyond about 130,000 tokens stops with an out-of-memory refusal on its last pass; the correction is in test for the next version.
+- **Engine: Gemma 4 generation stores keys and values in 16 bits.** Identical output, half the cache, about 1.5 GB less video memory on the 31B. E4B generation 135 / 129 / 125 to 139 / 134 / 131 tok/s. `LEXI_GEMMA4_NORM_CHAIN=1` (off by default) takes the 31B to 38.9 / 37.9 / 36.8 tok/s.
+- **Engine: the Gemma tokenizer is 14 times faster on a long prompt**, same tokens.
+- **Rust 1.100.0** is the pinned toolchain; the gates and the image build ran on it.
+- LexiOS, LexiKernel and the Panel are as in `afaf544`. RTX 2060 numbers are unchanged.
+- Tests on its source: engine 4,164 passed and 1 failed (a timing race inside one VM-memory test; it passed on three reruns and is corrected in the next version), GPU server 570, the CUDA kernel suite on the card 185, LexiOS, LexiKernel and Panel as before. The image passed the nine boots of the VM qualification.
+
 ### `afaf544` — Secure Boot development image of November 13, evening (November 13, 2026)
 
 - File: **`LexiSuite-afaf544-secureboot-dev.img.xz`** (350,967,784 bytes), with its **`.img.xz.sha256`** (`ee790fcf10dcf0c26254c9f47229bb1f17ddb4c49c51ce839af63053605d5869`) and the decompressed **`.img.sha256`** (`24aae3d351bb63aed581faf385bfc1c399f21745958924804b8f768209e26676`). Linux entry **7.4-rc2**, as in `5db82d6`.
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Superseded by `14d173b` above.**
 - **Engine: long prompts on the 4-bit cache are read up to 33% faster.** A new prompt attention kernel packs the query heads that share a key/value head so no GPU subgroup idles and stages each key/value tile 24 times instead of 32. Same arithmetic, output identical bit for bit. On a 27B model at a 262,144-token context: 33,000 tokens 765 to 832 tok/s, 134,000 tokens 489 to 604 tok/s, 262,000 tokens 335 to 445 tok/s. `LEXI_VK_Q41_TILE=v1` restores the previous kernel.
 - **Engine: a rare wrong result in the previous prompt kernel is fixed** (a key split shorter than one tile could turn a row into NaN).
 - **Engine: prompt working memory is released and reused.** Peak video memory during a 3,600-token prompt on the RX 7900 XTX: a 9B model 7.4 to 5.6 GB, Gemma 4 E4B 11.2 to 5.6 GB, same text, same speed. `LEXI_PROMPT_REUSE=0` turns it off.
