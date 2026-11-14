@@ -20,7 +20,7 @@ This is one fixed configuration, the one the model is served with every day (bat
 | 253,291 | **40.1 tok/s** | no result | **455 tok/s** |  |
 | 261,896 (the full window) | **39.7 tok/s** | no result | **445 tok/s** |  |
 
-One request per row. llama.cpp 1.0.0 lost its Vulkan device (`vk::Queue::submit: ErrorDeviceLost`) while reading the 133,561-token prompt and returned nothing on the 261,896-token one. LexiEngine answered both. The version before this one (`5db82d6`) generated at the same speeds and read the 33,002-, 133,561- and 261,896-token prompts at 765, 489 and 335 tok/s.
+One request per row. llama.cpp 1.0.0 lost its Vulkan device (`vk::Queue::submit: ErrorDeviceLost`) while reading the 133,561-token prompt and returned nothing on the 261,896-token one. LexiEngine answered both. That is at this table's configuration; with a smaller batch (1024/256) llama.cpp 1.0.0 read the 133,561-token prompt at 319 tok/s and generated at 37.4 tok/s, and lost its device on the 253,291- and 261,896-token prompts as before. The version before this one (`5db82d6`) generated at the same speeds and read the 33,002-, 133,561- and 261,896-token prompts at 765, 489 and 335 tok/s.
 
 ### An agentic coding session on the same configuration
 
@@ -28,10 +28,10 @@ One request per row. llama.cpp 1.0.0 lost its Vulkan device (`vk::Queue::submit:
 
 | | LexiEngine | llama.cpp 1.0.0 |
 |---|---:|---:|
-| Whole session | **193 s** | 305 s |
+| Whole session | **197 s** | 305 s |
 | Time to first token, turn 1 | **2.5 s** | 3.3 s |
-| Time to first token, turn 32 | **3.9 s** | 7.8 s |
-| Generation at turn 32 | **57.6 tok/s** | 42.0 tok/s |
+| Time to first token, turn 32 | **4.0 s** | 7.8 s |
+| Generation at turn 32 | **57.2 tok/s** | 42.0 tok/s |
 
 ### A 9B Qwen-family model (Qwythos 9B Q4_K_M), 524,288-token context, no speculation
 
