@@ -38,7 +38,7 @@
 
 **Which accelerators work?**  LexiEngine has CPU, Vulkan and CUDA lanes; Metal exists on macOS builds. Physical evidence covers an RX 7900 XTX Vulkan target; other GPU support and performance have narrower qualifications. [Hardware](Hardware) explains what was actually tested.
 
-**Is LexiEngine always faster than llama.cpp?**  **No.** The 27B RX 7900 XTX controlled runs favor LexiEngine in the supplied latest tables, while a measured 1.7B LexiOS run showed llama.cpp **25–30% faster** in generation. Results depend on model, quantization, driver, speculation and context. See [Benchmarks](Benchmarks).
+**Is LexiEngine always faster than llama.cpp?**  **No.** The Qwen-family runs on the RX 7900 XTX favor LexiEngine, while llama.cpp 1.0.0 is ahead in generation on Gemma 4 31B and on the RTX 2060. Results depend on model, quantization, driver, speculation and context. See [Benchmarks](Benchmarks).
 
 **What do MTP, prefill, TTFT and decode mean?**  MTP is draft-head speculative token generation; **prefill** processes prompt tokens; **time to first token (TTFT)** measures initial response latency; **decode** speed is tokens produced after the first token. Compare identical settings.
 

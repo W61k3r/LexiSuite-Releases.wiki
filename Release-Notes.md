@@ -190,7 +190,6 @@ The following are dated **October 4–6, 2026** in the source changelog. They de
 ## Benchmarks and tested status cross-reference
 
 - **November 6–7**, newer source benchmark record: 27B RX 7900 XTX on host **Linux 7.3**, **not the USB image**, controlled context and power; see [Benchmarks](Benchmarks). The benchmark-context engine revision and later README revision are not identical; compare only runs with known provenance.
-- **November 4**, smaller 1.7B model on an RX 7900 XTX booted from the older USB Linux 7.3 image: the comparator was **25–30% faster** at generation. Keep it separate from later 27B results.
 - The source snapshot reports approximately **1.78 million Rust lines / 327 crates / 15,405 test functions**. Source counts do not establish production readiness.
 - LexiKernel still has incomplete CPU/storage telemetry and native RDNA3 physical qualification; [Kernels](Kernels), [Hardware](Hardware), [Security](Security) explain boundaries.
 

@@ -135,7 +135,7 @@ On November 9 this model processed prompts at 134 tok/s on LexiEngine. It now ru
 
 ### Where llama.cpp is ahead
 
-- Short prompts on small models: DeepSeek-V2-Lite (about 14%) and Qwen3 1.7B (25–30% in the November 4 run below, an older engine build).
+- Short prompts on small models.
 - The cause is a fixed per-token cost: the number of GPU dispatches that wait for one another. It is the current engine work.
 
 ## Earlier results
@@ -170,19 +170,6 @@ Each cell lists **3.6k / 21k / 68k** prompt-length results.
 
 These prompt-throughput values are not generation rates and should not be presented as such. Performance under a different driver, accelerator, processor, thermal state or model quantization is unmeasured by this table.
 
-### Smaller model on the USB appliance (November 4, 2026)
-
-A **second** RX 7900 XTX with **Ryzen 9 5900X**, LexiOS on **Linux 7.3 booted from USB**, ran Qwen3 1.7B Q4_K_M on both engines: **8,192-token context**, **f16 KV cache**, **one slot**, **256 generated tokens**, **three repetitions**, llama.cpp **b12090**. The range below is the observed variation, not an uncertainty interval.
-
-| Metric | LexiEngine | llama.cpp b12090 |
-|---|---|---|
-| Short-prompt generation | **257–264 tok/s** | **342–344 tok/s** |
-| 3,586-token-prompt generation | **236–237 tok/s** | **294–295 tok/s** |
-| Time to first token, 3,586-token prompt | **0.84–0.90 s** | **0.59–0.63 s** |
-| Time to first token, short prompt | **0.04 s** | **0.16–0.20 s** |
-
-On this small-model generation workload, llama.cpp was **25%–30% faster**. A different first-token result does not erase that generation gap. Results cannot be extrapolated from 1.7B to 27B.
-
 ## Method to reproduce a fair measurement
 
 1. **Record provenance first.** Save model identity and content hash, GGUF quantization, engine build, backend and driver, kernel, CPU/GPU, power cap, free memory, KV-cache type, context, batch/slot count, sampling, MTP state and installed settings. If any differ, treat it as a different experiment.
@@ -199,7 +186,6 @@ On this small-model generation workload, llama.cpp was **25%–30% faster**. A d
 - Open [Panel Benchmarks and Evals](Panel-Benchmarks-and-Evals) to inspect run results, context-depth curves, comparisons, histograms and evaluation history.
 - Review [Optimizer](Panel-Optimizer) for noise-aware search, [Fit Lab](Panel-Fit-Lab) for quantization and KLD checks, and [Power and Hardware](Panel-Power-and-Hardware) for power cap/thermal conditions.
 - The engine exposes `lexi-engine bench`, `topology`, `lexify-plan`, `quantize` and `capture-activations` operations; check the installed build's help before selecting flags. A command existing in the engine does not imply a corresponding Panel form is available on every kernel.
-- TokenGate's reported CPU-only 1.7B/Q8_0 590-token-state observation was **14.0 s** ungated TTFT versus **35.4 s** with a quarter keep budget; matching-task accuracy was **not measured**. Do not advertise this as a speed win.
 
 ## Controls and interpretation
 
