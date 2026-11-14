@@ -4,10 +4,23 @@
 
 ## USB images described in the supplied release context
 
-### `5db82d6` — Secure Boot development image of November 13 (November 13, 2026)
+### `afaf544` — Secure Boot development image of November 13, evening (November 13, 2026)
+
+- File: **`LexiSuite-afaf544-secureboot-dev.img.xz`** (350,967,784 bytes), with its **`.img.xz.sha256`** (`ee790fcf10dcf0c26254c9f47229bb1f17ddb4c49c51ce839af63053605d5869`) and the decompressed **`.img.sha256`** (`24aae3d351bb63aed581faf385bfc1c399f21745958924804b8f768209e26676`). Linux entry **7.4-rc2**, as in `5db82d6`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Engine: long prompts on the 4-bit cache are read up to 34% faster.** A new prompt attention kernel packs the query heads that share a key/value head so no GPU subgroup idles and stages each key/value tile 24 times instead of 32. Same arithmetic, output identical bit for bit. On a 27B model at a 262,144-token context: 33,000 tokens 765 to 832 tok/s, 134,000 tokens 489 to 604 tok/s, 262,000 tokens 335 to 451 tok/s. `LEXI_VK_Q41_TILE=v1` restores the previous kernel.
+- **Engine: a rare wrong result in the previous prompt kernel is fixed** (a key split shorter than one tile could turn a row into NaN).
+- **Engine: prompt working memory is released and reused.** Peak video memory during a 3,600-token prompt on the RX 7900 XTX: a 9B model 7.4 to 5.6 GB, Gemma 4 E4B 11.2 to 5.6 GB, same text, same speed. `LEXI_PROMPT_REUSE=0` turns it off.
+- **Engine, RTX 2060:** a 9B model's prompt processing went from 245 / 233 to 378 / 352 tok/s and its generation from 45.1 / 44.4 / 40.2 to 47.7 / 47.0 / 42.6 tok/s, same text.
+- **Quantizer calibration** runs on every core and accepts recurrent-block projections and projections up to 16,384 wide.
+- **Against llama.cpp 1.0.0** (released November 13) on one RX 7900 XTX, 27B Q4_K_M at a 262,144-token context with a 4-bit cache and draft-head speculation on both: generation 76.8 against 65.3 tok/s on a short prompt and 70.0 against 55.8 after 33,000 tokens; prompts read at 916 against 725 tok/s (3,600 tokens) and 832 against 605 (33,000). LexiEngine answered 134,000-token and 262,000-token prompts; llama.cpp 1.0.0 returned nothing on either. See [Benchmarks](Benchmarks).
+- LexiOS, LexiKernel and the Panel are as in `5db82d6`.
+- The test sets passed on its source (engine 4,155, GPU server 570, the CUDA kernel suite on the card 163, LexiOS, LexiKernel and Panel as before), and the image passed the nine boots of the VM qualification.
+
+### `5db82d6` — Secure Boot development image of November 13, morning (November 13, 2026)
 
 - File: **`LexiSuite-5db82d6-secureboot-dev.img.xz`** (350,878,240 bytes), with its **`.img.xz.sha256`** (`445e314a4e49ffeaa3a807f4b7db05e9410f25f463c85a594e9c2c13b7a68506`) and the decompressed **`.img.sha256`** (`34b836bd20246ecc6c97f37b0e5f8887045fa19c7106f5388351d639511b0836`). Linux entry **7.4-rc2**, as in `3db31f8`.
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Superseded by `afaf544` above.**
 - **Engine: long prompts are read 14% to 37% faster.** Every prompt pass rebuilt the row-index lists of its gathers and found the stored copy by comparing the whole list; they are now found by their short per-token form. On a 27B model at a 262,144-token context a 3,600-token prompt went from 660 to 905 tok/s and a 253,000-token prompt from 293 to 336 tok/s, with the same output.
 - **Engine, Vulkan: prompt attention on the default cache loads each key and value once** for the query heads that share it, in three passes whose sums keep their order, so the bytes written are unchanged. The kernel is 9 times faster at 4,096 cached tokens. With default settings a 3,600-token prompt on a 9B model went from 1,400 to 2,877 tok/s.
 - **Engine, RTX 2060: prompt processing is about three times faster** (a 9B model: 89 / 68 to 242 / 220 tok/s, same text): integer Q6_K tiles, compact Q4_K tiles, shared attention scores and kept gather bounds, each with an off switch.
