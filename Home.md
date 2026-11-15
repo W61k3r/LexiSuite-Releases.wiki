@@ -1,10 +1,10 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `14d173b`, November 14, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
+**Current version: `92ff3f3`, November 15, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
-It is not a front end for someone else's engine and not a wrapper around llama.cpp. The engine, its GPU kernels and the Panel are original Rust code, 1.93 million lines in one codebase, developed daily by its author as their own primary AI platform.
+It is not a front end for someone else's engine and not a wrapper around llama.cpp. The engine, its GPU kernels and the Panel are original Rust code, 1.95 million lines in one codebase, developed daily by its author as their own primary AI platform.
 
 | Component | What it does |
 |---|---|
@@ -17,7 +17,7 @@ It is not a front end for someone else's engine and not a wrapper around llama.c
 
 Local AI is usually assembled from separate projects: a Linux distribution, an inference server, a chat front end, a hypervisor, quantization and training scripts, monitoring. LexiSuite is all of those layers as one product, written to one set of rules and tested together.
 
-- **An engine measured against llama.cpp on every change.** On a Radeon RX 7900 XTX against llama.cpp 1.0.0: a 27B Qwen model at a 262,144-token context generated 17% to 25% faster and read prompts 26% to 37% faster up to 33,000 tokens, and LexiEngine answered 134,000-token and 262,000-token prompts where llama.cpp 1.0.0 returned nothing (November 13, 2026). A 32-turn agentic coding session on the same model took 197 s against 305 s. A 9B Qwen-family model at a 524,288-token context was ahead at every depth, 44% in generation at 253,000 tokens. New on November 14: Gemma 4 prompts are read about twice as fast as before, Gemma 4 31B is supported, and at a 210,176-token context the 31B's prompts are read 23% faster than llama.cpp 1.0.0. Full tables, and the cases where llama.cpp 1.0.0 is ahead (generation on Gemma 4 31B, its deepest prompts, and the RTX 2060), are on [Benchmarks](Benchmarks).
+- **An engine measured against llama.cpp on every change.** On a Radeon RX 7900 XTX against llama.cpp 1.0.0, both measured on November 15, 2026: a 27B Qwen model at a 262,144-token context generated 19% to 26% faster and read prompts 26% to 36% faster up to 33,000 tokens, and LexiEngine answered 134,000- and 262,000-token prompts where llama.cpp 1.0.0 returned nothing. A 9B model at a 524,288-token context was 18% to 44% faster in generation. Gemma 4 31B and E4B generate 4% to 14% faster at default settings, and the 31B reads a 201,000-token prompt 38% faster. llama.cpp 1.0.0 is ahead on the RTX 2060. The tables are on the [Benchmarks](Benchmarks) page.
 - **One GUI for the whole machine.** 1,162 features and 58 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
 - **Local by design.** Prompts, models and data stay on the machine.
 - **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
