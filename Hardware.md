@@ -6,7 +6,7 @@
 
 | GPU | Engine lane | Evidence and boundary |
 |---|---|---|
-| **Radeon RX 7900 XTX** | Vulkan | Primary measured card. On a Linux 7.3 benchmark host with a 291 W cap, Qwen3.8 27B results are in [Benchmarks](Benchmarks). |
+| **Radeon RX 7900 XTX** | Vulkan | Primary measured card. On the benchmark host (host kernel Linux 7.3; the image ships Linux 7.4-rc2) with a 291 W cap, Qwen3.8 27B results are in [Benchmarks](Benchmarks). |
 | **GeForce RTX 2060** | CUDA | Supported engine lane; **not re-measured on the November 2026 benchmark commit**. |
 | **Intel UHD 630 / Gen9** | Vulkan | Engine runs using the Intel ANV Vulkan implementation; no claimed contemporary performance table. |
 

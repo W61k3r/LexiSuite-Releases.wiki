@@ -2,9 +2,9 @@
 
 **LexiEngine is measured against the newest llama.cpp release on the same card, with the same model file and the same settings, every time the engine changes.** This page has the current results, the cases where llama.cpp is still ahead, the older results, and the method.
 
-## Current results (November 15, 2026)
+## Current results (November 16, 2026)
 
-All tables: LexiEngine version `92ff3f3` against **llama.cpp 1.0.0**, both measured on November 15, 2026 (build b12359, released November 13, 2026; Vulkan, flash attention on the RX 7900 XTX; CUDA on the RTX 2060). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** and one **RTX 2060** (6 GB) in an **Intel i7-9700** desktop on **Linux 7.3**, nothing else running beside any run, one slot, greedy. Generation is tokens per second after the first token.
+All tables: LexiEngine version `ae24156` against **llama.cpp 1.0.0**, both measured on November 16, 2026 (build b12359, released November 13, 2026; Vulkan, flash attention on the RX 7900 XTX; CUDA on the RTX 2060). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** and one **RTX 2060** (6 GB) in an **Intel i7-9700** desktop, host kernel **Linux 7.3** (the image itself ships **Linux 7.4-rc2**), nothing else running beside any run, one slot, greedy. Generation is tokens per second after the first token.
 
 ### Qwen3.8 27B Q4_K_M, 262,144-token context, 4-bit K/V cache, draft-head speculation on both engines
 
@@ -12,13 +12,13 @@ This is one fixed configuration, the one the model is served with every day (bat
 
 | Prompt tokens | Generation, LexiEngine | Generation, llama.cpp 1.0.0 | Prompt processing, LexiEngine | Prompt processing, llama.cpp 1.0.0 |
 |---:|---:|---:|---:|---:|
-| 62 | **76.9 tok/s** | 64.1 tok/s | **312 tok/s** | 172 tok/s |
-| 76 (256-token answer) | **75.0 tok/s** | 62.8 tok/s | **432 tok/s** | 188 tok/s |
-| 3,631 | **71.5 tok/s** | 56.6 tok/s | **914 tok/s** | 724 tok/s |
-| 33,002 | **69.8 tok/s** | 55.9 tok/s | **827 tok/s** | 606 tok/s |
-| 133,561 | **50.2 tok/s** | no result | **601 tok/s** | |
-| 253,291 | **40.0 tok/s** | not run | **454 tok/s** | |
-| 261,896 (the full window) | **39.8 tok/s** | not run | **446 tok/s** | |
+| 62 | **76.6 tok/s** | 64.1 tok/s | **308 tok/s** | 160 tok/s |
+| 76 (256-token answer) | **74.9 tok/s** | 63.0 tok/s | **432 tok/s** | 190 tok/s |
+| 3,631 | **71.3 tok/s** | 56.8 tok/s | **914 tok/s** | 724 tok/s |
+| 33,002 | **69.8 tok/s** | 55.8 tok/s | **824 tok/s** | 605 tok/s |
+| 133,561 | **50.3 tok/s** | no result | **603 tok/s** |  |
+| 253,291 | **40.0 tok/s** | not run | **455 tok/s** |  |
+| 261,896 (the full window) | **39.7 tok/s** | not run | **447 tok/s** |  |
 
 One request per row. llama.cpp 1.0.0 returned nothing for the 133,561-token prompt: its server stopped answering while reading it, as on every earlier attempt at this configuration, where its Vulkan device was lost (`vk::Queue::submit: ErrorDeviceLost`). The two deeper rows were therefore not run on it this time. LexiEngine answered all three.
 
@@ -28,10 +28,10 @@ One request per row. llama.cpp 1.0.0 returned nothing for the 133,561-token prom
 
 | | LexiEngine | llama.cpp 1.0.0 |
 |---|---:|---:|
-| Whole session | **194 s** | 309 s |
-| Time to first token, turn 1 | **2.5 s** | 3.6 s |
-| Time to first token, turn 32 | **3.9 s** | 10.6 s |
-| Generation at turn 32 | **57.6 tok/s** | 42.0 tok/s |
+| Whole session | **197 s** | 310 s |
+| Time to first token, turn 1 | **2.5 s** | 3.4 s |
+| Time to first token, turn 32 | **4.0 s** | 8.1 s |
+| Generation at turn 32 | **57.2 tok/s** | 41.9 tok/s |
 
 ### A 9B Qwen-family model (Qwythos 9B Q4_K_M), 524,288-token context, no speculation
 
@@ -39,28 +39,55 @@ One request per row. llama.cpp 1.0.0 returned nothing for the 133,561-token prom
 
 | Prompt tokens | Generation, LexiEngine | Generation, llama.cpp 1.0.0 | Prompt processing, LexiEngine | Prompt processing, llama.cpp 1.0.0 |
 |---:|---:|---:|---:|---:|
-| 50 | **125.7 tok/s** | 106.6 tok/s | **532 tok/s** | 427 tok/s |
-| 3,619 | **122.5 tok/s** | 102.8 tok/s | **2,775 tok/s** | 2,669 tok/s |
-| 32,990 | **112.3 tok/s** | 93.2 tok/s | **2,523 tok/s** | 2,183 tok/s |
-| 133,549 | **90.0 tok/s** | 67.4 tok/s | **1,817 tok/s** | 1,052 tok/s |
-| 253,279 | **73.5 tok/s** | 50.9 tok/s | **1,359 tok/s** | 622 tok/s |
+| 50 | **126.2 tok/s** | 106.9 tok/s | **544 tok/s** | 431 tok/s |
+| 3,619 | **121.5 tok/s** | 102.9 tok/s | **2,786 tok/s** | 2,697 tok/s |
+| 32,990 | **110.5 tok/s** | 93.0 tok/s | **2,528 tok/s** | 2,191 tok/s |
+| 133,549 | **90.0 tok/s** | 67.4 tok/s | **1,820 tok/s** | 1,059 tok/s |
+| 253,279 | **73.5 tok/s** | 50.8 tok/s | **1,363 tok/s** | 624 tok/s |
 
-One request per row, greedy. LexiEngine is ahead at every depth and the lead grows with depth: 18% in generation on a short prompt, 44% at 253,000 tokens, where it also reads the prompt more than twice as fast (first token after 3 min 6 s against 6 min 47 s).
+One request per row, greedy. LexiEngine is ahead at every depth and the lead grows with depth: 18% in generation on a short prompt, 45% at 253,000 tokens, where it also reads the prompt more than twice as fast (first token after 3 min 06 s against 6 min 46 s).
 
 ### Gemma 4 31B Q4_K_M at a long context, 4-bit K/V cache
 
-Gemma 4 runs with the 4-bit K/V cache at contexts up to the model's 262,144 tokens. On a 24 GB card the 31B's weights (18.7 GB) leave room for a window of about 205,000 tokens; the engine computes that limit from the card and refuses a larger one with the figure. Measured at a 204,800-token context, batch 2048/512, with llama.cpp 1.0.0 started the same way (all layers on the GPU), each prompt on a freshly started server:
+Gemma 4 runs with the 4-bit K/V cache at contexts up to the model's 262,144 tokens. On a 24 GB card the 31B's weights (18.7 GB) leave room for a window of about 205,000 tokens; the engine computes that limit from the card and refuses a larger one with the figure. Measured at a 204,800-token context, batch 2048/512, with llama.cpp 1.0.0 started the same way (all layers on the GPU), each LexiEngine prompt on a freshly started server:
 
 | Prompt tokens | Generation, LexiEngine | Generation, llama.cpp 1.0.0 | Prompt processing, LexiEngine | Prompt processing, llama.cpp 1.0.0 |
 |---:|---:|---:|---:|---:|
-| 3,595 | **36.2 tok/s** | 33.6 tok/s | **818 tok/s** | 655 tok/s |
-| 32,966 | **31.4 tok/s** | 29.9 tok/s | **545 tok/s** | 444 tok/s |
-| 133,525 | **24.3 tok/s** | 21.5 tok/s | **246 tok/s** | 178 tok/s |
-| 201,371 | **21.2 tok/s** | 18.2 tok/s | **172 tok/s** | 125 tok/s |
+| 3,595 | **36.2 tok/s** | 33.2 tok/s | **818 tok/s** | 662 tok/s |
+| 32,966 | **31.4 tok/s** | 29.9 tok/s | **547 tok/s** | 446 tok/s |
+| 133,525 | **24.3 tok/s** | 21.5 tok/s | **246 tok/s** | 180 tok/s |
+| 201,371 | **21.2 tok/s** | 18.2 tok/s | **172 tok/s** | 126 tok/s |
 
-The engine is ahead in every cell: prompts are read 23% to 38% faster and generation is 5% to 17% faster. The two deep prompts, which had no result in version `14d173b`, now finish: the 201,371-token prompt in 19 min 29 s against 26 min 47 s. **Known fault in this version:** at these contexts the card is planned almost full, and a later prompt on the same server can be refused with an out-of-memory error when it needs a working buffer of a different size: a 32,966-token prompt after a 3,595-token one at 204,800 tokens, and a 3,595-token prompt after a 32,966-token one at 196,608. The server stays up and reports the refusal; the first prompt after a start always ran. This affects Gemma 4 31B at its largest contexts only: the 27B session of 32 turns above and every default-context run are not affected. The correction is the current engine work.
+The engine is ahead in every cell: prompts are read 23% to 37% faster and generation is 5% to 17% faster. The 201,371-token prompt finishes in 19 min 29 s against 26 min 38 s. **Known fault in this version:** at these contexts the card is planned almost full, and a later prompt on the same server can be refused with an out-of-memory error when it needs a working buffer of a different size: on this version the 32,966-, 133,525- and 201,371-token prompts were refused after a 3,595-token one on the same server at 204,800 tokens, and each ran on a freshly started server. The server stays up and reports the refusal; the first prompt after a start always ran. This affects Gemma 4 31B at its largest contexts only: the 27B session of 32 turns above and every default-context run are not affected.
 
-Gemma 4 E4B at its full 131,072-token context with the same cache: generation 117.6 tok/s after 32,966 tokens (llama.cpp 1.0.0: 104.7), and after 3,595 tokens 135.7 tok/s in one run and 95.2 in another (llama.cpp 1.0.0: 117.9); prompt processing 5,342 and 4,235 tok/s (llama.cpp 1.0.0: 5,715 and 4,285).
+Gemma 4 E4B at its full 131,072-token context with the same cache: generation 116.2 tok/s after 32,966 tokens (llama.cpp 1.0.0: 104.9) and 135.4 tok/s after 3,595 tokens (llama.cpp 1.0.0: 118.0); prompt processing 5,366 and 4,254 tok/s (llama.cpp 1.0.0: 5,761 and 4,309).
+
+### Qwen3.8 Flash-Next (94 GB mixture of experts) on one 24 GB card
+
+Qwen3.8 Flash-Next (architecture `qwen4exp`, the file as shipped at UD-IQ4_XS, 94 GB) does not fit a 24 GB card: its routed experts are cached in video memory, then in system memory, and the rest are read from the drive. Measured on 11/16/2026 through LexiEngine's server on the RX 7900 XTX at a 262,144-token context, batch 2048/512, 4-bit K/V cache, one long source-code prompt per freshly started server and a 32-token greedy answer. **Strata** 0.2.13 (engine 0.1.59, its RX 7900 package on the HIP runtime) ran the same token ids the same day on the same card and files, with its recommended settings: 4-bit K/V cache, its expert profile and its draft-head speculation. First token is the same clock for both: from the request to the first generated token. The prompt rate is prompt tokens divided by that time; Strata's own printed prefill rate, which leaves out part of its setup, is in brackets.
+
+| Prompt tokens | First token, LexiEngine | First token, Strata | Prompt rate, LexiEngine | Prompt rate, Strata (its own figure) | Generation, LexiEngine | Generation, Strata |
+|---:|---:|---:|---:|---:|---:|---:|
+| 15,998 | **39.3 s** | 65.4 s | **407 tok/s** | 245 tok/s (286) | **4.68 tok/s** | 2.43 tok/s |
+| 31,997 | **74.2 s** | 111.8 s | **431 tok/s** | 286 tok/s (313) | **11.36 tok/s** | 5.75 tok/s |
+| 63,988 | **151.2 s** | 215.4 s | **423 tok/s** | 297 tok/s (311) | **3.03 tok/s** | 2.96 tok/s |
+| 127,988 | **322.2 s** | 409.9 s | **397 tok/s** | 312 tok/s (320) | **5.26 tok/s** | 3.06 tok/s |
+| 255,999 | **711.7 s** | 804.1 s | **360 tok/s** | 318 tok/s (322) | see below | 4.30 tok/s |
+
+LexiEngine reaches the first token sooner at 15,998, 31,997, 63,988, 127,988 and 255,999 tokens: in 11% to 40% less time. Generation after the prompt is faster on LexiEngine at 15,998, 31,997, 63,988, 127,988 tokens. Strata generates with a draft head; LexiEngine does not use the model's draft head in serving yet, so its figures are plain one-token-at-a-time generation. Single runs.
+
+At 255,999 tokens the model's first token through the completion route is its end-of-text token, so the served run has a first-token time and no generation rate. The engine's runner, on the same code, which keeps generating past it, measured 3.76 tok/s after that prompt (Strata: 4.30, which is ahead there).
+
+llama.cpp (the build that implements this architecture, Vulkan, 4-bit K/V cache) cannot hold this model on a 24 GB card: its fastest setting here puts 18 of the 48 blocks on the GPU and computes the rest on the CPU. On the same prompts:
+
+| Prompt tokens | Prompt processing, LexiEngine | Prompt processing, llama.cpp | Generation, LexiEngine | Generation, llama.cpp |
+|---:|---:|---:|---:|---:|
+| 15,998 | **407 tok/s** (39.3 s) | 14.7 tok/s (18 min 06 s) | **4.68 tok/s** | 2.80 tok/s |
+| 31,997 | **431 tok/s** (74.2 s) | 14.3 tok/s (37 min 15 s) | **11.36 tok/s** | 3.72 tok/s |
+
+Deeper prompts were not run on llama.cpp: at its measured rate a 64,000-token prompt takes over an hour.
+
+Past the model's declared window: at a 524,288-token context a 499,999-token prompt reached its first token in 29 min 22 s (284 tok/s) and then generated at 5.31 tok/s. At a 1,048,576-token context, the largest the engine accepts, a 993,287-token prompt reached its first token in 81 min 17 s (204 tok/s) and then generated at 3.04 tok/s. Both were measured with the engine's runner: in this version the server's request size limit on this model stays at 1 MiB, which holds about 250,000 tokens of source code; a larger prompt is cut off at the connection.
 
 ### Default settings, both cards
 
@@ -68,20 +95,20 @@ Gemma 4 E4B at its full 131,072-token context with the same cache: generation 11
 
 | Card, model | Measure | LexiEngine | llama.cpp 1.0.0 |
 |---|---|---:|---:|
-| RX 7900 XTX, Qwythos 9B Q4_K_M | Generation | **124 / 117 / 114 tok/s** | 108 / 107 / 104 |
-| | Prompt processing, 580 / 3,619 tokens | **2,427 / 2,886 tok/s** | 1,716 / 2,733 |
-| RX 7900 XTX, Gemma 4 E4B Q4_K_M | Generation | **156 / 148 / 146 tok/s** | 137 / 133 / 129 |
-| | Prompt processing, 556 / 3,595 tokens | **3,943** / 5,715 tok/s | 3,475 / **6,002** |
-| | Peak video memory | 5.3 GB | 3.2 GB |
-| RX 7900 XTX, Gemma 4 31B Q4_K_M | Generation | **38.9 / 38.0 / 36.9 tok/s** | 37.3 / 36.2 / 34.7 |
-| | Prompt processing, 556 / 3,595 tokens | **579 / 691 tok/s** | 474 / 602 |
-| | Peak video memory | 21.1 GB | 19.7 GB |
-| RTX 2060, Qwythos 9B Q4_K_M | Generation | 47.6 / 47.0 / 42.4 tok/s | **50.1 / 49.7 / 48.7** |
-| | Prompt processing, 580 / 3,619 tokens | 377 / 350 tok/s | **1,019 / 1,217** |
-| RTX 2060, Gemma 4 E4B Q4_K_M | Generation | 68.1 / 64.4 / 63.3 tok/s | **71.1 / 69.8 / 67.1** |
-| | Prompt processing, 556 / 3,595 tokens | 1,166 / 1,252 tok/s | **2,493 / 2,858** |
+| RX 7900 XTX, Qwythos 9B Q4_K_M | Generation | **124 / 118 / 114 tok/s** | 108 / 106 / 104 |
+| | Prompt processing, 580 / 3,619 tokens | **2,427 / 2,881 tok/s** | 1,736 / 2,740 |
+| RX 7900 XTX, Gemma 4 E4B Q4_K_M | Generation | **159 / 151 / 146 tok/s** | 137 / 132 / 127 |
+| | Prompt processing, 556 / 3,595 tokens | **3,916** / 5,715 tok/s | 3,252 / **5,962** |
+| | Peak video memory | 5.2 GB | 3.1 GB |
+| RX 7900 XTX, Gemma 4 31B Q4_K_M | Generation | **38.9 / 37.9 / 36.9 tok/s** | 37.3 / 36.3 / 34.9 |
+| | Prompt processing, 556 / 3,595 tokens | **578 / 690 tok/s** | 473 / 603 |
+| | Peak video memory | 20.6 GB | 19.2 GB |
+| RTX 2060, Qwythos 9B Q4_K_M | Generation | 47.5 / 46.9 / 42.4 tok/s | **50.1 / 49.7 / 48.7** |
+| | Prompt processing, 580 / 3,619 tokens | 375 / 349 tok/s | **1,019 / 1,215** |
+| RTX 2060, Gemma 4 E4B Q4_K_M | Generation | 67.8 / 64.5 / 63.3 tok/s | **71.0 / 69.7 / 67.2** |
+| | Prompt processing, 556 / 3,595 tokens | 1,168 / 1,250 tok/s | **2,504 / 2,862** |
 
-**Where llama.cpp 1.0.0 is ahead:** the RTX 2060, by 4% to 15% in generation and two to three and a half times in prompt processing (this version changed nothing there), and a 3,595-token prompt on Gemma 4 E4B (5%). On the RX 7900 XTX LexiEngine generates faster on all three models: 10% to 14% on Qwythos 9B, 12% to 14% on Gemma 4 E4B and 4% to 6% on Gemma 4 31B; in the previous version E4B was level and the 31B was 3% to 5% behind.
+**Where llama.cpp 1.0.0 is ahead:** the RTX 2060, by 4% to 15% in generation and 2.1 to 3.4 times in prompt processing (this version changed nothing there). On the RX 7900 XTX LexiEngine generates faster on all three models: 10% to 16% on Qwythos 9B, 14% to 16% on Gemma 4 E4B and 4% to 6% on Gemma 4 31B.
 
 ## Method to reproduce a fair measurement
 

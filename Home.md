@@ -1,6 +1,6 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `92ff3f3`, November 15, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
+**Current version: `ae24156`, November 16, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
@@ -17,12 +17,24 @@ It is not a front end for someone else's engine and not a wrapper around llama.c
 
 Local AI is usually assembled from separate projects: a Linux distribution, an inference server, a chat front end, a hypervisor, quantization and training scripts, monitoring. LexiSuite is all of those layers as one product, written to one set of rules and tested together.
 
-- **An engine measured against llama.cpp on every change.** On a Radeon RX 7900 XTX against llama.cpp 1.0.0, both measured on November 15, 2026: a 27B Qwen model at a 262,144-token context generated 19% to 26% faster and read prompts 26% to 36% faster up to 33,000 tokens, and LexiEngine answered 134,000- and 262,000-token prompts where llama.cpp 1.0.0 returned nothing. A 9B model at a 524,288-token context was 18% to 44% faster in generation. Gemma 4 31B and E4B generate 4% to 14% faster at default settings, and the 31B reads a 201,000-token prompt 38% faster. llama.cpp 1.0.0 is ahead on the RTX 2060. The tables are on the [Benchmarks](Benchmarks) page.
+- **An engine measured against other engines on every change.** On a Radeon RX 7900 XTX against llama.cpp 1.0.0, both measured on November 16, 2026: a 27B Qwen model at a 262,144-token context generated 19% to 26% faster and read prompts 26% to 36% faster up to 33,000 tokens, and LexiEngine answered 134,000- and 262,000-token prompts where llama.cpp 1.0.0 returned nothing. A 9B model at a 524,288-token context was 18% to 45% faster in generation. Gemma 4 31B and E4B generate 4% to 16% faster at default settings. On Qwen3.8 Flash-Next, a 94 GB mixture-of-experts model served from one 24 GB card, it reaches the first token of a 16,000- to 256,000-token prompt in 11% to 40% less time than Strata on the same card. llama.cpp 1.0.0 is ahead on the RTX 2060. The tables are on the [Benchmarks](Benchmarks) page.
 - **One GUI for the whole machine.** 1,162 features and 58 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
 - **Local by design.** Prompts, models and data stay on the machine.
 - **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
 - **Security that is tested.** About 4,600 of the 15,607 tests exist to prove that something is refused.
 - **Honest status.** It is in active development, not a general release; every page says what has been proven and what has not.
+
+## Flash-Next against Strata
+
+Qwen3.8 Flash-Next (94 GB mixture of experts) on one Radeon RX 7900 XTX, 262,144-token context, 4-bit K/V cache, measured 11/16/2026 on version `ae24156`. Strata 0.2.13 ran the same token ids on the same card and files with its recommended settings. First token is from the request to the first generated token on both. At 255,999 tokens the generation figure for LexiEngine is 3.76 tok/s from its runner, where Strata is ahead. Every table and the method are in [Benchmarks](Benchmarks).
+
+| Prompt tokens | First token, LexiEngine | First token, Strata | Prompt rate, LexiEngine | Prompt rate, Strata (its own figure) | Generation, LexiEngine | Generation, Strata |
+|---:|---:|---:|---:|---:|---:|---:|
+| 15,998 | **39.3 s** | 65.4 s | **407 tok/s** | 245 tok/s (286) | **4.68 tok/s** | 2.43 tok/s |
+| 31,997 | **74.2 s** | 111.8 s | **431 tok/s** | 286 tok/s (313) | **11.36 tok/s** | 5.75 tok/s |
+| 63,988 | **151.2 s** | 215.4 s | **423 tok/s** | 297 tok/s (311) | **3.03 tok/s** | 2.96 tok/s |
+| 127,988 | **322.2 s** | 409.9 s | **397 tok/s** | 312 tok/s (320) | **5.26 tok/s** | 3.06 tok/s |
+| 255,999 | **711.7 s** | 804.1 s | **360 tok/s** | 318 tok/s (322) | see below | 4.30 tok/s |
 
 ## Start here
 
