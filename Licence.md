@@ -26,7 +26,7 @@ The checked-in `LICENSE` governing both the Panel and OS source **does not curre
 - **Source availability does not mean open-source rights.** The repository remains proprietary and its `LICENSE` reserves rights.
 - **Review access is narrow.** Where the owner gives access for evaluation/security review, the current repository text allows private read/build/run **only for that review** and **only for the authorized period**; it expressly excludes production and redistribution.
 - **Commercial pricing is an announcement**, not an automatic agreement. The public summary specifies a **per-instance, per-year** fee, not a per-user or per-device lifetime licence.
-- **Third-party components retain their own licences.** Their notices and bundled licences still apply independently. In particular, the Linux kernel is under **GPL-2.0**; proprietary LexiSuite terms cannot replace applicable third-party rights/obligations.
+- **Third-party components retain their own licences.** They are listed in [Third-party credits](Third-Party-Credits). Their notices and bundled licences still apply independently. In particular, the Linux kernel is under **GPL-2.0**; proprietary LexiSuite terms cannot replace applicable third-party rights/obligations.
 - **No warranty** is promised by the checked-in proprietary licence; review the full current agreement when deciding whether the deployment is suitable for a critical environment.
 
 ## Before a commercial deployment

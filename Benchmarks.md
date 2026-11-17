@@ -4,6 +4,8 @@
 
 ## Current results (November 16, 2026)
 
+The newest version is `00e4654` (November 17, 2026); its inference code is the same as `ae24156`, and a spot check on November 17 gave the same output and speed (27B Qwen on the RX 7900 XTX: 76.4 against 76.7 tok/s; Qwythos 9B on the RTX 2060: 47.6 against 47.6).
+
 All tables: LexiEngine version `ae24156` against **llama.cpp 1.0.0**, both measured on November 16, 2026 (build b12359, released November 13, 2026; Vulkan, flash attention on the RX 7900 XTX; CUDA on the RTX 2060). One **Radeon RX 7900 XTX** (24 GB) capped at **291 W** and one **RTX 2060** (6 GB) in an **Intel i7-9700** desktop, host kernel **Linux 7.3** (the image itself ships **Linux 7.4-rc2**), nothing else running beside any run, one slot, greedy. Generation is tokens per second after the first token.
 
 ### Qwen3.8 27B Q4_K_M, 262,144-token context, 4-bit K/V cache, draft-head speculation on both engines

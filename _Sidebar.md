@@ -57,4 +57,5 @@
 - [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)
 - [Licence](Licence)
+- [Third-party credits](Third-Party-Credits)
 - [Release Notes](Release-Notes)

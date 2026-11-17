@@ -1,10 +1,12 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `ae24156`, November 16, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
+**Current version: `00e4654`, November 17, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
 It is not a front end for someone else's engine and not a wrapper around llama.cpp. The engine, its GPU kernels and the Panel are original Rust code, 1.95 million lines in one codebase, developed daily by its author as their own primary AI platform.
+
+**It also runs the engines and front ends you already use.** From the same GUI the Panel downloads, builds, starts, benchmarks and tunes llama.cpp, vLLM, Camelid, audio.cpp, stable-diffusion.cpp and ComfyUI next to LexiEngine, checks an instance for Hermes agents, gives Open WebUI and other chat front ends one gateway address for every running instance, and attaches to Ollama, LM Studio, KoboldCpp and any OpenAI-compatible server. See [Builds and engines](Panel-Builds-and-Engines) and [Compatible endpoints](Reference-Compatible-Endpoints). What comes from outside the project is listed in [Third-party credits](Third-Party-Credits).
 
 | Component | What it does |
 |---|---|
@@ -34,7 +36,7 @@ Qwen3.8 Flash-Next (94 GB mixture of experts) on one Radeon RX 7900 XTX, 262,144
 | 31,997 | **74.2 s** | 111.8 s | **431 tok/s** | 286 tok/s (313) | **11.36 tok/s** | 5.75 tok/s |
 | 63,988 | **151.2 s** | 215.4 s | **423 tok/s** | 297 tok/s (311) | **3.03 tok/s** | 2.96 tok/s |
 | 127,988 | **322.2 s** | 409.9 s | **397 tok/s** | 312 tok/s (320) | **5.26 tok/s** | 3.06 tok/s |
-| 255,999 | **711.7 s** | 804.1 s | **360 tok/s** | 318 tok/s (322) | see below | 4.30 tok/s |
+| 255,999 | **711.7 s** | 804.1 s | **360 tok/s** | 318 tok/s (322) | 3.76 tok/s (runner) | **4.30 tok/s** |
 
 ## Start here
 
