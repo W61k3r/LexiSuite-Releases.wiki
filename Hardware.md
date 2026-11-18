@@ -7,7 +7,7 @@
 | GPU | Engine lane | Evidence and boundary |
 |---|---|---|
 | **Radeon RX 7900 XTX** | Vulkan | Primary measured card. On the benchmark host (host kernel Linux 7.3; the image ships Linux 7.4-rc2) with a 291 W cap, Qwen3.8 27B results are in [Benchmarks](Benchmarks). |
-| **GeForce RTX 2060** | CUDA | Supported engine lane; **not re-measured on the November 2026 benchmark commit**. |
+| **GeForce RTX 2060** | CUDA | Measured against llama.cpp 1.0.0 on November 16, 2026 (Qwythos 9B and Gemma 4 E4B); llama.cpp is ahead on this card. Results are in [Benchmarks](Benchmarks). |
 | **Intel UHD 630 / Gen9** | Vulkan | Engine runs using the Intel ANV Vulkan implementation; no claimed contemporary performance table. |
 
 The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and available GPU memory will vary with model and system. Device capability probing and model-fit planning are available in [Instances](Panel-Instances), [Power and Hardware](Panel-Power-and-Hardware) and [Fit Lab](Panel-Fit-Lab). A supported GPU on Linux **does not imply a working native LexiKernel GPU driver**.

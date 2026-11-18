@@ -36,9 +36,9 @@ The supplied November 2026 source summary reports **308 of 375** crate roots for
 
 ## Known gaps and qualified claims
 
-- The release key is a **development key**. VM Secure Boot and tamper refusals passed; booting this exact secure image on a physical Secure Boot PC has **not** yet been demonstrated in the supplied status.
+- The release key is a **development key**. VM Secure Boot and tamper refusals passed; booting this exact secure image on a physical Secure Boot PC has **not** yet been demonstrated.
 - Default first-boot enrollment **does not require a code**. Treat the first-visitor window as a real exposure risk and finish setup on a trusted LAN before further operation.
-- Native LexiKernel RDNA3 hardware operation is **unproven**, and an IOMMU-enabled VM is not physical AMD-hardware qualification.
+- Native LexiKernel GPU operation is **unproven**: its RDNA3 and Turing drivers are in bring-up and run no shader (see [Hardware](Hardware)).
 - LexiKernel CPU/storage telemetry has known gaps and one reported intermittent browser freeze; do not treat absence of errors or absent metrics as full operational security validation.
 - TLS support in the native runtime intentionally refuses older-than-1.2 TLS, TLS 1.2 without extended master secret, client certificates and encrypted private keys. These refusals are limits, not interchangeable authentication modes.
 - Proprietary project README pricing and repository licence wording differ materially; [Licence](Licence) explains the need for a written permission grant.

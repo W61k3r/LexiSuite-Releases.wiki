@@ -46,7 +46,7 @@ Qwen3.8 Flash-Next (94 GB mixture of experts) on one Radeon RX 7900 XTX, 262,144
 4. [First Boot](First-Boot): locate the Panel and create the administrator account immediately.
 5. [Hardware](Hardware) and [Kernels](Kernels): select the best-supported environment.
 
-**New on 11/11/2026, each with its own status note:** [Write a stick](Write-A-Stick) from Linux, macOS or Windows; [install to an internal disk](Install-To-Disk); native installers for [Linux](Install-On-Linux), [macOS](Install-On-macOS) and [Windows](Install-On-Windows); [updating in place](Updating); [ternary models](Ternary-Models) (experimental).
+**Also in this image, each with its own status note:** [Write a stick](Write-A-Stick) from Linux, macOS or Windows; [install to an internal disk](Install-To-Disk); native installers for [Linux](Install-On-Linux), [macOS](Install-On-macOS) and [Windows](Install-On-Windows); [updating in place](Updating); [ternary models](Ternary-Models) (experimental).
 
 **Already running?** [Models](Panel-Models) → [Instances](Panel-Instances) → [LexiChat](Panel-LexiChat). Then explore [Benchmarks](Benchmarks), [security](Security), [troubleshooting](Troubleshooting) and the [FAQ](FAQ).
 
@@ -67,9 +67,15 @@ After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top
 
 Not all functions are available under LexiKernel; the Panel reports unsupported functions rather than silently claiming they worked. See [Kernels](Kernels).
 
-## Development status — November 10, 2026
+## Development status (version `00e4654`)
 
-This is a **development/testing image**, not a generally available or production-qualified release. Secure Boot was qualified in a virtual machine, **not yet on a physical Secure Boot PC**. LexiKernel has booted a real Intel laptop and served the Panel, and its own RDNA3 driver now starts a physical RX 7900 XTX up to a command buffer with an interrupt-delivered fence, but runs no shader yet; GPU operation there relies on a Linux driver-domain guest. CPU and storage-usage reporting on LexiKernel remain incomplete. One of five recent LexiKernel browser boots froze after its console appeared.
+This is a **development/testing image**, not a generally available or production-qualified release. What is proven and what is not, each with the date it was last tested:
+
+- **LexiEngine and the Panel on Linux** are the daily-use path: every version passes the full test gate, and the engine is measured against llama.cpp 1.0.0 on the Radeon RX 7900 XTX and the GeForce RTX 2060 (last full run November 16, 2026; see [Benchmarks](Benchmarks)).
+- **Secure Boot** was qualified in a virtual machine. A boot verified by a physical PC's firmware has not been done yet.
+- **LexiKernel on real machines:** it has booted an Intel ThinkPad P71 (November 3, 2026) and a Ryzen desktop (November 12, 2026) and served the Panel from both. It still runs all threads of a process on one CPU, and its CPU-usage and storage-usage reporting are incomplete.
+- **LexiKernel's own GPU drivers** are in bring-up: the RDNA3 driver starts a physical RX 7900 XTX up to a command buffer that completes with an interrupt (November 11, 2026), and the Turing driver runs a copy job on a physical RTX 2060 (November 12, 2026, bring-up builds only). Neither runs a shader yet; GPU work under LexiKernel uses a Linux driver-domain guest.
+- **Known fault:** in the last recorded series (November 7, 2026) one of five LexiKernel browser boots froze after its console appeared. It has not been re-tested since, and the cause is not known.
 
 The USB image contains **no models**. It needs at least an **8 GB** USB device; writing it erases that device. For installation and release changes, consult [Release Notes](Release-Notes); for the announced terms and an important difference between the published summary and repository licence, read [Licence](Licence).
 

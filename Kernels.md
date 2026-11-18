@@ -14,11 +14,11 @@ Earlier testing images used **Linux 7.3**. Do not infer the kernel version from 
 ## Requirements and practical differences
 
 - **LexiKernel refuses to boot without an active IOMMU** (Intel VT-d or AMD-Vi). Ensure IOMMU translation is enabled in firmware, a supported network device is connected and the boot medium uses xHCI USB. Refer to the [hardware matrix](Hardware).
-- **LexiKernel has booted a physical Intel ThinkPad P71** and brought up network/Panel service. An AMD-IOMMU boot was qualified in a virtual machine, not yet on physical AMD hardware.
+- **LexiKernel has booted a physical Intel ThinkPad P71** and brought up network/Panel service. It has also booted a physical Ryzen desktop (MSI X570, November 12, 2026) with AMD-Vi active: address over DHCP on its RTL8125B, Panel served to another machine. These are two tested machines, not a general compatibility claim.
 - **LexiKernel runs all threads of a process on one CPU**, which makes its CPU inference far slower than Linux on relevant workloads. LexiKernel's own RDNA3 driver now starts a physical Radeon RX 7900 XTX (passed through to LexiKernel in a virtual machine) as far as running a command buffer from a user address space with an interrupt-delivered fence; **it has not run a shader or inference yet**. GPU compute under LexiKernel still relies on a Linux driver-domain guest.
 - **System feature availability differs**. LexiKernel's Panel should explicitly say **unavailable with a reason** for unsupported Linux services; storage-usage and CPU-usage measurement are known incomplete areas. Do not treat missing numbers as proof of success.
 - Secure Boot works with the **development-signed** image after owner certificate append; qualification of both entries was in a VM. Follow [Secure Boot](Secure-Boot).
-- One of five current LexiKernel browser boots froze just after the console appeared; root cause unresolved.
+- In the last recorded series (November 7, 2026) one of five LexiKernel browser boots froze just after the console appeared. It has not been re-tested since; root cause unresolved.
 
 ## How to decide
 
