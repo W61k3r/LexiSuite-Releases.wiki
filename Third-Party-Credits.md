@@ -23,7 +23,7 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 | What | Licence | Notice in the image |
 |---|---|---|
-| Linux kernel v7.4-rc2, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (licence text and source offer) |
+| Linux kernel v7.4-rc3, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (licence text and source offer) |
 | linux-firmware (GPU, network and wireless firmware) | per file, see WHENCE | `/usr/share/licenses/linux-firmware/` |
 | Mesa Vulkan drivers (RADV, ANV, NVK) | MIT | `/usr/share/licenses/Mesa .../` |
 | Vulkan loader | Apache-2.0 | `/usr/share/licenses/Vulkan loader/` |
@@ -34,7 +34,7 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 ## Source of the Linux kernel
 
-The kernel in the image is built from the unmodified upstream tag `v7.4-rc2`
+The kernel in the image is built from the unmodified upstream tag `v7.4-rc3` (commit `aebb7274476403040d582c61478df8f4a7bf9cd3`)
 (<https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git>). The complete corresponding source, with the
 build configuration and build scripts, is provided on request for at least three years after an image was last
 distributed: write to `source@lexipanel.com`. The offer, with the exact commit and configuration hash, is in the

@@ -4,10 +4,18 @@
 
 ## USB images described in the supplied release context
 
+### `0a5222f` — Secure Boot development image of November 18 (November 18, 2026)
+
+- File: **`LexiSuite-0a5222f-secureboot-dev.img.xz`** (350,602,448 bytes), with its **`.img.xz.sha256`** (`20f81257f1bdf8a40cbf9a51763e52aa8a427d028b5976d912b677ca4786f7ac`) and the decompressed **`.img.sha256`** (`dd3105fadd5b046d6481013f270b7d516e6841ac34b5f6ba9ea6ee7011023f2e`). Linux entry **7.4-rc3** (unmodified upstream tag `v7.4-rc3`, signature verified, 133 signed modules).
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Security repairs** from a whole-source audit and two reviews of it: per-user instance assignment enforced on every start, stop and restart path; secrets masked by whole field in logs, support bundles and saved settings, including URL queries and fragments; login admission; SSH strict key exchange; Wi-Fi handshake retries; DHCP renewal; virtual-machine settings.
+- **DFlash draft model** for LexiEngine instances in the Panel (`--spec-draft-model`).
+- **First runtime for hybrid state-space models with expert layers** (`nemotron_h_moe`); not benchmarked on the Benchmarks page yet.
+- Gate on this version: LexiEngine 4,227 passed / 0 failed, server 571 / 0, LexiKernel 841 / 0, LexiOS 380 / 0; the image passed its virtual-machine Secure Boot qualification on November 18. The benchmark tables were not measured again on this version.
+
 ### `00e4654` — Secure Boot development image of November 17 (November 17, 2026)
 
 - File: **`LexiSuite-00e4654-secureboot-dev.img.xz`** (350,113,596 bytes), with its **`.img.xz.sha256`** (`7034fbbf38d277fb47029f9238607e366028145b9efda6a687c89ff17d695ae3`) and the decompressed **`.img.sha256`** (`63bf2c4c38af47e17011c1a71eff440fb34141472919dae18d2b1e27b5844578`). Linux entry **7.4-rc2**, as in `ae24156`.
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - **No registry crate in any shipped program.** The last third-party Rust crates the project depended on are replaced by its own code: gzip (fuzzed with 3.6 million damaged streams), the Rust lexer of the unsafe audit, the Win32 and macOS system declarations and the Objective-C layer of the Metal back end (compiles for both Apple targets; not run on a Mac).
 - **The Rust standard library is built without its backtrace code**, so `addr2line`, `gimli`, `object` and `miniz_oxide` are not in the image's programs. The standard library and `hashbrown`, its hash map, remain and are credited.
 - **Notices generated from the image itself.** Earlier images carried a licence folder from a build of October 30: it listed crates no longer in the image, did not credit the Rust standard library, and its kernel source offer named Linux 7.3 without a contact. The notices are now written at build time from the kernel build record, the toolchain and the source, and the build fails if a program carries code without a notice. Source requests for the kernel: `source@lexipanel.com`. See [Third-party credits](Third-Party-Credits).

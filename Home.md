@@ -1,6 +1,6 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `00e4654`, November 17, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
+**Current version: `0a5222f`, November 18, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
@@ -67,7 +67,7 @@ After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top
 
 Not all functions are available under LexiKernel; the Panel reports unsupported functions rather than silently claiming they worked. See [Kernels](Kernels).
 
-## Development status (version `00e4654`)
+## Development status (version `0a5222f`)
 
 This is a **development/testing image**, not a generally available or production-qualified release. What is proven and what is not, each with the date it was last tested:
 
@@ -84,7 +84,7 @@ The USB image contains **no models**. It needs at least an **8 GB** USB device; 
 | Control or choice | What it does |
 |---|---|
 | **Boot menu: 1 LexiKernel** | Starts the experimental kernel; requires supported IOMMU, USB and networking. |
-| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc2 entry; use it for broader hardware support. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc3 entry; use it for broader hardware support. |
 | **First-boot setup → Complete first-boot setup** | Creates the administrator account and records setup; do this before exposing the appliance to an untrusted network. |
 | **Models / Instances** | Imports models and configures a running inference service; the image itself ships no model weights. |
 
