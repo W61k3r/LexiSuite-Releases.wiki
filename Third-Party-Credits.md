@@ -48,7 +48,7 @@ under its own licence.
 
 ## Comparison engines in the benchmarks
 
-llama.cpp 1.0.0 and Strata 0.2.13 (MIT) are run unmodified as comparison engines for the published benchmarks. Neither
+llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. Neither
 is part of LexiSuite.
 
 ## Earlier images

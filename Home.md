@@ -1,6 +1,6 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `0a5222f`, November 18, 2026.** The USB image, these pages, the README and [lexipanel.com](https://lexipanel.com/) all describe this one version.
+**Current version: `84c95dd`, November 19, 2026.** The USB image, these pages, the README and the site describe this version. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the November 18–19 benchmark results.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
@@ -19,7 +19,7 @@ It is not a front end for someone else's engine and not a wrapper around llama.c
 
 Local AI is usually assembled from separate projects: a Linux distribution, an inference server, a chat front end, a hypervisor, quantization and training scripts, monitoring. LexiSuite is all of those layers as one product, written to one set of rules and tested together.
 
-- **An engine measured against other engines on every change.** On a Radeon RX 7900 XTX against llama.cpp 1.0.0, both measured on November 16, 2026: a 27B Qwen model at a 262,144-token context generated 19% to 26% faster and read prompts 26% to 36% faster up to 33,000 tokens, and LexiEngine answered 134,000- and 262,000-token prompts where llama.cpp 1.0.0 returned nothing. A 9B model at a 524,288-token context was 18% to 45% faster in generation. Gemma 4 31B and E4B generate 4% to 16% faster at default settings. On Qwen3.8 Flash-Next, a 94 GB mixture-of-experts model served from one 24 GB card, it reaches the first token of a 16,000- to 256,000-token prompt in 11% to 40% less time than Strata on the same card. llama.cpp 1.0.0 is ahead on the RTX 2060. The tables are on the [Benchmarks](Benchmarks) page.
+- **An engine measured against other engines on every change.** On November 18–19, 2026, LexiEngine generated faster than llama.cpp b12531 and reached the first token sooner at every shared depth on Qwen3.8 27B at a 262,144-token context. Qwythos 9B at a 524,288-token context and Gemma 4 31B and E4B at default settings also generated faster on the Radeon RX 7900 XTX. On Qwen3.8 Flash-Next, LexiEngine reached the first token sooner than Strata 0.2.16 from 16k through 256k and generated faster from 16k through 128k. llama.cpp leads on the RTX 2060 (CUDA) in generation and prompt processing and on the Nemotron E4B without a draft model on the XTX. The tables are on the [Benchmarks](Benchmarks) page.
 - **One GUI for the whole machine.** 1,162 features and 58 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
 - **Local by design.** Prompts, models and data stay on the machine.
 - **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
@@ -28,15 +28,17 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
 
 ## Flash-Next against Strata
 
-Qwen3.8 Flash-Next (94 GB mixture of experts) on one Radeon RX 7900 XTX, 262,144-token context, 4-bit K/V cache, measured 11/16/2026 on version `ae24156`. Strata 0.2.13 ran the same token ids on the same card and files with its recommended settings. First token is from the request to the first generated token on both. At 255,999 tokens the generation figure for LexiEngine is 3.76 tok/s from its runner, where Strata is ahead. Every table and the method are in [Benchmarks](Benchmarks).
+Qwen3.8 Flash-Next (94 GB mixture of experts) at a 262,144-token context with a q4_1 K/V cache, measured November 18–19, 2026, on version `0a5222f`. Strata 0.2.16 ran the same prompt token IDs. First token is from the request to the first generated token on both. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running. Every table and the method are in [Benchmarks](Benchmarks).
 
-| Prompt tokens | First token, LexiEngine | First token, Strata | Prompt rate, LexiEngine | Prompt rate, Strata (its own figure) | Generation, LexiEngine | Generation, Strata |
+| Prompt tokens | First token, LexiEngine | First token, Strata | Prompt rate, LexiEngine | Prompt rate, Strata | Generation, LexiEngine | Generation, Strata |
 |---:|---:|---:|---:|---:|---:|---:|
-| 15,998 | **39.3 s** | 65.4 s | **407 tok/s** | 245 tok/s (286) | **4.68 tok/s** | 2.43 tok/s |
-| 31,997 | **74.2 s** | 111.8 s | **431 tok/s** | 286 tok/s (313) | **11.36 tok/s** | 5.75 tok/s |
-| 63,988 | **151.2 s** | 215.4 s | **423 tok/s** | 297 tok/s (311) | **3.03 tok/s** | 2.96 tok/s |
-| 127,988 | **322.2 s** | 409.9 s | **397 tok/s** | 312 tok/s (320) | **5.26 tok/s** | 3.06 tok/s |
-| 255,999 | **711.7 s** | 804.1 s | **360 tok/s** | 318 tok/s (322) | 3.76 tok/s (runner) | **4.30 tok/s** |
+| 16k | **41.9 s** | 66.7 s | **382 tok/s** | 281 tok/s | **3.82 tok/s** | 2.75 tok/s |
+| 32k | **73.7 s** | 127.4 s | **434 tok/s** | 272 tok/s | **11.30 tok/s** | 4.54 tok/s |
+| 64k | **149.6 s** | 226.8 s | **428 tok/s** | 298 tok/s | **7.72 tok/s** | 4.26 tok/s |
+| 128k | **314.6 s** | 414.9 s | **407 tok/s** | 316 tok/s | **5.22 tok/s** | 4.25 tok/s |
+| 256k | **710 s** | 848 s | **360 tok/s** | 306 tok/s | No generation (ended immediately) | 7.14 tok/s |
+
+LexiEngine reached the first token sooner and processed prompts faster at every shared depth. It also generated faster from 16k through 128k, with rates varying by prompt. At 256k, Strata generated at 7.14 tok/s. LexiEngine's model ended its answer immediately, so there is no generation rate to compare.
 
 ## Start here
 
@@ -67,11 +69,11 @@ After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top
 
 Not all functions are available under LexiKernel; the Panel reports unsupported functions rather than silently claiming they worked. See [Kernels](Kernels).
 
-## Development status (version `0a5222f`)
+## Development status (version `84c95dd`)
 
 This is a **development/testing image**, not a generally available or production-qualified release. What is proven and what is not, each with the date it was last tested:
 
-- **LexiEngine and the Panel on Linux** are the daily-use path: every version passes the full test gate, and the engine is measured against llama.cpp 1.0.0 on the Radeon RX 7900 XTX and the GeForce RTX 2060 (last full run November 16, 2026; see [Benchmarks](Benchmarks)).
+- **LexiEngine and the Panel on Linux** are the daily-use path: every version passes the full test gate, and the engine is measured against llama.cpp b12531 on the Radeon RX 7900 XTX and the GeForce RTX 2060 (CUDA) (see the November 18–19, 2026 run in [Benchmarks](Benchmarks)).
 - **Secure Boot** was qualified in a virtual machine. A boot verified by a physical PC's firmware has not been done yet.
 - **LexiKernel on real machines:** it has booted an Intel ThinkPad P71 (November 3, 2026) and a Ryzen desktop (November 12, 2026) and served the Panel from both. It still runs all threads of a process on one CPU, and its CPU-usage and storage-usage reporting are incomplete.
 - **LexiKernel's own GPU drivers** are in bring-up: the RDNA3 driver starts a physical RX 7900 XTX up to a command buffer that completes with an interrupt (November 11, 2026), and the Turing driver runs a copy job on a physical RTX 2060 (November 12, 2026, bring-up builds only). Neither runs a shader yet; GPU work under LexiKernel uses a Linux driver-domain guest.

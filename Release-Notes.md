@@ -4,14 +4,23 @@
 
 ## USB images described in the supplied release context
 
+### `84c95dd` — Secure Boot development image of November 19 (November 19, 2026)
+
+- File: **`LexiSuite-84c95dd-secureboot-dev.img.xz`** (350,662,572 bytes), with its **`.img.xz.sha256`** (`fbc87010c17d95373f022c9a9423074916bf172cf4f56cbfd670180cf6aeabdc`) and the decompressed **`.img.sha256`** (`c91cd27c09eee165fcf6f1fbb1f41ccaea1c81d5905aaabdc4fade2284ef5270`). Linux entry **7.4-rc3**, as in `0a5222f`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Fixes a regression in `0a5222f`:** background jobs and startup recovery could no longer start, stop or restart an instance after the per-user assignment check was added; every request path still checks the live assignment, now including safe restart and Auto-fit apply.
+- **More security repairs:** credential fields after bracketed log prefixes and hyphenated names masked to the end of the field, URL fragment routes masked, and twelve further findings from the audit review.
+- **Benchmarks measured again** against llama.cpp b12531 and Strata 0.2.16: [Benchmarks](Benchmarks).
+- Gate on this version: LexiEngine workspace 4,230 passed, 0 failed; server 579 passed, 0 failed; LexiKernel 841 passed, 0 failed; LexiOS 381 passed, 0 failed; the image passed its virtual-machine Secure Boot qualification on November 19.
+
 ### `0a5222f` — Secure Boot development image of November 18 (November 18, 2026)
 
 - File: **`LexiSuite-0a5222f-secureboot-dev.img.xz`** (350,602,448 bytes), with its **`.img.xz.sha256`** (`20f81257f1bdf8a40cbf9a51763e52aa8a427d028b5976d912b677ca4786f7ac`) and the decompressed **`.img.sha256`** (`dd3105fadd5b046d6481013f270b7d516e6841ac34b5f6ba9ea6ee7011023f2e`). Linux entry **7.4-rc3** (unmodified upstream tag `v7.4-rc3`, signature verified, 133 signed modules).
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - **Security repairs** from a whole-source audit and two reviews of it: per-user instance assignment enforced on every start, stop and restart path; secrets masked by whole field in logs, support bundles and saved settings, including URL queries and fragments; login admission; SSH strict key exchange; Wi-Fi handshake retries; DHCP renewal; virtual-machine settings.
 - **DFlash draft model** for LexiEngine instances in the Panel (`--spec-draft-model`).
-- **First runtime for hybrid state-space models with expert layers** (`nemotron_h_moe`); not benchmarked on the Benchmarks page yet.
-- Gate on this version: LexiEngine 4,227 passed / 0 failed, server 571 / 0, LexiKernel 841 / 0, LexiOS 380 / 0; the image passed its virtual-machine Secure Boot qualification on November 18. The benchmark tables were not measured again on this version.
+- **First runtime for hybrid state-space models with expert layers** (`nemotron_h_moe`). Nemotron 3.5 Bolt results are in [Benchmarks](Benchmarks).
+- Gate on this version: LexiEngine 4,227 passed / 0 failed, server 571 / 0, LexiKernel 841 / 0, LexiOS 380 / 0; the image passed its virtual-machine Secure Boot qualification on November 18.
+- The November 18–19, 2026 [benchmarks](Benchmarks) were measured on this version.
 
 ### `00e4654` — Secure Boot development image of November 17 (November 17, 2026)
 
