@@ -45,6 +45,7 @@
 - [OpenAI-compatible API](API-OpenAI-Compatible)
 - [LexiEngine launch options and API behaviour](Engine-API)
 - [LexiEngine on the network (TLS, API keys)](Engine-Network-Access)
+- [LexiEngine: Inkling 2 on Vulkan](LexiEngine-Inkling-2)
 - [Anthropic Messages API](API-Anthropic-Messages)
 - [Embeddings API](API-Embeddings)
 - [Typed Decisions API](API-Typed-Decisions)

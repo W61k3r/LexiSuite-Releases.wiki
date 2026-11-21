@@ -4,10 +4,19 @@
 
 ## USB images described in the supplied release context
 
+### `e2184ab` — Secure Boot development image of November 21 (November 21, 2026)
+
+- File: **`LexiSuite-e2184ab-secureboot-dev.img.xz`** (351,000,232 bytes), with its **`.img.xz.sha256`** (`1a729a597038010a9a78037f9dd14f1db20d3ed6e08af4e684dc85f306ee996d`) and the decompressed **`.img.sha256`** (`ec12788a3c3496fafcf33c07adf1b5b62b7867ca5f6e338341c5fa09aadf6494`). Linux entry **7.4-rc3**, as in `a30bac8`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Inkling-2-Mini on LexiEngine:** a runtime for the `inkling2_loop` architecture, served at a 262,144-token context on one 24 GB card: a 261,632-token prompt at 791 tok/s, then 33 tok/s; llama.cpp b12600 did not finish that prompt in 55 minutes: [Benchmarks](Benchmarks), [runtime page](LexiEngine-Inkling-2).
+- **Maxwell-V1-Flash:** prompts about twice as fast (1,382 / 933 / 772 tok/s at 4,096 / 16,384 / 65,536 tokens), 4-bit caches by default.
+- **Engine:** chat templates that print `}}` inside a string literal now parse.
+- **Not in this image:** Inkling's draft head, image input, prompt reuse between requests, and the split of its thinking from its answer.
+- Gate on this version: LexiEngine workspace 4,259 passed, 0 failed; server 585 passed, 0 failed; LexiKernel 841 passed, 0 failed; LexiOS 381 passed, 0 failed; the image passed its virtual-machine Secure Boot qualification on November 21.
+
 ### `a30bac8` — Secure Boot development image of November 20 (November 20, 2026)
 
 - File: **`LexiSuite-a30bac8-secureboot-dev.img.xz`** (350,827,732 bytes), with its **`.img.xz.sha256`** (`98ad211136e0d19e933c76c6a24da26d260f8ed1bf76dcc22e73633046dce448`) and the decompressed **`.img.sha256`** (`9563f4c38eefd2f3f5f8b5596f26aceb19629302c937805693af6fa9c4b42743`). Linux entry **7.4-rc3**, as in `84c95dd`.
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - **Maxwell-V1-Flash on LexiEngine:** a runtime for the `maxwell_moe` architecture (block-sparse attention, hyper-connections, draft layer), our own quantizer and reference implementation for it, and its tokenizer. One RX 7900 XTX: 56-59 tok/s, 68-71 tok/s with drafts, up to 65,536 tokens of context: [Benchmarks](Benchmarks).
 - **Panel:** LexiEngine instance context up to 1,048,576 tokens (was 262,144); Maxwell models start on Vulkan; LexiEngine instances are chat endpoints in the comparison, gateway and fleet views.
 - **Engine:** reasoning streamed live for tool and JSON requests; a Gemma 4 draft model can no longer change the answer; faster exact Q6_K rows.
