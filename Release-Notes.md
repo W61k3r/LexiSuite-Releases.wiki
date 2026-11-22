@@ -9,7 +9,7 @@
 - File: **`LexiSuite-b753bf3-secureboot-dev.img.xz`** (351,331,648 bytes), with its **`.img.xz.sha256`** (`04948766653a152b17fa770fed8dde08a75ca60ab30754e90c365a7a7d018014`) and the decompressed **`.img.sha256`** (`169719c85aff81546a2a0791ac61961f9bed8a5db782ac7ec6f865c64b8f104b`). Linux entry **7.4-rc3**, as in `e2184ab`.
 - **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - **Inkling-2-Mini at a 524,288-token context on one 24 GB card:** a 523,264-token prompt at 767 tok/s, then 33.7 tok/s, ten of ten planted facts retrieved; at 262,144 the prompt at 1,146 tok/s and generation at 40.2 tok/s: [Benchmarks](Benchmarks), [runtime page](LexiEngine-Inkling-2).
-- **Inkling's draft head** (output identical to plain decoding), **prompt reuse** between requests, **reasoning separated from the answer**.
+- **Inkling's draft head: 81.7 tok/s after 4,096 tokens and 80.4 after 16,384** (output identical to plain decoding; turn it on with the instance setting `INKLING_DRAFT`), **prompt reuse** between requests, **reasoning separated from the answer**.
 - **Typed decisions and LoRA adapters on the Inkling runtime;** Panel settings for the draft head, an adapter and the decision timeout on an Inkling instance.
 - **Decisions:** a timed-out operation is cancelled cleanly; a decision bank left locked by a stopped server is taken over at the next start.
 - **Not in this image:** Inkling's image input, the draft head for sampled requests, a trained LoRA adapter.
