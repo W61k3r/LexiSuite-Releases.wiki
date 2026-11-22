@@ -4,10 +4,20 @@
 
 ## USB images described in the supplied release context
 
+### `b753bf3` — Secure Boot development image of November 21, second image (November 21, 2026)
+
+- File: **`LexiSuite-b753bf3-secureboot-dev.img.xz`** (351,331,648 bytes), with its **`.img.xz.sha256`** (`04948766653a152b17fa770fed8dde08a75ca60ab30754e90c365a7a7d018014`) and the decompressed **`.img.sha256`** (`169719c85aff81546a2a0791ac61961f9bed8a5db782ac7ec6f865c64b8f104b`). Linux entry **7.4-rc3**, as in `e2184ab`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Inkling-2-Mini at a 524,288-token context on one 24 GB card:** a 523,264-token prompt at 767 tok/s, then 33.7 tok/s, ten of ten planted facts retrieved; at 262,144 the prompt at 1,146 tok/s and generation at 40.2 tok/s: [Benchmarks](Benchmarks), [runtime page](LexiEngine-Inkling-2).
+- **Inkling's draft head** (output identical to plain decoding), **prompt reuse** between requests, **reasoning separated from the answer**.
+- **Typed decisions and LoRA adapters on the Inkling runtime;** Panel settings for the draft head, an adapter and the decision timeout on an Inkling instance.
+- **Decisions:** a timed-out operation is cancelled cleanly; a decision bank left locked by a stopped server is taken over at the next start.
+- **Not in this image:** Inkling's image input, the draft head for sampled requests, a trained LoRA adapter.
+- Gate on this version: LexiEngine workspace 4,264 passed, 0 failed; server 587 passed, 0 failed; LexiKernel 841 passed, 0 failed; LexiOS 381 passed, 0 failed; the image passed its virtual-machine Secure Boot qualification on November 21.
+
 ### `e2184ab` — Secure Boot development image of November 21 (November 21, 2026)
 
 - File: **`LexiSuite-e2184ab-secureboot-dev.img.xz`** (351,000,232 bytes), with its **`.img.xz.sha256`** (`1a729a597038010a9a78037f9dd14f1db20d3ed6e08af4e684dc85f306ee996d`) and the decompressed **`.img.sha256`** (`ec12788a3c3496fafcf33c07adf1b5b62b7867ca5f6e338341c5fa09aadf6494`). Linux entry **7.4-rc3**, as in `a30bac8`.
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - **Inkling-2-Mini on LexiEngine:** a runtime for the `inkling2_loop` architecture, served at a 262,144-token context on one 24 GB card: a 261,632-token prompt at 791 tok/s, then 33 tok/s; llama.cpp b12600 did not finish that prompt in 55 minutes: [Benchmarks](Benchmarks), [runtime page](LexiEngine-Inkling-2).
 - **Maxwell-V1-Flash:** prompts about twice as fast (1,382 / 933 / 772 tok/s at 4,096 / 16,384 / 65,536 tokens), 4-bit caches by default.
 - **Engine:** chat templates that print `}}` inside a string literal now parse.

@@ -86,6 +86,21 @@ Open **Memory and engram tiers** at `/rust/lexi-engine` through the workflow pag
 
 For measured tuning and automatic fit, see [Panel-Optimizer](Panel-Optimizer).
 
+## Inkling 2 instances on Lexi Engine (since version `b753bf3`)
+
+A Lexi Engine instance serving Inkling-2-Mini on Vulkan takes four more settings in **Parameters**. They are ordinary
+instance settings: saving them does not restart the instance.
+
+| Setting | What it does |
+|---|---|
+| `INKLING_DRAFT` | The folder of the published checkpoint that holds `config.json` and `mtp.safetensors`: the engine then decodes with the model's draft head (greedy requests; the output is the same as without it). Empty: off. Needs the Vulkan backend. |
+| `LORA_ADAPTER` | An absolute path to a GGUF LoRA adapter loaded at start. On Inkling 2 an adapter applies to the attention query, key, value and output projections; other targets are refused. A link is refused. |
+| `LORA_SCALE` | Scale of the adapter, greater than 0 and at most 100 (1: as trained). |
+| `LE_DECISION_TIMEOUT_MS` | Longest typed decision or calibration in milliseconds; a longer one is cancelled and nothing is changed. 0 keeps the engine's 30,000. Calibrations on Inkling 2 take one to two minutes, so set it higher (it requires `LE_DECISIONS=1`). |
+
+A context of up to 524,288 tokens loads on one 24 GB card for this model; 1,048,576 is refused there. Details and
+measurements: [LexiEngine: Inkling 2 on Vulkan](LexiEngine-Inkling-2).
+
 ## Instance, profile and launch control reference
 
 Each row below corresponds to a registered help marker (including the classic control when there is a matching classic selector). A feature's listed routes remain the authoritative paths for validation and persistence. The command-line column is populated only where a documented executable flag exists.

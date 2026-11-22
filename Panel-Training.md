@@ -17,6 +17,12 @@ Train on a local dataset, evaluate measured results, export receipt-verified art
 
 The matching guided task is **Fine-tune a LoRA, evaluate it and deploy** at `/rust/training/guides/lora-deploy` (also `/rust/guides/training.lora-deploy`). The guide requires an explicit verified managed checkpoint for its trained-adapter evaluation, uses registered routes, reports each JSON result, and waits for confirmed completion rather than assuming it. It provides a real stop reversal for a newly queued job and a detach reversal for a deployed adapter. If a browser session closes, open Training to inspect durable runs; the guide's input handoff is not a separate persistence system.
 
+### Adapters on Inkling 2 (since version `b753bf3`)
+
+The Inkling 2 runtime loads a GGUF LoRA adapter at start (instance setting `LORA_ADAPTER`, see
+[Panel Instances](Panel-Instances)) on the attention query, key, value and output projections, with a rank that is a
+multiple of 4. The trainer on this page does not train Inkling 2 adapters yet, and no trained adapter is published.
+
 ## Lexify a model
 
 1. Open **Lexification** (`/rust/lexification`) and inspect the configured instance models and any eligibility reasons. Choose an eligible **Instance**; the saved instance configuration supplies the model, not a text field from the browser.

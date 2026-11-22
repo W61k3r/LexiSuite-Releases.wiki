@@ -12,6 +12,16 @@ Use **Decisions** to prepare typed questions, inspect calibrated decision probab
 
 The guided sequences are **Train, verify, select and use a D3 yes/no head**, **Calibrate decision mode and check the quality gate**, and **Review, approve, activate and deactivate a strategy**. Each consequential action still passes the real owner's permission and evidence checks. Some stages require manual data entry or a second administrator; no guide manufactures a capture, approval or successful quality gate.
 
+## Decisions on the Inkling 2 runtime (since version `b753bf3`)
+
+Typed decisions, L1 calibration and L2 heads also run on a Lexi Engine instance that serves Inkling-2-Mini on Vulkan
+(before, only the CPU runtime served them). A decision took about 0.43 s at a 262,144-token context. Calibrations there
+take one to two minutes: raise the instance setting `LE_DECISION_TIMEOUT_MS` ([Panel Instances](Panel-Instances)), or
+the call is cancelled at 30 s with nothing changed. The decision API's state text is limited to 65,536 bytes (about
+16,000 tokens), so a decision over a longer context cannot be sent through it yet. A decision is only as good as what
+the model can tell in one step: on held-out sets a calibrated readout answered 30 of 32 four-option questions and 15 of
+16 yes/no questions about Rust statements, and stayed at chance on comparisons that need two-digit multiplication.
+
 ## Safety and outcomes
 
 - Fitting a profile is not deploying it. A usable calibrated live request requires the exact model/runtime/instance/mode/ordered-option binding and a current passing gate; the screen displays errors rather than silently downgrading.
