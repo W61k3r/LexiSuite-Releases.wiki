@@ -4,10 +4,21 @@
 
 ## USB images described in the supplied release context
 
+### `3a376f8` — Secure Boot development image of November 22 (November 22, 2026)
+
+- File: **`LexiSuite-3a376f8-secureboot-dev.img.xz`** (352,538,844 bytes), with its **`.img.xz.sha256`** (`03d84be55792329b72ee0495e23a88e8beb62b747e77be3544f6cf266ffb5890`) and the decompressed **`.img.sha256`** (`b90c8ebda54922de2232aacf4de0c0949c87c447d93533881419df722713184e`). Linux entry **7.4-rc3**, as in `b753bf3`.
+- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
+- **Inkling-2-Mini generates faster:** with its draft head 110.7 tok/s after a 4,096-token prompt and 109.5 after 16,384 (81.7 and 80.4 in `b753bf3`); without it 66.2 and 65.2 (52.4 and 50.9); at a 524,288-token context 47.0 and 40.3 (32.1 and 33.7): [Benchmarks](Benchmarks), [runtime page](LexiEngine-Inkling-2).
+- **The draft head is read from the model file and is on by default,** for greedy and for sampled requests. The instance setting that pointed at the checkpoint folder is now optional. Tool `inkling-draft-pack` packs the draft head into a model file.
+- **Quant Forge runs on Inkling-2-Mini** (calibration, GPTQ fits, size search, build, held-out evaluation); the file it made is published as [Inkling-2-Mini-8Q-RCO-GPTQ](https://huggingface.co/Wa1k3r/Inkling-2-Mini-8Q-RCO-GPTQ): [fitting and adapters](LexiEngine-Inkling-2-Fit-And-LoRA).
+- **A LoRA trainer for the last layers of Inkling 2** (CPU) and **`merge-lora`**, which merges an adapter into a model file. No trained adapter is published: the one trained here did not improve held-out text measurably.
+- The Fit lab names the vendor's 4-bit expert format (NVFP4).
+- **Not in this image:** Inkling's image input; Quant Forge formats below 8 bits for Inkling 2.
+- Gate on this version: LexiEngine workspace 4,271 passed, 0 failed; server 588 passed, 0 failed; LexiKernel 841 passed, 0 failed; LexiOS 381 passed, 0 failed; the image passed its virtual-machine Secure Boot qualification on November 22.
+
 ### `b753bf3` — Secure Boot development image of November 21, second image (November 21, 2026)
 
 - File: **`LexiSuite-b753bf3-secureboot-dev.img.xz`** (351,331,648 bytes), with its **`.img.xz.sha256`** (`04948766653a152b17fa770fed8dde08a75ca60ab30754e90c365a7a7d018014`) and the decompressed **`.img.sha256`** (`169719c85aff81546a2a0791ac61961f9bed8a5db782ac7ec6f865c64b8f104b`). Linux entry **7.4-rc3**, as in `e2184ab`.
-- **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - **Inkling-2-Mini at a 524,288-token context on one 24 GB card:** a 523,264-token prompt at 767 tok/s, then 33.7 tok/s, ten of ten planted facts retrieved; at 262,144 the prompt at 1,146 tok/s and generation at 40.2 tok/s: [Benchmarks](Benchmarks), [runtime page](LexiEngine-Inkling-2).
 - **Inkling's draft head: 81.7 tok/s after 4,096 tokens and 80.4 after 16,384** (output identical to plain decoding; turn it on with the instance setting `INKLING_DRAFT`), **prompt reuse** between requests, **reasoning separated from the answer**.
 - **Typed decisions and LoRA adapters on the Inkling runtime;** Panel settings for the draft head, an adapter and the decision timeout on an Inkling instance.

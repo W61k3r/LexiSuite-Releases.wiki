@@ -91,6 +91,18 @@ The following text matches the Help markers shown next to native controls and th
 
 **Quant Forge:** The Quant Forge section on **Explain and plan** is backed by the existing native forms. Start with **Disk estimate**, then select **Native RCO/GSQ** only after reviewing the result and confirming. Use **Refresh job snapshot**, **View saved spec**, **Verify receipt and GGUF**, **Resume** or **Request cancellation** to manage a run. The advanced controls inspect the source tensor inventory, write an allocation manifest, validate the output and compare measurements through the quality gate. A storage envelope is an estimate, and a receipt is evidence to verify rather than a prediction of quality.
 
+### Quant Forge on Inkling 2 (since version `3a376f8`)
+
+Quant Forge runs on Inkling-2-Mini (`inkling2_loop`) sources. Use the full-precision conversion (attention and tables in BF16, experts as published in the vendor's 4-bit format, NVFP4) and a plain-text or JSONL calibration file. The published [Inkling-2-Mini-8Q-RCO-GPTQ](https://huggingface.co/Wa1k3r/Inkling-2-Mini-8Q-RCO-GPTQ) was made this way.
+
+- **What is fitted:** the attention matrices (query, key, value, output, gate, relative-position and sink projections; on the four layers that see every position also the two convolution projections), 176 tensors, each with GPTQ against its recorded inputs.
+- **What is not:** the experts. NVFP4 experts are copied as they are. Tensors the source holds in BF16 that are not candidates (the 8-bit experts of layers 20 to 23, the token embedding and the output table) are written as Q8_0 by plain rounding.
+- **Target size:** the Inkling device runtime reads Q8_0 matrices and NVFP4 or Q8_0 experts. Give a target that admits every attention matrix as Q8_0 (about 16,900 MiB or more for Inkling-2-Mini). A smaller target makes the search choose another format for some matrices: that file does not load on the device, and the search report says so (`inkling_runtime_loadable: false`). Formats below 8 bits are not supported for this model in this version.
+- **Time and disk:** calibration runs the engine's CPU reference over every window (a few minutes per 512-token window); the build of the published file took 7 minutes. A job needs about 24 GB of free space. The job resumes stage by stage.
+- **Evaluation:** a held-out window is scored against the source's own distributions (pass: KL at most 0.02, same top token at least 95%). The published file scored 0.00214 and 99.02%.
+- **What to expect:** at 8 bits the gain is small. Against a reference run of the published weights the fitted file scores KL 0.0014 with unrounded caches (plain rounding: 0.0018); with 4-bit caches, the default, 0.0055 against 0.0050, which is within noise.
+- **Explain and plan** names NVFP4 on Inkling files.
+
 **Paired verification:** Under **Verify original and candidate together**, select both existing files and confirm. This runs the same verification workload for each. Review the returned measured evidence before saving a profile.
 
 ## Common failure checks

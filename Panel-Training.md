@@ -21,7 +21,7 @@ The matching guided task is **Fine-tune a LoRA, evaluate it and deploy** at `/ru
 
 The Inkling 2 runtime loads a GGUF LoRA adapter at start (instance setting `LORA_ADAPTER`, see
 [Panel Instances](Panel-Instances)) on the attention query, key, value and output projections, with a rank that is a
-multiple of 4. The trainer on this page does not train Inkling 2 adapters yet, and no trained adapter is published.
+multiple of 4. The trainer on this page does not train Inkling 2 adapters. Since version `3a376f8` the engine has command-line tools for that: `inkling-tail-lora` trains an adapter on the last layers (CPU), and `merge-lora` writes a model file with an adapter merged in (with an empty adapter the result is byte-identical to the original). They are described in [fitting Inkling 2 and adapters](LexiEngine-Inkling-2-Fit-And-LoRA). No trained adapter is published: the one trained during this work improved held-out loss by 0.16%, which is not a measurable benefit.
 
 ## Lexify a model
 

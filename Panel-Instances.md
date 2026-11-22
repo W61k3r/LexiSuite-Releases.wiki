@@ -93,7 +93,7 @@ instance settings: saving them does not restart the instance.
 
 | Setting | What it does |
 |---|---|
-| `INKLING_DRAFT` | The folder of the published checkpoint that holds `config.json` and `mtp.safetensors`: the engine then decodes with the model's draft head (greedy requests; the output is the same as without it). Empty: off. Needs the Vulkan backend. |
+| `INKLING_DRAFT` | Optional since version `3a376f8`. A model file that carries the draft head (packed with `inkling-draft-pack`, as in the published [Inkling-2-Mini-8Q-RCO-GPTQ](https://huggingface.co/Wa1k3r/Inkling-2-Mini-8Q-RCO-GPTQ)) is decoded with it by default, for greedy and for sampled requests; a greedy answer is the same as without it. Empty: the head in the file is used, if there is one. A folder (the published checkpoint's, holding `config.json` and `mtp.safetensors`): the head is read from there, for a file without one. `0`: drafting off. Needs the Vulkan backend. |
 | `LORA_ADAPTER` | An absolute path to a GGUF LoRA adapter loaded at start. On Inkling 2 an adapter applies to the attention query, key, value and output projections; other targets are refused. A link is refused. |
 | `LORA_SCALE` | Scale of the adapter, greater than 0 and at most 100 (1: as trained). |
 | `LE_DECISION_TIMEOUT_MS` | Longest typed decision or calibration in milliseconds; a longer one is cancelled and nothing is changed. 0 keeps the engine's 30,000. Calibrations on Inkling 2 take one to two minutes, so set it higher (it requires `LE_DECISIONS=1`). |

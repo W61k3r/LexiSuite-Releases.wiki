@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `b753bf3`, November 21, 2026. Speed and accuracy against llama.cpp: [Benchmarks](Benchmarks).
+State of version `3a376f8`, November 22, 2026. Speed and accuracy against llama.cpp: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -14,6 +14,24 @@ served by `lexi-engine --backend vulkan`. Source:
 | Routing and report | `crates/server/src/main.rs` (ahead of the generic factories), `crates/server/src/rcc_served_architectures.rs` (Vulkan lane only) |
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
+
+## Measured on version `3a376f8` (November 22, 2026)
+
+One run each on this version's code, Radeon RX 7900 XTX, 4-bit caches, greedy, the draft head read from the model
+file. The sections below record the development of the runtime commit by commit; where an earlier commit's figure
+differs from this table, this table is the state of the version.
+
+| Prompt (tokens) | Prompt (tok/s) | Generation, 64 tokens (tok/s) | With the draft head (tok/s) | Plain in the drafting run (tok/s) |
+|---:|---:|---:|---:|---:|
+| 4,096 | 2,450.7 | 66.2 | 110.7 | 56.9 |
+| 16,384 | 2,327.5 | 65.2 | 109.5 | 56.1 |
+| 261,632 | 1,178.5 | 49.7 | 61.7 | 45.2 |
+| 523,264 | 768.8 | 40.3 | 47.0 | 37.3 |
+
+Retrieval of ten planted facts: 10 of 10 at 260,864 tokens, 10 of 10 at 523,264. Served at a
+524,288-token context (chat request, completion tokens over the whole request time): 86.6 tok/s greedy
+and 90.1 at temperature 0.7 with the draft head, 54.2 and 61.6 without; the greedy
+answers are identical.
 
 ## 1. The model
 
@@ -58,7 +76,10 @@ The expert kernels read NVFP4 and Q8_0 rows; the dense products read Q8_0 throug
 - **Prompt passes** of up to 2,048 tokens (a multiple of 16; a tail of fewer than 16 runs in steps of up to 8). The
   experts of a pass are grouped by expert on the device and computed as 16x16x16 binary16 matrix products (NVFP4
   levels times their block scale are exact in binary16; Q8_0 rows are rounded to binary16; the inputs and hidden rows
-  are binary16). Attention of the global layers in a pass runs on matrix cores too: queries prepared once in
+  are binary16; since 2026-11-21 (evening) the gate-and-up kernel stages each step's 64 x 64 input slice in shared
+  memory and both kernels load the next step's 4-bit weight words before the current step's products: 7.25 -> 6.32 ms
+  and 3.19 -> 3.01 ms a call at a 16k prompt, about 28 TFLOPS). Attention of the global layers in a pass runs on
+  matrix cores too: queries prepared once in
   binary16 (rotated as the keys are), keys walked in blocks of 64; since 2026-11-21 the windowed layers too (from the
   block holding the earliest query's window, older keys masked; `LEXI_INKLING_WINDOW_CORES=0` keeps the scalar kernel
   with its online softmax over blocks of 256 keys). Since 2026-11-21 (evening) each subgroup of that kernel keeps
@@ -76,9 +97,43 @@ The expert kernels read NVFP4 and Q8_0 rows; the dense products read Q8_0 throug
   (since 2026-11-21; `LEXI_INKLING_FUSED_CONTROL=0`: the earlier five commands per controller).
 - **Single tokens** (generation, and runs of up to 8): the experts per (token, route) with F32 inputs, each row read
   by a subgroup of 32 lanes taking consecutive 16-value units (since 2026-11-21; `LEXI_INKLING_EXPERT_LANES=1` gives
-  a row per lane, the earlier kernel), down rows per route with a combine step. The keys a token sees are split into up to 128 chunks (each a multiple of 256 positions),
+  a row per lane, the earlier kernel), down rows per route with a combine step. Since 2026-11-22 the (token, route)
+  pairs of a run that name the same expert are taken by one workgroup, which reads each unit of the expert's rows
+  once and forms every such pair's sums from it, each pair's sums in the same order as alone (a token computes the
+  same in a run of 8 as alone; a verification run of 8 tokens reads each distinct expert once instead of once per
+  pair; `LEXI_INKLING_EXPERT_SHARE=0`: every pair reads its rows). The compiled kernel contracts products and adds
+  differently from the earlier one, so its results differ in the last bits (KL 0.00000 against the reference;
+  single-token KL against the vendor checkpoint 0.00370 instead of 0.00428; the greedy tokens of the 4k and 16k
+  benchmarks unchanged). Since 2026-11-22 these kernels decode the 4-bit levels from a table of eight nibbles in one
+  constant instead of compares and selects (the same values; the decode was a real part of the kernels' time: plain
+  decode 60.4 -> 64.5 tok/s at 4,096; `LEXI_INKLING_EXPERT_LEVELS=arith`: the earlier decode), and single tokens take
+  a form that loads every unit's weight words of the row first and then all of the token's inputs at once (the same
+  results; slower for runs of 8, so those keep the form above; `LEXI_INKLING_EXPERT_OUTER=0`: never, `=1`: every
+  run). Measured and dropped: two or four rows per subgroup (some runs died) and the tokens' inputs staged in shared
+  memory (verification 52 -> 88 ms). The keys a token sees are split into up to 128 chunks (each a multiple of 256 positions),
   one workgroup per key/value head and chunk (taking the tokens of a short run one after another), and a second
-  dispatch merges the chunks; so at depth the whole card works on one token's keys.
+  dispatch merges the chunks; so at depth the whole card works on one token's keys. Each chunk's workgroup rotates
+  the queries (Walsh-Hadamard, as the cached keys are stored); since 2026-11-22 the five butterfly steps within a
+  subgroup run on shuffles and only the two across subgroups go through shared memory (three barriers instead of
+  seven, the same sums; no measurable change in decode speed at 4,096 or 16,384; `LEXI_INKLING_ATTN_WHT=barriers`:
+  the shared-memory steps).
+- **Commands a token** (measured 2026-11-21 with `LEXI_INKLING_DEPS=1`): about 1,340 dispatches and 55 copies, 892
+  barriers planned by the queue (a barrier only where a command reads or writes what an unsynchronized earlier one
+  writes, whole buffers for compute bindings), a dependency depth of 893: the plan is at the fewest barriers any
+  order of these commands allows, and only the projections and the cache-row pairs run side by side. Commands that
+  the queue would separate only because they write the same buffer run as one dispatch: a visit's three input norms
+  and its key and value history updates (`LEXI_INKLING_BATCH_SMALL=0`: separate; 104 dispatches and barriers fewer).
+  The depth mix keeps its sums in registers (fixed-length loops; `LEXI_INKLING_MIX_FIXED=0`: the kernel before).
+- **Loads issued together** (since 2026-11-22): the shader compiler (RADV) does not unroll loops whose trip count is
+  known only at run time, so a loop that loads and adds waits for memory at every step. The norms, the depth mix,
+  the branch, the controllers, the expert combine and the attention merge load each lane's values for a group of
+  steps first (indices clamped into the row, a value past the row not added) and then add them in the same order:
+  the same results, bitwise (`LEXI_INKLING_LOADS_FIRST=0`: the loops before). Fusing a visit's small steps into one
+  kernel per token was measured and dropped: the attention branch, expert-input mix and norm as one command gained
+  0.05 ms a token before the loads were issued together and lost 0.2 ms after; one that also took the expert combine,
+  the experts' branch and the next visit's mix lost 1.35 ms. One workgroup per token runs the steps' own latencies one
+  after another, and dependent dispatches are only about 1 us apart here: a small step's cost is its own critical
+  path, not the dispatch.
 - **One recorded forward per token shape** (since 2026-11-21): runs of up to 8 tokens read their position from a
   device word instead of the recorded commands, so a token's commands are the same at every position, and the queue
   replays the recorded command buffer of the previous token of that shape instead of recording it again
@@ -89,9 +144,13 @@ The expert kernels read NVFP4 and Q8_0 rows; the dense products read Q8_0 throug
 ### The draft head (speculative decoding, since 2026-11-21)
 
 `mtp.safetensors` holds a 3-layer block drafter (the vendor calls it DSpark) with a recurrent ("Markov") head; its
-wiring follows the public SGLang implementation. With `LEXI_INKLING_DRAFT` naming the checkpoint folder (config.json
-with `mtp_config`, and mtp.safetensors), the runtime loads it next to the main model (Q8_0 matrices; 1.45 GB with
-F32 matrices at first, smaller since):
+wiring follows the public SGLang implementation. The runtime loads it next to the main model (Q8_0 matrices; 1.45 GB
+with F32 matrices at first, 0.90 GB since) from the GGUF itself when the file carries it (since 2026-11-22: tensors
+under `draft.` names, the checkpoint's config.json as `inkling2_loop.draft.config`, written by `inkling-draft-pack`,
+section 8), so drafting is on by default for such a file (`LEXI_INKLING_DRAFT=0` turns it off; a served model leaves
+a carried head off, with a message, when the memory plan cannot fit it beside the caches), or from a checkpoint
+folder named by `LEXI_INKLING_DRAFT` (config.json with `mtp_config`, and mtp.safetensors). Both give the same
+values:
 
 - Every pass keeps four feature rows per position: the stream (the running sum of the current residual block) just
   before layer applications 5, 23 and 41 in pass order, and the final normed row. Each draft layer mixes them with its
@@ -109,14 +168,28 @@ F32 matrices at first, smaller since):
   partial acceptance by replaying the kept tokens' saved input rows over the rows saved before the pass. A run whose
   attention chunk size would change inside it (every 32,768 positions) takes a plain step instead. So the output is
   always that of plain greedy decoding (checked by the runner's `spec` mode).
+- Since 2026-11-21 (evening) the draft's context attention runs on matrix cores (`inkling_draft_cm.comp`: the 24 query
+  rows of the 8 block rows x 3 heads in a 32-row tile, keys and values decoded to binary16 per 64-key block, the sums
+  in registers; parts of about context / 128 positions, so the merge reads at most 129 records), and the fold table
+  is kept as binary16 pairs (half the bytes read in each of the 7 draft steps). Proposing a step at 261,632 positions:
+  16.8 -> 7.4 ms. The draft's argmax also gives its probability of each proposal; a verification pass takes the
+  proposals while the product of their estimated acceptances (running per ten probability bins) stays at least 0.3,
+  at most the length by depth below.
 - Verification length: 8 tokens (the anchor and all 7 proposals) below 131,072 positions, 4 from there on, because
   deep in the context every token of the pass walks all keys of the global layers (`LEXI_INKLING_SPEC_RUN=N`, 2 to 8,
   fixes it). Measured at 16,384 (8 better) and 261,632 (4 better) only. `LEXI_INKLING_SPEC_POLICY=adaptive`
   chooses the length per step by expected tokens per millisecond from measured step times and acceptance; it was
   slower than the lengths by depth in both measurements (76.1 against 78.7 tok/s at 16,384; 33.6 against 42.1 at
   261,632, where a few early rejections made it settle on plain steps), so it is not the default.
-- Served through the greedy speculative step of the scheduler: requests with temperature 0 use it; sampled requests
-  decode plainly.
+- Served through the scheduler's speculative steps: requests with temperature 0 take the greedy step; since
+  2026-11-22 sampled requests whose sampling depends on no history (temperature above 0, no penalties, bias,
+  grammar or stop strings) take the sampled step: each row of the verification pass is sampled with the request's
+  parameters and its own generator (the device sampler, the rows copied one after another first since the logits
+  rows are padded), and a proposal is kept while the sample equals it. With the draft's greedy proposals the tokens
+  have the distribution of plain sampled decoding. Other sampled requests decode plainly.
+- The draft's greedy pick over the 200,058 logits runs in two passes since 2026-11-22 (96 workgroups over slices,
+  then one over their results; the same token and probability): 0.38 ms -> about 0.03 ms a pick, 15 picks a step
+  (`LEXI_INKLING_DRAFT_ARGMAX2=0`: one workgroup).
 
 ## 4. Cache rows
 
@@ -139,7 +212,7 @@ keeps every position. The short convolutions keep their last 3 input rows per sl
 | Caches together | | 2.60 GB |
 | Prompt scratch | planned at 480,000 bytes per pass token (2,048 tokens: 0.98 GB); measured: 0.58 GB of stream/projection rows plus the grouped-expert rows | about 1 GB |
 | Kept free | pipelines, attention chunk parts, driver | 0.54 GB |
-| Draft head (with `LEXI_INKLING_DRAFT`) | Q8_0 matrices, the 257-row fold table, 8-bit context rows for 262,144 positions, scratch | 1.45 GB measured (the plan counts 1.38 GB) |
+| Draft head (carried by the GGUF or `LEXI_INKLING_DRAFT`) | Q8_0 matrices, the 257-row fold table, 8-bit context rows for 262,144 positions, scratch | 1.45 GB measured (the plan counts 1.38 GB) |
 
 `MemoryPlan` (in `inkling_vulkan.rs`) puts every weight and cache row on the first device and takes the largest pass
 of 2,048 / 1,024 / 512 / 256 tokens that fits beside them; a context whose weights and caches do not fit is refused
@@ -203,7 +276,7 @@ lexi-engine --backend vulkan -m Inkling-2-Mini-NVFP4exp-Q8.gguf -c 262144 --host
   gives the arithmetic in `reasoning_content` and "391" in `content`, the same streamed and not).
 - The Panel lists the model when the engine's architecture report lists `inkling2_loop` (Vulkan lane). A Lexi Engine
   instance's settings carry `INKLING_DRAFT` (the draft head's checkpoint folder, passed as `LEXI_INKLING_DRAFT`;
-  Vulkan only), `LORA_ADAPTER` / `LORA_SCALE` (one GGUF adapter at start) and `LE_DECISION_TIMEOUT_MS` (with
+  Vulkan only; not needed for a GGUF that carries the head, `0` turns drafting off), `LORA_ADAPTER` / `LORA_SCALE` (one GGUF adapter at start) and `LE_DECISION_TIMEOUT_MS` (with
   `LE_DECISIONS=1`), checked when the settings are saved (since 2026-11-21).
 
 ### Typed decisions (since 2026-11-21)
@@ -262,7 +335,13 @@ the CPU.
 | Switch | Where | Effect |
 |---|---|---|
 | `LEXI_INKLING_PASS=N` | server | prompt pass of N tokens (a multiple of 16, at most 2,048) instead of the memory plan's choice |
-| `LEXI_INKLING_DRAFT=DIR` | server, runner `spec` | load the draft head from the checkpoint folder DIR (speculative decoding for greedy requests) |
+| `LEXI_INKLING_DRAFT=DIR` / `=0` | server, runner `spec` | load the draft head from the checkpoint folder DIR / run without a draft head (default: the head the GGUF carries, if any) |
+| `LEXI_INKLING_EXPERT_SHARE=0` | runtime | runs of up to 8 tokens: every (token, route) pair reads its expert's rows (no sharing between pairs of the same expert) |
+| `LEXI_INKLING_LOADS_FIRST=0` | runtime | norms, depth mix, branch, controllers, expert combine and attention merge with the loops that load as they add |
+| `LEXI_INKLING_DRAFT_ARGMAX2=0` | runtime | the draft's greedy pick in one workgroup |
+| `LEXI_INKLING_EXPERT_LEVELS=arith` | runtime | runs of up to 8 tokens: the 4-bit levels decoded by compares and selects instead of the table |
+| `LEXI_INKLING_EXPERT_OUTER=0` / `=1` | runtime | the one-token-at-a-time expert form never / for every run of up to 8 (default: single tokens) |
+| `LEXI_INKLING_ATTN_WHT=barriers` | runtime | the per-token attention parts rotate the queries through shared memory (seven barriers) |
 | `LEXI_INKLING_EXPERT_LANES=1` | runtime | per-token experts with a row per lane (the kernel before 2026-11-21) |
 | `LEXI_INKLING_SPEC_RUN=N` | runtime | tokens of a verification pass (2 to 8; default 8 below 131,072 positions, 4 beyond) |
 | `LEXI_INKLING_WINDOW_CORES=0` | runtime | prompt attention of windowed layers on the scalar kernel |
@@ -274,8 +353,15 @@ the CPU.
 | `LEXI_INKLING_FUSED_CONTROL=0` | runtime | the controllers as five commands each (pair, three F32 row products, apply) instead of two commands per set |
 | `LEXI_INKLING_ATTN_REGACC=0` | runtime | matrix-core prompt attention with the sums through shared memory every key block (the kernel before) |
 | `LEXI_INKLING_ATTN_Q32=0` | runtime | prompt attention with 16 queries a workgroup also for passes of a multiple of 32 tokens |
+| `LEXI_INKLING_BATCH_SMALL=0` | runtime | a visit's three input norms and its key and value history updates as separate commands |
+| `LEXI_INKLING_MIX_FIXED=0` | runtime | the depth mix kernel with its sums in an array indexed by runtime counts (the kernel before) |
+| `LEXI_INKLING_EXPERT_BSHARED=0`, `LEXI_INKLING_EXPERT_PREFETCH=0` | runtime | prompt experts, gate and up: each subgroup loads its input fragments from memory / no prefetch of the next weight words |
+| `LEXI_INKLING_EXPERT_DOWN_PREFETCH=0`, `LEXI_INKLING_EXPERT_DOWN_BSHARED=1` | runtime | prompt experts, down: no prefetch / the input slice staged (slower) |
+| `LEXI_INKLING_DRAFT_CM=0`, `LEXI_INKLING_DRAFT_FOLD16=0` | runtime | draft head: the scalar context attention (parts of 512 positions) / the F32 fold table |
+| `LEXI_INKLING_SPEC_TAU=T` | runtime | the product of estimated acceptances a verification pass goes down to (default 0.3) |
+| `LEXI_INKLING_DEPS=1` | runtime | prints the dependency structure of the first token's command list (commands, planned barriers, depth) |
 | `LEXI_INKLING_W4A8=1` | runtime | runs of up to 8 tokens: 4-bit experts' gate and up products with 8-bit inputs (integer dot products); off by default |
-| `LEXI_INKLING_SPEC_POLICY=adaptive` | runtime | verification length chosen per step by expected tokens per millisecond instead of by depth |
+| `LEXI_INKLING_SPEC_POLICY=adaptive` / `=fixed` | runtime | verification length chosen per step by expected tokens per millisecond / the lengths by depth without the confidence cut |
 | `LEXI_INKLING_STEP_POSITION=0`, `LEXI_INKLING_REPLAY=0` | runtime | positions in the recorded commands / every token's commands recorded again |
 | `LEXI_INKLING_INPUT8=experts\|projections\|all` | runtime | accuracy ablation: those inputs rounded to 8 bits per block of 32 before the F32 kernels (no speed change) |
 | `LEXI_INKLING_CONTEXT=N` | runner | cache positions (default the longest sequence plus 512) |
@@ -310,6 +396,17 @@ INKLING2_NATIVE_NVFP4=1 python3 llama.cpp/convert_hf_to_gguf.py CHECKPOINT_DIR -
 
 The result: 744 tensors, 17.6 GB, architecture `inkling2_loop`. The same file runs in LexiEngine and in the patched
 llama.cpp.
+
+To carry the draft head in the file (since 2026-11-22), the engine's own tool writes a copy with it added:
+
+```
+inkling-draft-pack Inkling-2-Mini-NVFP4exp-Q8.gguf CHECKPOINT_DIR Inkling-2-Mini-NVFP4exp-Q8-draft.gguf
+```
+
+Every metadata entry and tensor of the source is copied unchanged and in order; the 54 tensors of the checkpoint's
+mtp.safetensors are added as stored (BF16) under `draft.` names and its config.json as `inkling2_loop.draft.config`.
+The output is 18.26 GB (60 s on the scratch NVMe; it needs that much free space). The engine reads the main model
+from it exactly as from the source file.
 
 ## 9. Reference and checks
 
@@ -370,6 +467,37 @@ the process unless stated.
 held the fused mix and norm, neutral for prompts): sums through shared memory 297.9 s (878.2 tok/s), sums in
 registers with 16 queries 274.7 s (952.5), with 32 queries 228.4 s (1,145.7).
 
+Decode on 2026-11-22 (idle box; `bench`: one cold prompt per process and 128 generated tokens; `spec`: the 16,384-token
+prompt and 256 tokens, the speculative tokens identical to plain greedy in every run; the draft head from the
+checkpoint folder or the GGUF give the same proposals):
+
+| Commit | Generation at 4,096 | Generation at 16,384 | Speculative at 16,384 | Per step: proposing / verifying | Same with `LEXI_INKLING_W4A8=1` |
+|---|---:|---:|---:|---:|---:|
+| 7066af82 (code of 5ce20cde) | 54.28 tok/s | 52.56 | 84.67 (6.24 tokens a step) | 5.8 / 65.7 ms | 98.17 |
+| 2c29e8aa (loads together, shared experts, two-pass draft pick) | 60.36 | 58.99 | 99.72 (5.93) | 4.8 / 52.6 ms | 108.42 |
+| a79755d7 (level table, single-token expert form) | 66.24 | 64.97 | 110.01 (5.93) | 4.6 / 47.3 ms | 112.17 |
+
+Drafting by kind of text at 16,384 (a79755d7; prompts of 16,384 tokens: the engine's English documents, its Rust
+source, a JSON array of generated records): prose 83.90 tok/s (3.31 tokens a step), code 100.47 (5.06), JSON 127.70
+(7.00; 36 of 37 passes took all 8, so the 8-token block is the limit there); the spec runner's plain loop 56.0. On
+2c29e8aa: 77.25, 92.63, 118.28. The acceptance moved from 6.24 to 5.93 tokens a step on the 16,384 prompt when the
+shared expert kernel came in: its results differ in the last bits, so the draft sees slightly different features.
+
+Where a token's time goes (a79755d7, one token at 16,384, GPU profile): the 4-bit expert kernels 41.8 us (gate and up,
+23.9 MB: about 570 GB/s) and 24.2 us (down, 11.9 MB: about 490 GB/s) a visit, 2.9 ms a token (4.7 ms before the
+shared kernel, the table and the single-token form); the Q8_0 expert visits about 790 / 620 GB/s; the dense
+projections 13-14 us on 7.5 MB and 4.4 us on 2.5 MB (about 540-570 GB/s: short reads pay the dispatch's ramp and
+tail); the head 0.60 ms on 490 MB (about 815 GB/s). All weight reads together: about 6.2 ms for about 3.17 GB (510
+GB/s against the card's roughly 800). The other half of the device time (about 6.6 ms) is the small steps and the
+attention: attention parts and merge 19.6 + 17.1 us a visit, the depth mixes 7.6 us x 120, the controllers' apply step
+17.9 us x 48, and 3-7 us for each cache-row, history, branch, norm and router step; each is a short chain of dependent
+memory reads with little else on the card.
+
+Served at 524,288 (2c29e8aa code, `lexi-engine -c 524288` on the GGUF that carries the draft head, without
+`LEXI_INKLING_DRAFT`; the Fibonacci chat request, prompt included): the plan takes the head (weights 19.56 GB, passes of
+1,024); greedy 80.4 tok/s, temperature 0.001 80.0 (the same answer), temperature 0.7 84.6 (sampled speculation); with
+`LEXI_INKLING_DRAFT=0` 50.9 (first request), 56.2 and 56.1. Retrieval at 262,144 (r262k10, 2c29e8aa): 10 of 10.
+
 Speculative decoding with the draft head (`LEXI_INKLING_DRAFT=src inkling_vulkan spec GGUF IDS COUNT`, greedy,
 2026-11-21; the speculative tokens are identical to plain greedy decoding in every run). The commit after 394bb21b
 (the draft attention's key tiles padded against shared-memory bank conflicts) changes only the draft head:
@@ -399,8 +527,8 @@ same length with ten planted facts at 1%, 10%, ..., 80%, 99%):
 | Draft head (`spec`, passes of 1,024, 2.00 GB) | speculative 32.07 tok/s against 31.09 plain with the draft loaded (3.37 tokens a step; proposing 26.3 ms, verifying 78.0 ms); identical to plain greedy |
 | Served (`lexi-engine -c 524288`, greedy chat, 1,143 tokens, prompt included) | 43.9 tok/s without the draft head (passes of 2,048), 51.0 with it (the plan takes passes of 1,024); the same answer |
 
-At this depth the draft head does not beat plain decoding without it (32.1 against 33.7 tok/s): its own attention over
-the whole context costs about 26 ms a step. Commands: `LEXI_INKLING_CONTEXT=524288 LEXI_INKLING_CHUNK=2048
+In that commit the draft head did not beat plain decoding without it at this depth (32.1 against 33.7 tok/s): its own
+attention over the whole context cost about 26 ms a step. Version `3a376f8`: 47.0 tok/s against 37.3 plain in the same run. Commands: `LEXI_INKLING_CONTEXT=524288 LEXI_INKLING_CHUNK=2048
 LEXI_INKLING_PROMPT_RUNS=1 inkling_vulkan bench GGUF p523264.ids 64`; `LEXI_INKLING_CONTEXT=524288 inkling_vulkan ask
 GGUF r524k10.ids 8`; `LEXI_INKLING_DRAFT=src LEXI_INKLING_CONTEXT=524288 LEXI_INKLING_CHUNK=1024 inkling_vulkan spec GGUF
 p523264.ids 128`.
@@ -493,17 +621,15 @@ llama-cli, `-c 131072`); no rate exists for it at depth.
 - Numerical accuracy is verified against the reference only at short context (up to 1,024 positions); at 16,384 the
   new and old attention kernels agree on 64 generated tokens; deep in the context the retrieval checks find 5 of 5 and
   10 of 10 planted facts at about 261,000 tokens and 10 of 10 at 523,264 (still a small sample).
-- Contexts measured: up to 524,288 positions on the 24 GB card (the draft head then forces 1,024-token passes and
-  does not beat plain decoding); 1,048,576 is refused (section 5).
+- Contexts measured: up to 524,288 positions on the 24 GB card (the draft head then forces 1,024-token passes; it gives 47.0 tok/s against 37.3 plain); 1,048,576 is refused (section 5).
 - `LEXI_INKLING_W4A8=1` (8-bit expert inputs, about 1.1 ms a token faster) is off by default: no 8-bit-input path
   can pass the KL-0 arithmetic check against the reference.
-- The draft head is read from the vendor checkpoint folder (`LEXI_INKLING_DRAFT`, config.json and mtp.safetensors):
-  it is not in the converted GGUF (the Panel passes it through the instance setting `INKLING_DRAFT`). Deep in the context its gain is small (41.8 vs
-  36.6 tok/s at 261,632) and at 523,264 it is slower than plain decoding without it (32.1 vs 33.7): its own attention
-  over the whole context costs about 17 and 26 ms a step there. The switch from runs of
+- The draft head is in the GGUF only after `inkling-draft-pack` (section 8); the converter itself does not write it,
+  and the file without it needs the checkpoint folder (`LEXI_INKLING_DRAFT`, the Panel's `INKLING_DRAFT`). Deep in
+  the context its gain is smaller (61.7 against 45.2 tok/s plain at 261,632; 47.0 against 37.3 at 523,264). The switch from runs of
   8 to runs of 4 at 131,072 positions is not measured between 16,384 and 261,632.
-- The draft head is used for greedy requests only (sampled requests decode plainly; the scheduler's sampled
-  speculative step is not implemented for this runtime). Its windowed context rows are not part of the prompt-reuse
+- The draft head serves greedy requests and sampled requests whose sampling depends on no history (section 3);
+  requests with penalties, logit bias, grammar or stop strings decode plainly. Its windowed context rows are not part of the prompt-reuse
   checkpoint, so right after a restored turn its first proposals may be worse (the output is unaffected).
 - The vendor's 4-bit inputs to the 4-bit experts are not implemented; the runtime uses binary16 (prompt passes) or F32
   (single tokens) inputs there. Not checkable against vendor code.
