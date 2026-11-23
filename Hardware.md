@@ -8,7 +8,7 @@ November 18–19, 2026 benchmark conditions: Radeon RX 7900 XTX capped at 291 W,
 
 | GPU | Engine lane | Evidence and boundary |
 |---|---|---|
-| **Radeon RX 7900 XTX** | Vulkan | Primary measured card. Qwen3.8 27B results are in [Benchmarks](Benchmarks). |
+| **Radeon RX 7900 XTX** | Vulkan | Primary measured card. Qwen3.8 27B and Inkling-2-Mini results are in [Benchmarks](Benchmarks). |
 | **GeForce RTX 2060** | CUDA | llama.cpp b12531 is ahead in both generation and prompt processing on Qwythos 9B and Gemma 4 E4B. Results are in [Benchmarks](Benchmarks). |
 | **Intel UHD 630 / Gen9** | Vulkan | Engine runs using the Intel ANV Vulkan implementation; no claimed contemporary performance table. |
 

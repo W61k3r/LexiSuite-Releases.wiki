@@ -19,7 +19,7 @@ The public development image presents Linux 7.4 and LexiKernel boot entries. Boo
 
 ## Enroll the first administrator from another computer
 
-1. Boot the machine to its first-run console and obtain the six-word, one-time enrollment code locally. The code is never displayed by the Panel or by a guide.
+1. Boot the machine to its first-run console and read the one-time setup code from its screen (`Lp1-` and four groups of four characters; see [First Boot](First-Boot)). The code is never displayed by the Panel or by a guide.
 2. From the other computer, open `/setup` on the running Panel and enter **Temporary setup password or console code**. Every remote enrollment requires this code; only a directly verified loopback connection may omit it.
 3. Enter **Root password (12+ characters)** and **Confirm root password**. Choose **Administrator username**, **Administrator password (12+ characters; uppercase, lowercase, digit)** and **Confirm administrator password**. You may leave **LexiOS hostname (optional)** at its default.
 4. Select **Complete first-boot setup**. The server validates confirmation fields and the one-time code, then closes enrollment after success. If the code expires, renew it locally at the console rather than placing it in a URL, guide or support request.

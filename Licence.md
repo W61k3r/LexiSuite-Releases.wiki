@@ -1,49 +1,31 @@
 # Licence and commercial use
 
-**Before using or distributing LexiSuite, distinguish the announced pricing policy from the actual repository licence.** The source is **proprietary**, not an open-source distribution.
+LexiSuite is distributed under the **LexiSuite License**, the `LICENSE` file in the release repository. The source code is **proprietary**: this is not an open-source licence. The text of `LICENSE` governs; this page summarizes it.
 
-## Announced use and pricing (project READMEs, November 2026)
+## What the licence says
 
-| Intended use | Publicly described arrangement |
+| Use | Terms |
 |---|---|
-| **Personal use** | **Free** under the project's announced policy. |
-| **Private use** | **Free** under the project's announced policy. |
-| **Educational use** | **Free** under the project's announced policy. |
-| **Commercial use** | **US$100 per instance per year** under the announced pricing policy. |
-| **Commercial support** | Announced annual fee includes support and **priority fixes for problems specific to the licensed hardware and setup**. |
-| **Licence checks** | The README describes an **honor system**, with **no licence keys or automated usage checks**. |
+| **Public, private, personal and educational use** | **Free.** You may install, run and copy LexiSuite at no cost. |
+| **Commercial use** | **US$100 per instance per year.** An instance is one installation of LexiSuite running on one machine. |
+| **Commercial support** | A commercial licence includes support and **priority fixes for problems specific to the licensee's own hardware and setup**. |
+| **Licence checks** | **Honour system.** There are no licence keys, activation or usage checks; commercial users are trusted to buy the licences they need. |
+| **Source code** | Proprietary. The licence lets you run LexiSuite; it does **not** grant the right to copy, modify, sell or redistribute the source code. |
+| **Warranty and liability** | None. LexiSuite is provided "as is"; the authors are not liable for damages arising from its use. |
 
-For the announced commercial arrangement, count the instances actually deployed and budget **US$100 for each instance each year**. This is a description of intended pricing, **not a grant of legal permission** or a claim that a payment mechanism is currently operational.
+## What follows from that
 
-## Important inconsistency: repository `LICENSE` is stricter
+- **Free use needs no agreement and no key.** Download an image, verify it and run it.
+- **Commercial use is counted per instance, per year**, not per user and not as a lifetime licence. Count the installations you run commercially; keeping that count right is the operator's responsibility, because nothing in the software checks it.
+- **Source availability is not open-source rights.** Reading the published source does not permit redistributing it or shipping modified builds.
+- **Third-party components keep their own licences.** They are listed in [Third-party credits](Third-Party-Credits) and, inside every image, under `/usr/share/licenses`. The Linux kernel in the image is under **GPL-2.0**; its corresponding source is provided on request to `source@lexipanel.com`.
+- **The images are development and testing builds**, not production-qualified releases. Read the [development image limitations](Release-Notes) and the [security model](Security) before putting one in front of a workload that matters.
 
-The checked-in `LICENSE` governing both the Panel and OS source **does not currently grant general free personal, private or educational use, or automatic commercial-use rights**. Its first clause grants no right to *use, copy, modify, merge, publish, distribute, sublicense or sell* the software without a **written agreement signed by the copyright holder**. It permits limited private build/run activity for people explicitly given review access, solely during the allowed review and not in production. It also includes termination, warranty and liability terms.
-
-**Until the published policy and repository licence are reconciled, obtain a written grant from the copyright holder before relying on free-use or US$100 commercial-use announcements.** An honor system and lack of a technical licence check do not override the repository's express terms. Do not interpret this wiki as replacing a signed agreement.
-
-## What is and is not granted by default
-
-- **Source availability does not mean open-source rights.** The repository remains proprietary and its `LICENSE` reserves rights.
-- **Review access is narrow.** Where the owner gives access for evaluation/security review, the current repository text allows private read/build/run **only for that review** and **only for the authorized period**; it expressly excludes production and redistribution.
-- **Commercial pricing is an announcement**, not an automatic agreement. The public summary specifies a **per-instance, per-year** fee, not a per-user or per-device lifetime licence.
-- **Third-party components retain their own licences.** They are listed in [Third-party credits](Third-Party-Credits). Their notices and bundled licences still apply independently. In particular, the Linux kernel is under **GPL-2.0**; proprietary LexiSuite terms cannot replace applicable third-party rights/obligations.
-- **No warranty** is promised by the checked-in proprietary licence; review the full current agreement when deciding whether the deployment is suitable for a critical environment.
-
-## Before a commercial deployment
-
-1. Read the actual `LICENSE` distributed with the specific source or binary you have and all applicable third-party notices.
-2. Obtain the copyright holder's **signed written permission** for the intended use. Have the signed terms clarify the scope, the announced **US$100/instance/year** fee, support/priority-fix commitments, renewal and distribution restrictions.
-3. Inventory each instance you intend to use commercially. The announced honor system has **no automated licence-key enforcement**; accurate tracking is the operator's responsibility if those terms are agreed.
-4. Do not distribute the proprietary source, modified builds or images unless the signed grant expressly permits it.
-5. Separately assess the [development image limitations](Release-Notes) and [security model](Security) before production workloads.
-
-## Licence-related controls
+## Licence-related controls in the Panel
 
 | Control or policy | Meaning |
 |---|---|
-| **Commercial instance count** | Budgeting unit of the announced fee: US$100 per instance per year; deployment rights still require an agreement under the current repository text. |
-| **Licence / Access administration in Panel** | Records or reviews appliance/operator licensing state; it cannot itself change the copyright holder's legal grant. |
-| **No licence key / usage check** | The described honor system does not substitute for permission or override the proprietary `LICENSE`. |
-| **Review access** | Narrow, temporary private evaluation permission, not redistribution or production rights. |
+| **Licence / Access administration** | Records or reviews the appliance's licensing state; it does not change the terms of `LICENSE`. |
+| **No licence key / usage check** | The honour system described above: nothing stops the software from running, and nothing in it reports usage. |
 
 [Home](Home) · [FAQ](FAQ) · [Security](Security) · [Release Notes](Release-Notes)
