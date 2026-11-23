@@ -8,7 +8,7 @@
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc3** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc4** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
 
 **What size stick do I need?**  **8 GB or larger**. An earlier development image was about **3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 

@@ -1,6 +1,6 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `3a376f8`, November 22, 2026.** The USB image, these pages, the README and the site describe this version. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the November 18–19 benchmark results.
+**Current version: `cce75e0`, November 23, 2026.** The USB image, these pages, the README and the site describe this version. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the November 18–19 benchmark results.
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
@@ -69,11 +69,11 @@ After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top
 
 Not all functions are available under LexiKernel; the Panel reports unsupported functions rather than silently claiming they worked. See [Kernels](Kernels).
 
-## Development status (version `3a376f8`)
+## Development status (version `cce75e0`)
 
 This is a **development/testing image**, not a generally available or production-qualified release. What is proven and what is not, each with the date it was last tested:
 
-- **LexiEngine and the Panel on Linux** are the daily-use path: every version passes the full test gate, and the engine is measured against llama.cpp b12531 on the Radeon RX 7900 XTX and the GeForce RTX 2060 (CUDA) (see the November 18–19, 2026 run in [Benchmarks](Benchmarks)). Inkling-2-Mini was measured on the Radeon RX 7900 XTX on November 22, 2026 (llama.cpp b12600 on the same card: November 20, 2026); Maxwell-V1-Flash was measured on November 21, 2026.
+- **LexiEngine and the Panel on Linux** are the daily-use path: every version passes the full test gate, and the engine is measured against llama.cpp b12531 on the Radeon RX 7900 XTX and the GeForce RTX 2060 (CUDA) (see the November 18–19, 2026 run in [Benchmarks](Benchmarks)). Inkling-2-Mini was measured on the Radeon RX 7900 XTX on November 23, 2026 (llama.cpp's newest build on the same card the same day); Maxwell-V1-Flash was measured on November 21, 2026.
 - **Secure Boot** was qualified in a virtual machine. A boot verified by a physical PC's firmware has not been done yet.
 - **LexiKernel on real machines:** it has booted an Intel ThinkPad P71 (November 3, 2026) and a Ryzen desktop (November 12, 2026) and served the Panel from both. It still runs all threads of a process on one CPU, and its CPU-usage and storage-usage reporting are incomplete.
 - **LexiKernel's own GPU drivers** are in bring-up: the RDNA3 driver starts a physical RX 7900 XTX up to a command buffer that completes with an interrupt (November 11, 2026), and the Turing driver runs a copy job on a physical RTX 2060 (November 12, 2026, bring-up builds only). Neither runs a shader yet; GPU work under LexiKernel uses a Linux driver-domain guest.
@@ -86,7 +86,7 @@ The USB image contains **no models**. It needs at least an **8 GB** USB device; 
 | Control or choice | What it does |
 |---|---|
 | **Boot menu: 1 LexiKernel** | Starts the experimental kernel; requires supported IOMMU, USB and networking. |
-| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc3 entry; use it for broader hardware support. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc4 entry; use it for broader hardware support. |
 | **First-boot setup → Complete first-boot setup** | Creates the administrator account and records setup; do this before exposing the appliance to an untrusted network. |
 | **Models / Instances** | Imports models and configures a running inference service; the image itself ships no model weights. |
 

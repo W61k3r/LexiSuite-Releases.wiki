@@ -4,7 +4,7 @@
 
 ## What appears after selecting a kernel
 
-1. From the USB boot menu select **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The Linux entry in the current image is **7.4-rc3**.
+1. From the USB boot menu select **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The Linux entry in the current image is **7.4-rc4**.
 2. The first boot expands the `LEXIDATA` data partition and filesystem to fill the stick (verified for both kernels).
 3. Read the **local status console**. It reports the signing/Secure Boot state, the **setup code** and the **Panel address**. In the USB appliance the Panel listens on **port 8090**; the actual network address is displayed locally. Do not guess an address.
 4. Use another browser on the **trusted local network** to open that displayed address. Before enrollment, the browser shows a standalone **First-boot setup** page with the **Secure enrollment** form, not the normal authenticated dashboard.

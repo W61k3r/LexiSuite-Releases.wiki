@@ -23,7 +23,7 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 | What | Licence | Notice in the image |
 |---|---|---|
-| Linux kernel v7.4-rc3, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (licence text and source offer) |
+| Linux kernel v7.4-rc4, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (licence text and source offer) |
 | linux-firmware (GPU, network and wireless firmware) | per file, see WHENCE | `/usr/share/licenses/linux-firmware/` |
 | Mesa Vulkan drivers (RADV, ANV, NVK) | MIT | `/usr/share/licenses/Mesa .../` |
 | Vulkan loader | Apache-2.0 | `/usr/share/licenses/Vulkan loader/` |
@@ -34,7 +34,7 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 ## Source of the Linux kernel
 
-The kernel in the image is built from the unmodified upstream tag `v7.4-rc3` (commit `aebb7274476403040d582c61478df8f4a7bf9cd3`)
+The kernel in the image is built from the unmodified upstream tag `v7.4-rc4` (commit `b6a9fa34ce4187cb69d3c588a4bbffc31ce5db8f`)
 (<https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git>). The complete corresponding source, with the
 build configuration and build scripts, is provided on request for at least three years after an image was last
 distributed: write to `source@lexipanel.com`. The offer, with the exact commit and configuration hash, is in the
@@ -48,7 +48,7 @@ under its own licence.
 
 ## Comparison engines in the benchmarks
 
-llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. For the Inkling-2-Mini comparison of November 20–21, 2026, llama.cpp b12600 (MIT) is run with the patch printed on the [Inkling 2 runtime page](LexiEngine-Inkling-2), and its converter wrote the model file both engines read. Neither
+llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. For the Inkling-2-Mini comparisons, llama.cpp b12600 (November 20–21, 2026) and its newest build, commit `1f8baae` (November 23, 2026), both MIT, are run with the patch printed on the [Inkling 2 runtime page](LexiEngine-Inkling-2), and its converter wrote the model file both engines read. Neither
 is part of LexiSuite.
 
 ## Earlier images

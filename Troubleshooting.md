@@ -58,7 +58,7 @@ Record **image identity** (the `<id>` in the image file name), boot choice, obse
 
 | Control | Effect / caution |
 |---|---|
-| **Boot menu: 2 LexiOS on Linux 7.4** | Uses the Linux 7.4-rc3 runtime where experimental-kernel services are missing. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Uses the Linux 7.4-rc4 runtime where experimental-kernel services are missing. |
 | **Diagnostics / Debug kit** | Collects bounded failure evidence; review contents before sharing. |
 | **Access / Roles** | Lets authorized administrators grant the minimum required permissions. |
 | **Models → Verify** | Reports integrity status; a failed hash comparison requires a trustworthy source artifact. |

@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `3a376f8`, November 22, 2026. Speed and accuracy against llama.cpp: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
+State of version `cce75e0`, November 23, 2026. Speed and accuracy against llama.cpp: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -15,7 +15,7 @@ served by `lexi-engine --backend vulkan`. Source:
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
 
-## Measured on version `3a376f8` (November 22, 2026)
+## Measured on version `cce75e0` (November 23, 2026)
 
 One run each on this version's code, Radeon RX 7900 XTX, 4-bit caches, greedy, the draft head read from the model
 file. The sections below record the development of the runtime commit by commit; where an earlier commit's figure
@@ -23,15 +23,12 @@ differs from this table, this table is the state of the version.
 
 | Prompt (tokens) | Prompt (tok/s) | Generation, 64 tokens (tok/s) | With the draft head (tok/s) | Plain in the drafting run (tok/s) |
 |---:|---:|---:|---:|---:|
-| 4,096 | 2,450.7 | 66.2 | 110.7 | 56.9 |
-| 16,384 | 2,327.5 | 65.2 | 109.5 | 56.1 |
-| 261,632 | 1,178.5 | 49.7 | 61.7 | 45.2 |
-| 523,264 | 768.8 | 40.3 | 47.0 | 37.3 |
+| 4,096 | 2,430.3 | 66.5 | 136.4 | 57.5 |
+| 16,384 | 2,331.6 | 65.8 | 134.8 | 56.2 |
+| 261,632 | 1,192.9 | 50.3 | 65.5 | 45.5 |
+| 523,264 | 764.3 | 40.4 | 48.9 | 37.3 |
 
-Retrieval of ten planted facts: 10 of 10 at 260,864 tokens, 10 of 10 at 523,264. Served at a
-524,288-token context (chat request, completion tokens over the whole request time): 86.6 tok/s greedy
-and 90.1 at temperature 0.7 with the draft head, 54.2 and 61.6 without; the greedy
-answers are identical.
+Retrieval of ten planted facts: 10 of 10 at 260,864 tokens, 10 of 10 at 523,264.
 
 ## 1. The model
 
@@ -364,6 +361,10 @@ the CPU.
 | `LEXI_INKLING_SPEC_POLICY=adaptive` / `=fixed` | runtime | verification length chosen per step by expected tokens per millisecond / the lengths by depth without the confidence cut |
 | `LEXI_INKLING_STEP_POSITION=0`, `LEXI_INKLING_REPLAY=0` | runtime | positions in the recorded commands / every token's commands recorded again |
 | `LEXI_INKLING_INPUT8=experts\|projections\|all` | runtime | accuracy ablation: those inputs rounded to 8 bits per block of 32 before the F32 kernels (no speed change) |
+| `LEXI_INKLING_EXPERT_BALLOT=0` / `=1` | runtime | runs of up to 8 tokens: every lane of a shared expert kernel scans the route table for its expert's pairs / the subgroup ballot also for single tokens (default: the ballot, 2 loads a lane, for runs of more than one token; needs at most 64 pairs) |
+| `LEXI_INKLING_BUS_SMALL=1` | runtime | route table, position word, token ids and logits in system memory the card reads over the bus (the placement before 2026-11-23); default: on the device, ids and position copied in at the start of a pass and logits copied out at its end for host readers |
+| `LEXI_INKLING_ATTN_TOKEN_Y=0` / `=2` | runtime | attention parts of a run with one workgroup per head and chunk walking the run's tokens / a workgroup per head, token and chunk on every layer (default: on windowed layers) |
+| `LEXI_VK_FLOOR_NO_BARRIERS=1` | recording queue | timing diagnostic, results wrong by design: no barrier after a batch's first command, to show what the barriers between dependent commands cost |
 | `LEXI_INKLING_CONTEXT=N` | runner | cache positions (default the longest sequence plus 512) |
 | `LEXI_INKLING_CHUNK=N` | runner | tokens per prompt pass (default 256; 2,048 for speed runs) |
 | `LEXI_INKLING_PROMPT_RUNS=N` | runner `bench` | prompt repetitions (default 2; the last is the warm one) |
@@ -528,7 +529,7 @@ same length with ten planted facts at 1%, 10%, ..., 80%, 99%):
 | Served (`lexi-engine -c 524288`, greedy chat, 1,143 tokens, prompt included) | 43.9 tok/s without the draft head (passes of 2,048), 51.0 with it (the plan takes passes of 1,024); the same answer |
 
 In that commit the draft head did not beat plain decoding without it at this depth (32.1 against 33.7 tok/s): its own
-attention over the whole context cost about 26 ms a step. Version `3a376f8`: 47.0 tok/s against 37.3 plain in the same run. Commands: `LEXI_INKLING_CONTEXT=524288 LEXI_INKLING_CHUNK=2048
+attention over the whole context cost about 26 ms a step. Version 3a376f8: 47.0 tok/s against 37.3 plain in the same run. Commands: `LEXI_INKLING_CONTEXT=524288 LEXI_INKLING_CHUNK=2048
 LEXI_INKLING_PROMPT_RUNS=1 inkling_vulkan bench GGUF p523264.ids 64`; `LEXI_INKLING_CONTEXT=524288 inkling_vulkan ask
 GGUF r524k10.ids 8`; `LEXI_INKLING_DRAFT=src LEXI_INKLING_CONTEXT=524288 LEXI_INKLING_CHUNK=1024 inkling_vulkan spec GGUF
 p523264.ids 128`.
