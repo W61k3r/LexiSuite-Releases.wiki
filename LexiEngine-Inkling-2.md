@@ -2,6 +2,10 @@
 
 State of version `cce75e0`, November 23, 2026. Speed and accuracy against llama.cpp: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
+Ready to run: the model file measured here (`Inkling-2-Mini-NVFP4exp-Q8-draft.gguf`, 18.3 GB, draft head inside) and an
+all-in-one USB image of this version with that file already in its model folder are at
+[Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA).
+
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
 
