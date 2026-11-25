@@ -48,7 +48,7 @@ under its own license.
 
 ## Comparison engines in the benchmarks
 
-llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. For the Inkling-2-Mini comparisons, llama.cpp b12600 (November 20–21, 2026) and its newest build, commit `1f8baae` (November 23, 2026), both MIT, are run with the patch printed on the [Inkling 2 runtime page](LexiEngine-Inkling-2), and its converter wrote the model file both engines read. Neither
+llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. For the Inkling-2-Mini comparisons of November 25, 2026, llama.cpp b12722 (MIT, the official build, unmodified) and Strata 0.2.21 (MIT, unmodified) are run. For the earlier Inkling-2-Mini comparisons, llama.cpp b12600 (November 20–21, 2026) and its build `1f8baae` (November 23, 2026), both MIT, were run with the patch printed on the [Inkling 2 runtime page](LexiEngine-Inkling-2), and its converter wrote the model file both engines read. Neither
 is part of LexiSuite.
 
 ## Earlier images

@@ -1,6 +1,6 @@
 # LexiEngine: fitting Inkling 2 and adapters
 
-State of version `cce75e0`, November 23, 2026. The runtime: [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
+State of version `8f6f542`, November 25, 2026. The runtime: [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
 
 How Inkling-2-Mini (`inkling2_loop`) runs through the engine's quantization job (`lexi-engine-quantize job ...`, the
 Panel's Quant Forge) and through a LoRA trainer, and what was measured. The model and its device runtime are described

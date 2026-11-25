@@ -1,10 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `cce75e0`, November 23, 2026. Speed and accuracy against llama.cpp: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
-
-Ready to run: the model file measured here (`Inkling-2-Mini-NVFP4exp-Q8-draft.gguf`, 18.3 GB, draft head inside) and an
-all-in-one USB image of this version with that file already in its model folder are at
-[Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA).
+State of version `8f6f542`, November 25, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -19,20 +15,23 @@ served by `lexi-engine --backend vulkan`. Source:
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
 
-## Measured on version `cce75e0` (November 23, 2026)
+## Measured on version `8f6f542` (November 25, 2026)
 
 One run each on this version's code, Radeon RX 7900 XTX, 4-bit caches, greedy, the draft head read from the model
-file. The sections below record the development of the runtime commit by commit; where an earlier commit's figure
-differs from this table, this table is the state of the version.
+file (the file that also carries the image tower). The sections below record the development of the runtime commit
+by commit; where an earlier commit's figure differs from this table, this table is the state of the version.
 
 | Prompt (tokens) | Prompt (tok/s) | Generation, 64 tokens (tok/s) | With the draft head (tok/s) | Plain in the drafting run (tok/s) |
 |---:|---:|---:|---:|---:|
-| 4,096 | 2,430.3 | 66.5 | 136.4 | 57.5 |
-| 16,384 | 2,331.6 | 65.8 | 134.8 | 56.2 |
-| 261,632 | 1,192.9 | 50.3 | 65.5 | 45.5 |
-| 523,264 | 764.3 | 40.4 | 48.9 | 37.3 |
+| 4,096 | 2,379.7 | 66.6 | 132.4 | 58.0 |
+| 16,384 | 2,248.3 | 64.7 | 131.6 | 56.8 |
+| 261,632 | 1,163.6 | 48.9 | 63.8 | 44.9 |
+| 523,264 | 757.0 | 39.7 | 47.1 | 36.8 |
 
 Retrieval of ten planted facts: 10 of 10 at 260,864 tokens, 10 of 10 at 523,264.
+Accuracy (510 positions, 4-bit caches, against the reference of the published weights): mean KL
+0.0037 token by token, 0.0038 in 16-token passes; unrounded caches against the
+reference of the same file: KL 0.00000 over 48 tokens and 0.00000 over 1,024 positions.
 
 ## 1. The model
 
@@ -67,7 +66,9 @@ The runtime reads llama.cpp's GGUF layout for `inkling2_loop`. The file used for
   with the vendor's per-expert factor amax / denominator in a per-expert `.scale` tensor that the kernels apply.
 - 8 expert tensors the vendor stores in MXFP8, and the whole trunk (attention, controllers, router, embedding, head):
   Q8_0 (blocks of 32 with a binary16 step), re-quantized by the converter from the vendor's MXFP8 / BF16.
-- The draft head (`mtp.safetensors`) and the vision tower are not in the file.
+- The draft head (`mtp.safetensors`) is packed in by `inkling-draft-pack`; the vision tower is not in the published
+  file. `inkling-vision-pack FILE CHECKPOINT OUT` writes a copy that carries it (422 `vision.` tensors, 18.9 GB in
+  all, section 12); a file without the tower serves text only.
 
 The expert kernels read NVFP4 and Q8_0 rows; the dense products read Q8_0 through the engine's exact row kernels
 (runs of up to 8 tokens) and its matrix-core Q8_0 kernel (prompt passes of a multiple of 16).
@@ -331,6 +332,97 @@ and the single-token paths alike; adapters on one projection add. `inkling-lora-
 checks (fixed seed; `--zero` for B = 0), and `inkling-reference --gguf FILE --lora ADAPTER` computes the same terms on
 the CPU.
 
+### Pictures (since 2026-11-24)
+
+**What a picture is to the model.** One row of 2,304 values per 40 x 40-pixel cell of the picture, in raster order,
+at the positions of that many placeholder tokens (`<|unused_200054|>`, id 200054). The rows come from the image
+tower (the `vision.` tensors of a file that carries it) and take the place of the placeholder's embedding; they do
+not pass the embedding norm. The model has no rotary positions, so a picture needs no position table: its cells are
+ordinary consecutive positions.
+
+**In a chat request.** `/v1/chat/completions`, streaming and not, takes `image_url` parts with `data:image/png` or
+`data:image/jpeg` base64 URLs in `user` and `tool` messages. The model's own template renders the message: every
+text part and every picture is its own block, in the order sent, a picture as
+`ROLE<|content_image|><|unused_200054|><|end_message|>`. After tokenizing, the one placeholder of each picture is
+repeated to the picture's cell count. A placeholder must stand alone between `<|content_image|>` and
+`<|end_message|>` and there must be exactly one per picture: message text that spells the model's image tokens is
+refused (400), as is a template that drops a picture. `usage.prompt_tokens` counts the cells (cells + 3 per picture).
+
+**Where the tower runs.** On host threads in this version (the encoder behind `PictureEncoder`); a device encoder
+is a later step. The memory plan therefore leaves the `vision.` tensors out of the device weights (they were
+counted as weights before; 636.5 MB in the checkpoint's BF16), and counts nothing on the device for pictures: a
+picture's rows are staged in system memory that the card reads (9,216 bytes a cell: 37.7 MB for 4,096 cells) for
+the time of the request, and copied into the pass's stream rows by one copy command per run of picture positions
+in a pass. Host memory: the tower's weights as the encoder holds them, the decoded picture (3 bytes a pixel), and
+the rows twice (the encoder's result, kept for the next turn, and the staged copy).
+
+**In a device pass.** `InklingDevice::pass` embeds the pass's token ids as before (the picture positions hold the
+placeholder id) and then copies the picture rows that fall inside the pass over the embedded rows, before the first
+layer application. A picture that crosses pass boundaries is copied in parts: prompt passes (multiples of 16 up to
+the plan's pass) and the tail's runs of up to 8 take the part of each picture inside them (tested without a
+device: `rows_land_on_their_positions_across_pass_boundaries`). A pass that copies rows is not replayed from the
+recorded token commands. The whole rest of a picture prompt arrives in one call
+(`DeviceModelRuntime::prefill_with_soft_tokens`), runs in the same passes as a text prompt, and can be cancelled
+between passes; prefill progress is reported once, at its end.
+
+**Prompt reuse with pictures.** Token ids cannot tell two pictures apart: every cell is the same id. The device
+keeps, beside the token history, the picture spans it holds (first position, rows held, SHA-256 of the picture's
+grid and row values). A position of a new prompt is the same as the held one only when the ids are equal and both
+sides hold the same row of the same picture there, or neither holds picture rows. So:
+
+- the same conversation continued with the same pictures keeps what the caches hold (`Keep`), or goes back to the
+  checkpoint at the end of the previous prompt (`Restore`), as text prompts do;
+- a prompt that differs only in a picture reuses nothing from that picture's first position on (it can still go
+  back to a checkpoint taken before the picture);
+- a text prompt whose ids spell the placeholder where the caches hold a picture reuses nothing from there on, and
+  the other way round.
+
+Tested without a device: `a_prompt_that_differs_only_in_the_picture_is_not_the_same`,
+`a_sequence_cut_inside_a_picture_continues_only_with_that_picture`. The scheduler used to switch reuse off for every
+image prompt; it now asks the prefix owner (`PrefixCache::attach_with_vision`, whose default still reuses nothing,
+so the other runtimes are unchanged). The server keeps the encoded rows of the previous request's pictures, by the
+digest of their pixels: a conversation's next turn sends its pictures again and does not encode them again
+(tested: `a_picture_request_reaches_the_model_with_a_token_per_cell`).
+
+**The draft head** needs nothing for pictures: its context rows are written from the main model's features at
+every position, picture positions included; a speculative step's anchor is always a generated token; verification
+passes carry no picture rows. Greedy and sampled drafting run on picture prompts as on text prompts. `inkling_vulkan spec` has no picture mode; the served check runs with the head the file carries (job i1124-024).
+
+**Typed decisions** take token ids only (the decisions API has no picture part). A decision prompt never reuses
+cached positions from a held picture on, and the shortcut for a repeated decision prompt is not taken while the
+caches hold picture rows: a decision asked after a picture conversation runs its own prompt. Placeholder ids in a
+decision's text are ordinary tokens (the table's embedding, normed).
+
+**Limits of one request** (what it may make the server read, decode and compute), all refused with 400 and the
+figures before any encoding:
+
+| Limit | Value |
+|---|---|
+| Picture parts | 256 |
+| One picture, encoded | 32 MiB, and the server's body limit over all of them |
+| One picture, decoded | 64 x 1,024 x 1,024 = 67,108,864 pixels (the engine's own PNG and baseline-JPEG decoders; no WebP, no remote URLs) |
+| One picture's grid | what the tower takes (`PictureEncoder::grid`; its refusal is passed on with its figures) |
+| All pictures of a request | their cells, the text tokens and `max_tokens` fit the loaded context; `LEXI_INKLING_PICTURE_CELLS=N` lowers the cells of one request to N |
+| Host memory | the rows, twice, fit the memory the system reports as available |
+
+There is no fixed budget: the context and the tower decide. One request can therefore ask for as many encoder
+runs as its pictures; a dropped client is noticed between pictures (the tower takes a picture whole) and between
+device passes.
+
+**A file without the tower** serves text as before and refuses a picture with 400: "this model file carries no
+image tower (no `vision.` tensors, or no encoder for them in this build): pictures are not accepted ...".
+`/v1/responses` and the token-count endpoints refuse this model's pictures ("accepted by /v1/chat/completions
+only").
+
+**What the server reports.** `GET /v1/models`, the loaded model's row: `"capabilities"` contains `"vision"` and
+`"image_input": {"supported": true, "formats": ["png", "jpeg"], "cell_pixels": 40, "roles": ["user", "tool"],
+"max_pictures": 256, "max_picture_bytes": 33554432, "max_picture_pixels": 67108864, "max_cells_per_request": null
+or N, "encoder": "host", ...}` only when the file carries the tower and its encoder is loaded; otherwise
+`"image_input": {"supported": false, "reason": ...}` and no `"vision"`. `lexi-engine
+--accelerator-capabilities-json`, which knows no file, lists `"image_input_architectures": {"vulkan":
+["inkling2_loop"]}`: the architectures whose runtime takes pictures when the file carries the tower
+(`rcc_served_architectures::image_input`).
+
 ## 7. Environment switches
 
 | Switch | Where | Effect |
@@ -375,6 +467,13 @@ the CPU.
 | `LEXI_INKLING_KV=f32` | runner | unrounded cache rows, for checking the arithmetic only |
 
 `GGML_VK_ALLOW_SYSMEM_FALLBACK=0` stays set for every run that loads a model.
+
+Picture input:
+
+| Switch | Where | Effect |
+|---|---|---|
+| `LEXI_INKLING_PICTURE_CELLS=N` | server | most cells of all pictures of one chat request (default: what the context holds) |
+| `LEXI_INKLING_PLACEHOLDER=ID` | runner `image` | the placeholder token id whose runs take the pictures' rows (default 200054) |
 
 ## 8. Converting the vendor checkpoint
 
@@ -437,6 +536,19 @@ Token files hold one sequence per line, comma-separated ids. Checks after a chan
 
 The reference's `--inputs fp4` mode (4-bit inputs to the 4-bit experts, as the vendor requires) is a reading of the
 checkpoint's quantization config; there is no vendor code to check it against, and it is not verified.
+
+Picture input (2026-11-24):
+
+| Check | Command | Must give |
+|---|---|---|
+| Picture rows, arithmetic | `LEXI_INKLING_KV=f32 inkling_vulkan image GGUF PICTURE.rows IDS OUT`, then `maxwell-compare REF OUT IDS` against the CPU reference's run over the same rows | mean KL 0.00000, same top token 100% over 34 positions (16-token passes: KL 0.00005); job i1124-023, 2026-11-24 |
+| Picture prompt twice | the same command's output | "picture prompt twice identical: true" (job i1124-023) |
+| Reuse with pictures | the same command's output | "picture reuse checks: pass": the same picture keeps the held sequence, another picture behind the same ids and the ids without a picture keep nothing; "another picture gives other logits: true" (KL 4.40; job i1124-023: Keep(34), None, None) |
+| Served | `lexi-engine` on a file carrying the tower, one chat request per picture: three one-colour pictures behind the same token ids, then a second turn | the answers follow the pictures (Red, Blue, Green behind the same 34 token ids); the second turn reports 34 cached tokens. A repeated identical request reported 0 cached (job i1124-024, 2026-11-24): reuse across separate identical requests is not shown yet |
+
+`PICTURE.rows` is what `inkling-vision-reference` writes (a text line `inkling-vision-reference v1 cols=C rows=R
+width=W`, then the rows as little-endian F32); several pictures are joined by commas and take the sequence's runs
+of the placeholder in order.
 
 ## 10. Measured (RX 7900 XTX 24 GB, RADV, i7-9700; 4-bit caches unless stated)
 
@@ -638,7 +750,10 @@ llama-cli, `-c 131072`); no rate exists for it at depth.
   checkpoint, so right after a restored turn its first proposals may be worse (the output is unaffected).
 - The vendor's 4-bit inputs to the 4-bit experts are not implemented; the runtime uses binary16 (prompt passes) or F32
   (single tokens) inputs there. Not checkable against vendor code.
-- Vision (the image tower) is not implemented.
+- Pictures: the tower runs on host threads (no device encoder yet; an 80 x 80 picture takes 0.29 s, a 1000 x 700
+  one 13.9 s on the i7-9700); PNG and baseline JPEG only; pictures are accepted by `/v1/chat/completions` only; a
+  picture prompt's prefill is one call (cancellable between passes, progress reported once at its end); a repeated
+  identical picture request is not yet served from the cache (a conversation's next turn is).
 - The 8 MXFP8 expert tensors are Q8_0 in the file (re-quantized by the converter), not on the vendor's grid.
 - Raw completions (`/v1/completions`) show the model's turn tokens (`<|content_thinking|>` and so on) as text: the
   runtime's tokenizer spells them so the chat endpoint can put the thought in `reasoning_content` and the answer in
@@ -648,9 +763,134 @@ llama-cli, `-c 131072`); no rate exists for it at depth.
 - One sequence at a time; prompt reuse only for a prompt that extends what the caches hold or starts with the previous
   request's whole prompt (section 6); 4-bit cache rows only (no 8-bit format).
 
+## 12. Image input: the encoder and projector (2026-11-23, joined and checked on the device 2026-11-24)
+
+
+### What a picture becomes
+
+The checkpoint's 422 `model.visual.*` tensors (BF16, 636.5 MB) are a 23-layer vision transformer of width 1024 and a
+two-step projector into the text model's width. A picture becomes one row of 2,304 values per **cell** of 40 x 40
+pixels (a 20-pixel patch, merged 2 x 2), the cells in raster order, no separator rows. The prompt holds one
+`<|unused_200054|>` token per cell after `<|content_image|>`, as its own message block; the rows take the place of
+those tokens' embeddings and **do not pass the embedding norm** (every other position does).
+
+| Stage | Arithmetic |
+|---|---|
+| Canvas | The picture at its own size at the top left of whole cells (a partly covered cell counts). Pixels outside the picture hold the raw value -1, so after the rescale they are (-1/255 - 0.5) / 0.5 = -1.0078, not black. |
+| Pixels | value / 255, then (x - 0.5) / 0.5, per channel. |
+| Transparency | RGBA is laid over a checkerboard of 8-pixel squares, 204 (top left) and 153, rounded to nearest, before anything else. |
+| Too large | More than 103 x 103 cells (a 4,096-pixel square, the largest side the model card names): both sides rounded to whole cells; if still over, each side becomes floor(side / beta / 40) cells with beta = sqrt(width x height / (10,609 x 1,600)), at least one; the picture is resampled to that size (Lanczos-3). |
+| Patches | Each 20 x 20 x 3 square (row, column, channel order) times `patch_embedding` [1024, 1200], no bias. |
+| Positions | `position_embedding` is a 32 x 32 table; it is resampled to the picture's patch grid (bilinear, pixel centres aligned, ends clamped) and added. A 640 x 640 picture uses it as stored. |
+| Class row | `class_embedding + cls_position_embedding`, in front of the patch rows. Then `ln_pre` (LayerNorm, eps 1e-5). |
+| 23 layers | LayerNorm; q, k, v with biases; 16 heads of 64; rotary positions on q and k in two dimensions: pairs 0-15 of a head turn by (column + 1) x 10000^(-j/16), pairs 16-31 by (row + 1) x 10000^(-(j-16)/16), the class row at (0, 0); softmax(q.k / 8); output projection with bias, times `ls_1`, added; LayerNorm; 4,096-wide MLP with biases and exact (erf) GELU, times `ls_2`, added. No final norm. |
+| Join | The class row is dropped; each cell's four patch rows are joined top left, top right, bottom left, bottom right (4,096 values). |
+| Projector | `proj_in` [4096, 4096], GELU, `proj_out` [2304, 4096]; neither has a bias. |
+
+The cell bound is the one of the two rules we read that follows the vendor's stated input range (40 to 4,096 pixels a
+side). llama.cpp bounds a picture at 4,096 cells instead (its own limit on image tokens, with the same arithmetic);
+`--max-cells 4096` gives that plan. The bound is a field of the configuration, not a memory budget: the reference's
+attention takes its queries in blocks, so a large picture costs time, not a score matrix of patches squared.
+
+### Code and tools
+
+`crates/model-inkling/src/vision.rs` holds the configuration (`vision_config` plus the processor's fields, each
+checked), the planning, the encoder (`Vision::encode`, all cores through the same product the text reference uses) and
+the pack function. `Reference::final_hidden_with_rows` runs the text model on a sequence where given positions take
+given rows; those rows skip the embedding norm.
+
+```
+inkling-vision-reference CHECKPOINT_DIR IMAGE OUT [--gguf FILE] [--compare DUMP] [--max-cells N] [--taps DIR] [--patch-half]
+inkling-vision-reference --compare-files ROWS DUMP
+inkling-vision-pack SOURCE.gguf CHECKPOINT_DIR OUT.gguf
+inkling-reference CHECKPOINT_DIR IDS OUT --rows POSITION:ROWS[,POSITION:ROWS...]
+```
+
+- `inkling-vision-reference` reads a PNG or baseline JPEG and writes a header line
+  (`inkling-vision-reference v1 cols=C rows=R width=2304`) and the rows as F32. `--taps DIR` writes every stage
+  (`patches`, `embeddings`, `pre_ln`, `layer.N`, `joined`, `rows`). `--compare` measures against another engine's dump
+  (int32 rows, int32 width, F32 values, which is what llama.cpp writes with `MTMD_DEBUG_EMBEDDINGS=PATH`).
+- `inkling-vision-pack` copies a converted file and adds the 422 tensors as stored (BF16) under `vision.<name>`
+  (`vision.backbone.layers.0.ln_1.weight`, ..., `vision.proj_out.weight`; shapes innermost first) and one metadata
+  string `inkling2_loop.vision.config` (a JSON object with `vision_config`, `image_processor` and `image_token`). It
+  refuses a file that already carries them. The output needs the source's size plus 0.64 GB of room, and is written
+  beside the target and renamed when complete. With `--gguf` the reference reads the encoder from such a file; the
+  rows are the checkpoint's rows byte for byte (same stored values).
+
+A runtime that sums a file's tensors as weights has to leave `vision.` tensors out of the text model's plan, as it
+does for `draft.`.
+
+### Check against llama.cpp (1f8baae, CPU backend, 2026-11-23)
+
+The comparison projector file is made by llama.cpp's own converter (`convert_hf_to_gguf.py SRC --mmproj --outtype
+f32`); its rows come from a small driver over its library (`mtmd_tokenize`, `mtmd_encode_chunk`) with the text model
+loaded vocabulary-only, flash attention off, CPU only, dumped with `MTMD_DEBUG_EMBEDDINGS`. Five pictures: one cell
+exactly (40 x 40), a size that needs padding on both sides (333 x 217, 9 x 6 cells), a 640 x 480 page with glyph-like
+edges (16 x 12 cells), a 200 x 120 picture with transparency (5 x 3 cells) and a 1000 x 700 picture whose patch grid
+(50 x 36) is wider than the position table (25 x 18 cells).
+
+| Picture | Rows | F32 file, as we compute | F32 file, our patch product in half precision | BF16 file |
+|---|---|---|---|---|
+| 40 x 40 | 1 | 2.2e-4 | 7.1e-7 | 3.4e-3 |
+| 333 x 217 | 54 | 2.1e-4 | 7.4e-7 | 3.7e-3 |
+| 640 x 480 | 192 | 9.0e-4 | 2.0e-6 | 9.1e-3 |
+| 200 x 120, transparency | 15 | 6.8e-4 | 1.3e-6 | 5.7e-3 |
+| 1000 x 700 | 450 | 3.8e-4 | 1.6e-6 | not run |
+
+Figures are the relative L2 distance of all rows (|ours - theirs| / |theirs|). The lowest cosine of a row pair is
+1.000000000 in the third column, 0.99996589 in the second and 0.99891 in the last. Single runs.
+
+- **Third column: the arithmetic is the same.** llama.cpp's patch product is a convolution whose inputs (pixels and
+  patch table) its CPU backend rounds to binary16. With `--patch-half` our reference rounds the same two inputs and
+  the rows agree to F32 rounding (7e-7 to 2e-6 over 23 layers).
+- **Second column** is what that half-precision patch product costs llama.cpp against exact F32: 2e-4 to 9e-4.
+- **Last column** is llama.cpp with the weights kept in BF16, which is exact for the stored values but makes its CPU
+  products round every *input* row to BF16 (8 bits of mantissa): 3e-3 to 9e-3. Our reference does none of this: BF16
+  weights are widened exactly and every product is F32.
+- With llama.cpp's flash-attention kernel on (keys and values cast to binary16; its default where the backend has
+  the kernel) the F32 file gives 3.2e-4, 3.4e-4, 2.2e-3 and 9.4e-4 against our exact rows, lowest row cosine 0.99989.
+- llama.cpp loads pictures as three channels and drops transparency; the fourth picture was given to it already laid
+  over the checkerboard. Our RGBA route gives byte-identical rows to our RGB route on that flattened picture, which
+  checks our compositing against an independent one, not against the vendor's processor (no vendor code is on hand;
+  the checkerboard is taken from the second implementation we read).
+- Not checked against anything: the downscale of pictures past the cell bound (our Lanczos-3 resampling differs from
+  both other implementations' filters), and JPEG decoding differences between decoders.
+
+### Rows in the text model (CPU, vendor checkpoint)
+
+One prompt, 34 tokens: the effort line, a user block `<|content_image|>` with four placeholder tokens (an 80 x 80
+picture), a user block "What colour fills this picture? Answer with one word.", then `<|message_model|><|content_text|>`.
+`inkling-reference SRC ask.ids - --rows 12:ROWS` with the rows of three solid pictures:
+
+| Picture | Top next token (logit) | Second |
+|---|---|---|
+| red (220, 20, 20) | `Red` (26.98) | `red` (24.61) |
+| blue (20, 40, 220) | `Blue` (26.04) | `blue` (23.47) |
+| green (20, 180, 40) | `Green` (26.20) | `green` (23.01) |
+| no rows (the placeholder tokens' own embeddings) | `The` (25.65) | `Blue` (23.58) |
+
+So the rows carry the picture into the text model when they replace the placeholder embeddings without the embedding
+norm. This is the yardstick a device runtime's picture prompts are scored against (same ids, same rows).
+
+The pack tool was run on a small real source (the 0.64 GB comparison projector file) with the real checkpoint: 422
+tensors added, a second pack refused, and the reference's rows from the packed file equal the checkpoint's byte for
+byte for two pictures. It has not been run on a model file yet.
+
+Unit tests (`cargo test -p lexi-engine-model-inkling --lib`, 26 pass): configuration, planning (cells, padding, bound,
+strips), pixel order and padding value, checkerboard, position taps (identity on the 32 x 32 grid, clamped ends),
+rotary angles, erf and GELU, LayerNorm, join order, the rows entry of the text reference, and a pack round trip on a
+small synthetic file and checkpoint (source preserved, shapes, same rows from either source, second pack refused).
+
+
+### The server's encoder against the reference (2026-11-24)
+
+`int-ivs-join.sh tower` (job i1124-021): the server's own call into the encoder, on a file packed with the tower,
+gives rows bitwise equal to `inkling-vision-reference` for all six test pictures (1 to 450 cells, RGB and RGBA):
+9,216 / 2,304 / 124,416 / 34,560 / 442,368 / 1,036,800 of as many values.
+
 ## The llama.cpp patch (`llama.cpp-29b52d398-inkling2.diff`)
 
-Changes to llama.cpp (MIT) commit `29b52d398`; apply with `git apply`.
+Changes to llama.cpp (MIT) commit `29b52d398`; apply with `git apply`. The official build b12722 reads the `NVFP4exp-Q8` file without it.
 
 ```diff
 Patches to llama.cpp 29b52d398 ("model : Inkling 2 Mini", build 12600), MIT licensed upstream code, used to

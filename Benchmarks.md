@@ -118,91 +118,109 @@ Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one sl
 
 llama.cpp b12531 leads on the E4B without a draft model. LexiEngine leads on the E4B with DFlash and on the 74B-A9B.
 
-### Inkling-2-Mini (looped mixture of experts) at up to a 524,288-token context on one 24 GB card (November 23, 2026, version `cce75e0`)
+### Inkling-2-Mini (looped mixture of experts) at up to a 524,288-token context on one 24 GB card (November 25, 2026, version `8f6f542`)
 
 Inkling-2-Mini (Thinking Machines, Apache-2.0, released November 20, 2026) is a looped mixture-of-experts model:
 24 layers of which the middle 12 run three times with shared weights (48 layer applications), 128 experts per
 layer of which 8 run per token, 20 layers with a 1,024-token window and 4 that see the whole context, and a
 context of up to 1,048,576 tokens. LexiEngine has had a runtime for it since version `e2184ab`, has served it at
-a context of 524,288 tokens on one 24 GB card since `b753bf3`, and reads the model's draft head from the model file
-since `3a376f8`. Version `cce75e0` makes generation with the draft head faster again.
+a context of 524,288 tokens on one 24 GB card since `b753bf3`, reads the model's draft head from the model file
+since `3a376f8`, and takes pictures since `8f6f542`.
 
-Both engines run the same weights: the experts on the vendor's own 4-bit grid (bit-identical to the published
-checkpoint), the rest at 8 bits, 17.6 GB; LexiEngine's file also carries the model's draft head (0.64 GB more).
-Radeon RX 7900 XTX (24 GB), Intel i7-9700, host kernel Linux 7.3, 4-bit key/value caches in both engines (llama.cpp:
-`-ctk q4_0 -ctv q4_0`), one slot, all layers on the card. Each value is one run, greedy, November 23, 2026, nothing
-else running. LexiEngine: this version's code. llama.cpp: its newest build that day (commit `1f8baae`) with the
-loader patch printed on the
-[runtime page](LexiEngine-Inkling-2), `llama-bench -b 2048 -ub 512`.
+**Measured on November 25, 2026, on version `8f6f542`**, against the newest build of each other engine fetched that
+morning: **llama.cpp b12722** (commit `e6443bd7e`, the official Vulkan build, unmodified) and **Strata 0.2.21**
+(its Inkling engine 0.1.67, HIP). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one
+slot, all layers on the card, each value one run, greedy, nothing else running.
 
-| Prompt length (tokens) | LexiEngine prompt (tok/s) | LexiEngine generation (tok/s) | LexiEngine generation with the model's draft head (tok/s) | llama.cpp `1f8baae` prompt (tok/s) | llama.cpp `1f8baae` generation (tok/s) |
-|---:|---:|---:|---:|---:|---:|
-| 4,096 | **2,430.3** | **66.5** | **136.4** | 1,232.6 | 40.4 |
-| 16,384 | **2,331.6** | **65.8** | **134.8** | 1,049.2 | 39.2 |
-| 261,632 (262,144 context) | 1,192.9 (219.3 s) | 50.3 | 65.5 | not measured | not measured |
-| 523,264 (524,288 context) | 764.3 (684.7 s) | 40.4 | 48.9 | not measured | not measured |
+- **Weights.** LexiEngine and llama.cpp read the same weights: the experts on the vendor's own 4-bit grid
+  (bit-identical to the published checkpoint), the rest at 8 bits, 17.6 GB; LexiEngine's file also carries the
+  model's draft head and its image tower. Strata reads the vendor's checkpoint as published: the experts on the same
+  4-bit grid, the rest in BF16.
+- **Caches.** 4-bit key/value caches in LexiEngine and llama.cpp (`-ctk q4_0 -ctv q4_0`). Strata 0.2.21 refuses its
+  4-bit cache (`--kv k8v4`) on this card, so it runs with its 8-bit cache (`--kv fp8`), the nearest it accepts.
+- **How each engine was run.** LexiEngine: this version's runner. llama.cpp: `llama-bench -b 2048 -ub 512`,
+  generation is 64 tokens after the prompt. Strata: its own `--bench` with its drafter off and on, generation 256
+  tokens after 4,096 and 16,384, 128 beyond.
 
-- **With the model's draft head: 136.4 tok/s after a 4,096-token prompt and 134.8 after 16,384**
-  (256 generated tokens; 110.7 and 109.5 in `3a376f8`), against llama.cpp's 40.4 and 39.2. The
-  draft head never changes a greedy answer: the generated tokens were identical to plain greedy decoding in every
-  run. It is read from the model file and is on by default; requests with a temperature are drafted too. Serving
-  through the chat API was not measured again for this version.
-- **llama.cpp has become much faster on this model since November 20:** its build 12600 processed these prompts at
-  425 and 397 tok/s and generated at 25; the newest build does 1,232.6 and 1,049.2 and generates at
-  40.4 and 39.2. LexiEngine is ahead of it by 2.2 times on a 16,384-token
-  prompt, 1.7 times in plain generation and 3.4 times with the draft
-  head. llama.cpp was not run at 262,144 or 524,288 with this build (build 12600 did not finish a 261,632-token
-  prompt in 55 minutes).
-- **Two plain figures appear at each depth.** The generation column is a 64-token run after the prompt. The drafting
-  runs measure plain decoding again over their own tokens (256 at 4,096 and 16,384, 128 beyond), and that is the
-  figure the draft head is compared with: 57.5 at 4,096, 56.2 at 16,384,
-  45.5 at 262,144 and 37.3 at 524,288.
+Tokens per second; the highest value of each measure in **bold**:
+
+| Prompt (tokens) | Prompt, LexiEngine | Prompt, llama.cpp b12722 | Prompt, Strata 0.2.21 | Generation, LexiEngine | Generation, llama.cpp b12722 | Generation, Strata 0.2.21 | With the draft head, LexiEngine | With its drafter, Strata 0.2.21 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4,096 | **2,379.7** | 1,242.1 | 2,315.2 | **66.6** | 44.1 | 65.5 | **132.4** | 58.4 |
+| 16,384 | **2,248.3** | 1,049.7 | 2,098.9 | **64.7** | 42.4 | 54.7 | **131.6** | 47.9 |
+| 261,632 (262,144 context) | **1,163.6** | did not finish in 55 min | 821.7 | **48.9** | not run | 12.2 | **63.8** | 0.7 |
+| 523,264 (524,288 context) | **757.0** | not run | did not finish in 28 min | **39.7** | not run | did not finish in 28 min | **47.1** | did not finish in 28 min |
+
+- llama.cpp b12722 did not finish the 261,632-token prompt within a run's 55-minute limit; its generation at that depth and the 523,264-token prompt were therefore not run.
+- Strata 0.2.21 did not finish the 523,264-token prompt within its 28-minute limit, with its drafter off or on.
+- **LexiEngine is ahead of both engines on this model.** After a 16,384-token prompt it processes the prompt
+  2.1 times as fast as llama.cpp and 1.07 times as fast as Strata,
+  generates 1.53 and 1.18 times as fast without drafting, and
+  3.1 and 2.4 times as fast with the draft head (against
+  each engine's best generation figure). Strata is closest
+  in prompt processing (2,315 against 2,380 tok/s at 4,096) and in plain generation at 4,096
+  (65.5 against 66.6). The lead grows with the context: after 261,632 tokens LexiEngine
+  processes the prompt 1.4 times as fast as Strata and generates 4.0 times
+  as fast (63.8 tok/s with the draft head against Strata's 0.7 with its drafter), and it is the
+  only one of the three that finished the 523,264-token prompt.
+- **With the model's draft head: 132.4 tok/s after a 4,096-token prompt and 131.6 after 16,384**
+  (256 generated tokens). The draft head never changes a greedy answer: the generated tokens were identical to plain
+  greedy decoding in every run. It is read from the model file and is on by default; requests with a temperature
+  are drafted too. Strata's own drafter lowered its speed on this card (58.4 against 65.5 tok/s
+  at 4,096). llama.cpp was run without drafting.
+- **Two plain LexiEngine figures appear at each depth.** The generation column is a 64-token run after the prompt.
+  The drafting runs measure plain decoding again over their own tokens (256 at 4,096 and 16,384, 128 beyond), and
+  that is the figure the draft head is compared with: 58.0 at 4,096, 56.8 at
+  16,384, 44.9 at 262,144 and 36.8 at 524,288.
 - **How much the draft head gives depends on the text.** The model checks each proposed run of tokens and keeps the
-  part that matches; predictable text is accepted in longer runs (85.3, 101.7 and 128.3 tok/s in `3a376f8`):
+  part that matches; predictable text is accepted in longer runs:
 
 | Text generated after a 16,384-token prompt | With the draft head (tok/s) | Plain (tok/s) | Tokens accepted per pass of the main model |
 |---|---:|---:|---:|
-| English technical prose | 94.7 | 56.2 | 3.31 |
-| Rust source code | 121.3 | 56.1 | 5.06 |
-| JSON records | 159.0 | 56.2 | 7.00 |
+| English technical prose | 93.2 | 56.7 | 3.31 |
+| Rust source code | 119.5 | 56.8 | 5.06 |
+| JSON records | 155.9 | 56.7 | 7.00 |
 
-- **At a 524,288-token context the whole model is on the card:** weights 17.62 GB, caches 5.02 GB, scratch 0.58 GB
-  (0.30 GB with the draft head loaded, when prompts are processed in passes of 1,024 tokens), and the draft head (2.01 GB). A 523,264-token prompt is processed in 11.4 minutes. Nothing is moved to
-  system memory. A context of 1,048,576 tokens is refused on a 24 GB card (its caches alone need 9.85 GB).
-- **It finds what it read:** ten facts planted at 1% to 99% of the prompt were all answered exactly, at 260,864 tokens
-  (10 of 10) and at 523,264 tokens (10 of 10).
-- **The stock llama.cpp conversion does not fit a 24 GB card:** its converter decodes the vendor's 4-bit experts and
-  re-quantizes them, which gives 27.8 GB at 8 bits. The file used here keeps the experts as published; llama.cpp
-  needs a loader fix to run it. The patch is on the runtime page.
+- **At a 524,288-token context the whole model is on the card:** weights 17.62 GB, caches 5.02 GB, scratch 0.60 GB
+  (0.31 GB with the draft head loaded, when prompts are processed in passes of 1,024 tokens), and the draft head
+  (2.01 GB). A 523,264-token prompt is processed in 11.5 minutes. Nothing is moved
+  to system memory. A context of 1,048,576 tokens is refused on a 24 GB card (its caches alone need 9.85 GB).
+- **Against the table of version `cce75e0` (November 23) these figures are 1 to 4% lower** (after 16,384 tokens:
+  prompt 2,248 against 2,332, generation 64.7 against
+  65.8, with the draft head 131.6 against 134.8 tok/s). The
+  `cce75e0` build, run again the same morning on its own file, measured the same as this version
+  (2,251, 64.6 and 131.8), and
+  this version on the file without the image tower measured 2,242, 64.5
+  and 131.5: the difference is in the day's run, not in this version's code or in the image tower.
+- **It finds what it read:** ten facts planted at 1% to 99% of the prompt were all answered exactly, at
+  260,864 tokens (10 of 10) and at 523,264 tokens (10 of 10).
 - **Accuracy against a reference implementation of the published weights** (F32, 510 positions of one text, 4-bit
-  caches, this version): LexiEngine token by token mean KL divergence 0.0037, in 16-token passes 0.0038, same most
-  likely token at 98.6% of positions. With unrounded caches LexiEngine matches the reference computed from the
-  same file exactly (KL 0.00000 over 1,024 positions). The 4-bit caches are the larger part of that difference: on
-  1,024 positions the reference scores 0.0050 with 4-bit cache rows and 0.0020 with 8-bit rows.
-- **The experts of layers 20 to 23 can be stored in 4 bits too** (new in this version): a file 2.0 GB smaller
-  (16.2 GB with the draft head) that generates at the same speed. Against the reference it scores 0.0039 with
-  unrounded caches and 0.0071 with 4-bit caches (the 8-bit-expert file: 0.0018 and 0.0050), so it is a file for
-  cards where those 2 GB decide whether a context fits; it is not published.
+  caches, measured on this version on November 25): token by token mean KL divergence 0.0037, in
+  16-token passes 0.0038, same most likely token at 98.6% of positions. With
+  unrounded caches LexiEngine matches the reference computed from the same file exactly (KL 0.00000
+  over 1,024 positions).
+- **Pictures.** A file that carries the model's image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`,
+  18,900,312,800 bytes, the file measured above) takes PNG and JPEG pictures in `/v1/chat/completions` and in the
+  Panel chat. The server encodes each picture with the model's own tower and projector on the processor (an encoder
+  on the card is a later step: an 80 x 80 picture takes 0.29 s, a 1000 x 700 one 13.9 s on the i7-9700); the
+  encoder's rows equal the reference implementation's bit for bit on six test pictures, and on the card the
+  next-token distributions after a picture match the CPU reference (mean KL 0.00000). A conversation's next turn
+  does not encode its pictures again. A file without the tower serves text and refuses pictures with a plain
+  message. Details and limits: [the runtime page](LexiEngine-Inkling-2).
+- **llama.cpp's official build reads this file unmodified** (b12722; earlier comparisons used a loader patch,
+  printed on the runtime page).
 - **Files made with the Panel's own tools:**
   [Inkling-2-Mini-8Q-RCO-GPTQ](https://huggingface.co/Wa1k3r/Inkling-2-Mini-8Q-RCO-GPTQ), 18.3 GB with the draft head
-  inside, its attention matrices fitted by Quant Forge. Against the reference it scores 0.0014 with unrounded
-  caches (plain rounding: 0.0018) and 0.0055 with 4-bit caches (plain rounding: 0.0050): the fit is real and small,
-  and with 4-bit caches the plainly rounded file is marginally ahead. Since this version Quant Forge scores its
-  result with 4-bit caches, the format the runtime keeps by default, and keeps a 4-bit expert fit only when it
-  lowers the held-out score. The plainly rounded file is published with this version's image as
-  [Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA).
-- **Typed decisions and LoRA adapters:** the engine's decision API runs on this runtime (0.43 s a decision at a
-  262,144-token context, measured on `b753bf3`). A GGUF LoRA adapter on the attention projections loads with `--lora`
-  and matches the reference with the same adapter exactly; a trainer for such adapters on the last layers (CPU) and
-  a tool that merges an adapter into a model file are included. New in this version: the trainer can learn from a
-  full-precision teacher's distributions. An adapter trained that way to recover the 4-bit-expert file's loss did
-  not improve held-out text measurably (KL 0.01124 with it, 0.01128 without, 4-bit caches); no trained adapter is
+  inside, its attention matrices fitted by Quant Forge (measured on `cce75e0`). The file measured here is published
+  as [Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA).
+- **Typed decisions and LoRA adapters:** the engine's decision API runs on this runtime (it takes token ids only, no
+  pictures). A GGUF LoRA adapter on the attention projections loads with `--lora`; a trainer for such adapters on
+  the last layers (CPU) and a tool that merges an adapter into a model file are included. No trained adapter is
   published.
-- **Not in this version:** image input (the model's vision tower is not implemented); the vendor's 4-bit inputs to
-  the experts (LexiEngine uses more precise inputs there; an 8-bit-input path exists and is off by default because it
-  does not reproduce the reference bit for bit); Quant Forge formats below 8 bits for this model's attention
-  matrices. Numerical accuracy is verified against the reference at up to 1,024 positions; beyond that the evidence
-  is the retrieval results.
+- **Not in this version:** an image encoder on the card; WebP pictures and picture URLs (pictures are sent inline);
+  pictures in `/v1/responses`; the vendor's 4-bit inputs to the experts (LexiEngine uses more precise inputs there);
+  Quant Forge formats below 8 bits for this model's attention matrices. Numerical accuracy is verified against the
+  reference at up to 1,024 positions; beyond that the evidence is the retrieval results.
 
 ### Maxwell-V1-Flash (35B mixture of experts) on one 24 GB card (November 21, 2026, version `e2184ab`)
 
