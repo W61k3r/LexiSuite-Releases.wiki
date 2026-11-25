@@ -79,7 +79,7 @@ This is a **development/testing image**, not a generally available or production
 - **LexiKernel's own GPU drivers** are in bring-up: the RDNA3 driver starts a physical RX 7900 XTX up to a command buffer that completes with an interrupt (November 11, 2026), and the Turing driver runs a copy job on a physical RTX 2060 (November 12, 2026, bring-up builds only). Neither runs a shader yet; GPU work under LexiKernel uses a Linux driver-domain guest.
 - **Known fault:** in the last recorded series (November 7, 2026) one of five LexiKernel browser boots froze after its console appeared. It has not been re-tested since, and the cause is not known.
 
-The USB image contains **no models**. It needs at least an **8 GB** USB device; writing it erases that device. For installation and release changes, consult [Release Notes](Release-Notes); for the licence terms (free for public, private, personal and educational use; US$100 per instance per year for commercial use), read [Licence](Licence).
+The USB image contains **no models**. It needs at least an **8 GB** USB device; writing it erases that device. For installation and release changes, consult [Release Notes](Release-Notes); for the license terms (free for public, private, personal and educational use; US$100 per instance per year for commercial use), read [License](License).
 
 ## Reference controls
 

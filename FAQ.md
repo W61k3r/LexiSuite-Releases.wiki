@@ -54,7 +54,7 @@
 
 ## Licensing, privacy and support
 
-**Can I use LexiSuite for free?**  Yes, for public, private, personal and educational use. Commercial use costs **US$100 per instance per year**, with support and priority fixes for problems specific to your hardware and setup, on an honour system: there are no licence keys or usage checks. The source code remains proprietary. See [Licence](Licence).
+**Can I use LexiSuite for free?**  Yes, for public, private, personal and educational use. Commercial use costs **US$100 per instance per year**, with support and priority fixes for problems specific to your hardware and setup, on an honour system: there are no license keys or usage checks. The source code remains proprietary. See [License](License).
 
 **Is the source open source?**  **No**. The source is proprietary; publishing source or offering review access is not the same as granting rights to redistribute or commercially deploy it.
 
@@ -70,4 +70,4 @@
 | **Models / Instances / LexiChat** | Loads a user model, starts serving and opens the chat client. |
 | **Bench / Evaluate** | Measures performance or quality under recorded conditions; not a certification. |
 
-[Home](Home) · [Security](Security) · [Release Notes](Release-Notes) · [Licence](Licence)
+[Home](Home) · [Security](Security) · [Release Notes](Release-Notes) · [License](License)

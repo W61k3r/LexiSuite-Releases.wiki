@@ -53,4 +53,4 @@ The Panel has tabs across the top: **Status, Models, Run, Optimize, Fleet, Files
 
 If something does not start, the Panel names the reason; [Troubleshooting](Troubleshooting) lists the common ones. For speed comparisons use the method on [Benchmarks](Benchmarks).
 
-Next: [Hardware](Hardware) · [Panel Overview](Panel-Overview) · [FAQ](FAQ) · [Licence](Licence).
+Next: [Hardware](Hardware) · [Panel Overview](Panel-Overview) · [FAQ](FAQ) · [License](License).

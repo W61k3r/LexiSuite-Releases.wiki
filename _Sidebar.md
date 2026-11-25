@@ -58,6 +58,6 @@
 - [Security](Security)
 - [Troubleshooting](Troubleshooting)
 - [FAQ](FAQ)
-- [Licence](Licence)
+- [License](License)
 - [Third-party credits](Third-Party-Credits)
 - [Release Notes](Release-Notes)

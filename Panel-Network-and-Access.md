@@ -1,6 +1,6 @@
 # Panel Network and Access
 
-The access area lets an administrator inspect interfaces, change network addressing with a confirmation checkpoint, review firewall changes before applying them, configure time and services, manage account permissions and credentials, apply branding and licence settings, and inspect distribution qualification. Every change remains owned by the existing Panel route; these pages do not execute arbitrary host commands.
+The access area lets an administrator inspect interfaces, change network addressing with a confirmation checkpoint, review firewall changes before applying them, configure time and services, manage account permissions and credentials, apply branding and license settings, and inspect distribution qualification. Every change remains owned by the existing Panel route; these pages do not execute arbitrary host commands.
 
 ## Find the controls
 
@@ -13,7 +13,7 @@ The access area lets an administrator inspect interfaces, change network address
 | Scoped client credentials | `/rust/access/automation` | Create, list, rotate and revoke automation tokens. Only create and rotate responses show new secrets. |
 | Limited user | `/rust/access/limited-user` | Create a read-only user with no instance-control permissions. |
 | Verification and layout | `/rust/access/settings` | Control verified-only model visibility and optional multi-server navigation. |
-| Branding and commercial licence | `/rust/system/branding`, `/rust/appliance/license` | Use validated branding and licence owner controls. |
+| Branding and commercial license | `/rust/system/branding`, `/rust/appliance/license` | Use validated branding and license owner controls. |
 | Distribution readiness | `/rust/access/qualification` | Inspect installation, security and qualification owner reports; these are read-only reports. |
 | Guided actions | `/rust/access/guides` | Run one reviewed action at a time and inspect its owner evidence. |
 
@@ -61,7 +61,7 @@ Read-only users cannot issue or rotate tokens, change the firewall, or create ac
 
 ## Time, services, identity and distribution
 
-Open **Clock and time zone** at `/rust/system/time` to see synchronization status before **Change time settings**. Open **Managed services** at `/rust/system/services` to inspect the actual instance service state and use its existing start, stop or restart controls with the correct role. Open **Host permissions** at `/rust/system` to preview privileged helper permissions before any authorized fix. **White-label branding**, **Brand licence**, and **Commercial licence** each delegate to the existing validated owners; supplying a receipt is not itself proof of an entitlement.
+Open **Clock and time zone** at `/rust/system/time` to see synchronization status before **Change time settings**. Open **Managed services** at `/rust/system/services` to inspect the actual instance service state and use its existing start, stop or restart controls with the correct role. Open **Host permissions** at `/rust/system` to preview privileged helper permissions before any authorized fix. **White-label branding**, **Brand license**, and **Commercial license** each delegate to the existing validated owners; supplying a receipt is not itself proof of an entitlement.
 
 At `/rust/access/qualification`, **Distribution install plan** displays package prerequisites, **Distribution security** displays security/network prerequisites, and **Security qualification** reports redacted checks and blockers. These reports do not install packages, change firewall rules, prove a live boot or authorize a release. The existing detailed `/rust/distro` and `/rust/distro/security` screens remain available.
 
@@ -109,8 +109,8 @@ The control names and single-sentence help descriptions below are the access reg
 | **Legacy API keys** | Shows existing API-key management for compatibility; scoped tokens are preferred for new clients. | `/rust/access` | `POST /api/auth/keys/create`, `POST /api/auth/keys/revoke` |
 | **Host permissions** | Reviews the host helper permission plan before asking for an administrator credential to apply it. | `/rust/system` | `POST /api/permissions/preview`, `POST /api/permissions/fix` |
 | **White-label branding** | Updates visible Panel branding through the existing brand owner. | `/rust/system/branding` | `GET /api/brand`, `POST /api/brand/update`, `POST /api/brand/asset` |
-| **Brand licence** | Installs or removes a validated branding licence through the brand owner. | `/rust/system/branding` | `POST /api/brand/licence`, `POST /api/brand/licence/remove` |
-| **Commercial licence** | Shows licence mode and receipt workflows without treating an unverified receipt as a valid entitlement. | `/rust/appliance/license` | `GET /api/appliance/license/status`, `POST /api/appliance/license/mode`, `POST /api/appliance/license/receipt`, `POST /api/appliance/license/recover` |
+| **Brand license** | Installs or removes a validated branding license through the brand owner. | `/rust/system/branding` | `POST /api/brand/license`, `POST /api/brand/license/remove` |
+| **Commercial license** | Shows license mode and receipt workflows without treating an unverified receipt as a valid entitlement. | `/rust/appliance/license` | `GET /api/appliance/license/status`, `POST /api/appliance/license/mode`, `POST /api/appliance/license/receipt`, `POST /api/appliance/license/recover` |
 | **Distribution install plan** | Displays detected package prerequisites without executing host installation commands. | `/rust/access/qualification` | `GET /api/distro/install` |
 | **Distribution security** | Displays host security and network prerequisites without changing security policy. | `/rust/access/qualification` | `GET /api/distro/security` |
 | **Security qualification** | Shows redacted owner qualification checks and blockers; a report is not a deployment approval. | `/rust/access/qualification` | `GET /api/distro/security/qualification` |

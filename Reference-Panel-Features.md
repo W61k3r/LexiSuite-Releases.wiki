@@ -872,8 +872,8 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Legacy API keys | Shows existing API-key management for compatibility; scoped tokens are preferred for new clients. | /rust/access |
 | Host permissions | Reviews the host helper permission plan before asking for an administrator credential to apply it. | /rust/system |
 | White-label branding | Updates visible Panel branding through the existing brand owner. | /rust/system/branding |
-| Brand licence | Installs or removes a validated branding licence through the brand owner. | /rust/system/branding |
-| Commercial licence | Shows licence mode and receipt workflows without treating an unverified receipt as a valid entitlement. | /rust/appliance/license |
+| Brand license | Installs or removes a validated branding license through the brand owner. | /rust/system/branding |
+| Commercial license | Shows license mode and receipt workflows without treating an unverified receipt as a valid entitlement. | /rust/appliance/license |
 | Distribution install plan | Displays detected package prerequisites without executing host installation commands. | /rust/access/qualification |
 | Distribution security | Displays host security and network prerequisites without changing security policy. | /rust/access/qualification |
 | Security qualification | Shows redacted owner qualification checks and blockers; a report is not a deployment approval. | /rust/access/qualification |

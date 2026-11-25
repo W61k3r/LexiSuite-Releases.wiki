@@ -41,7 +41,7 @@ On version `3a376f8`, **321 of 389** crate roots forbid `unsafe` and another **9
 - Native LexiKernel GPU operation is **unproven**: its RDNA3 and Turing drivers are in bring-up and run no shader (see [Hardware](Hardware)).
 - LexiKernel CPU/storage telemetry has known gaps and one reported intermittent browser freeze; do not treat absence of errors or absent metrics as full operational security validation.
 - TLS support in the native runtime intentionally refuses older-than-1.2 TLS, TLS 1.2 without extended master secret, client certificates and encrypted private keys. These refusals are limits, not interchangeable authentication modes.
-- The source is proprietary; the licence permits running LexiSuite, not redistributing or modifying its source. See [Licence](Licence).
+- The source is proprietary; the license permits running LexiSuite, not redistributing or modifying its source. See [License](License).
 
 ## Security-related controls
 

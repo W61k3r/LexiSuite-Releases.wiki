@@ -1,6 +1,6 @@
 # Third-party credits
 
-What in a LexiSuite image comes from outside the project, under which licence, and where its notice is. The image
+What in a LexiSuite image comes from outside the project, under which license, and where its notice is. The image
 writes these notices from its own inputs when it is built and the build fails if a program carries code that has no
 notice. Inside a running LexiOS the texts are under `/usr/share/licenses`.
 
@@ -9,7 +9,7 @@ notice. Inside a running LexiOS the texts are under `/usr/share/licenses`.
 The project's programs depend on no third-party crate of their own choosing: `cargo tree` lists no registry package
 for Linux, Windows or macOS. What they carry:
 
-| What | Licence | Where |
+| What | License | Where |
 |---|---|---|
 | Rust standard library 1.100.0 (with the code it bundles: compiler-builtins, the unwinder, musl libc in the static LexiKernel programs, dlmalloc in the WebAssembly GUI module) | MIT or Apache-2.0 | Linked into every Rust program |
 | `hashbrown` 0.17.1, `libc` 0.2.189, `cfg-if` 1.0.4, `rustc-demangle` 0.1.28 | MIT or Apache-2.0 | Built into the standard library |
@@ -21,9 +21,9 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 ## In the LexiOS image, beside LexiSuite's programs
 
-| What | Licence | Notice in the image |
+| What | License | Notice in the image |
 |---|---|---|
-| Linux kernel v7.4-rc4, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (licence text and source offer) |
+| Linux kernel v7.4-rc4, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (license text and source offer) |
 | linux-firmware (GPU, network and wireless firmware) | per file, see WHENCE | `/usr/share/licenses/linux-firmware/` |
 | Mesa Vulkan drivers (RADV, ANV, NVK) | MIT | `/usr/share/licenses/Mesa .../` |
 | Vulkan loader | Apache-2.0 | `/usr/share/licenses/Vulkan loader/` |
@@ -44,7 +44,7 @@ image at `/usr/share/licenses/linux/source-offer.txt`.
 
 llama.cpp, vLLM, Camelid, audio.cpp, stable-diffusion.cpp, ComfyUI, Open WebUI, Hermes and the servers the Panel can
 attach to are not part of the image. The Panel downloads or connects to them when asked; each is its authors' work
-under its own licence.
+under its own license.
 
 ## Comparison engines in the benchmarks
 
@@ -53,7 +53,7 @@ is part of LexiSuite.
 
 ## Earlier images
 
-Images up to `ae24156` carried a licence folder from a build of 10/30/2026 that listed crates no longer in the image,
+Images up to `ae24156` carried a license folder from a build of 10/30/2026 that listed crates no longer in the image,
 did not list the Rust standard library, and a kernel source offer that named Linux 7.3 without a contact. The table
 above is what those images contained as well, except that their programs also carried the standard library's backtrace
 crates (`addr2line`, `gimli`, `miniz_oxide`, `rustc-demangle`, MIT or Apache-2.0).
