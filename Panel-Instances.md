@@ -101,6 +101,15 @@ instance settings: saving them does not restart the instance.
 A context of up to 524,288 tokens loads on one 24 GB card for this model; 1,048,576 is refused there. Details and
 measurements: [LexiEngine: Inkling 2 on Vulkan](LexiEngine-Inkling-2).
 
+### Image input of the loaded model
+
+While a Lexi Engine instance runs, its block on the **Lexi Engine** page (`/rust/lexi-engine`) starts with one line for
+each model it serves: **Loaded model: NAME. Image input: yes (...)** with the file types, the longest side and the
+token cost of a picture, or **Image input: not reported by this model.** The line is read from the running engine's
+model list each time the page is drawn; a stopped instance shows none, and an instance that does not answer says so.
+There is no setting for it: a model takes pictures when its engine says it does. Pictures are attached in Chat; see
+[Panel LexiChat](Panel-LexiChat#attach-pictures-since-8f6f542).
+
 ## Instance, profile and launch control reference
 
 Each row below corresponds to a registered help marker (including the classic control when there is a matching classic selector). A feature's listed routes remain the authoritative paths for validation and persistence. The command-line column is populated only where a documented executable flag exists.
