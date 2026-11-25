@@ -10,6 +10,25 @@ Use the Chat page to work with a running model, attach private documents, manage
 4. Enter a question, then choose **Send message**. Watch the status; a queued or rejected request is not a completed answer.
 5. For an automated setup, use the **Start a chat with a document and instructions** guided task. Supply the document's base64 bytes, title, filename, document type and system prompt; the task creates the private chat and shows its identifier. Then open it in Chat and send the first message.
 
+## Attach pictures (since `8f6f542`)
+
+A model that reports image input takes pictures in the chat. With LexiEngine this is Inkling-2-Mini loaded from a file
+that carries its image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`); llama.cpp instances keep their own
+picture limits.
+
+1. Select an instance and a model. The **Attach image** button in the message box is usable only when that model
+   reports image input; otherwise it says "The selected model does not report image input; pictures cannot be attached".
+2. Press **Attach image** and choose a file. The pictures to be sent appear above the message box; **Remove** takes
+   one off the message. The line under the box states the limits of the selected model.
+3. Send. Each picture goes to the model before the message text; a message may hold pictures alone.
+
+Limits in the Panel chat for LexiEngine: PNG and JPEG, at most 4,096 px a side, 8 MiB each, up to 4 pictures and
+8 MiB in one message. A picture costs one token for every started 40 x 40 pixel cell (1920 x 1080 is 1,296 tokens, a
+4,096 px square 10,609). A picture outside the limits is refused in plain words before anything reaches the engine.
+A conversation that holds pictures continues only with a model that takes them. The engine encodes pictures on the
+processor (an 80 x 80 picture takes 0.29 s, a 1000 x 700 one 13.9 s on an i7-9700); a conversation's next turn does
+not encode its pictures again.
+
 ## Native navigation, streaming and no-script operation
 
 The Chat page uses the same Panel header, navigation, language controls and appearance selection as the other native pages. The conversation list appears beside the message history; the composer, running-model picker and Chat settings are in the chat workspace. The selected model is not started automatically.

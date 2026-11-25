@@ -16,6 +16,27 @@ Example JSON for `POST /v1/chat/completions`:
 
 `GET /api/openapi.json` describes the native Panel route set and authorization metadata. Some HTTP-dispatch gateway routes are separate from that native list; their examples are labeled as such. `POST /v1/decide` and `POST /v1/messages` are engine-only endpoints, not automatically proxied by the Panel. See [Panel API](Panel-API) and [Embeddings](API-Embeddings).
 
+## Pictures in `/v1/chat/completions` (since `8f6f542`)
+
+A LexiEngine model that takes pictures says so in `GET /v1/models`: its row carries `"capabilities": [..., "vision"]`
+and an `image_input` record with `"supported": true`, the endpoint, the formats (`png`, `jpeg`), the cell size (40 px)
+and the limits. A file without an image tower reports `"supported": false` with the reason.
+
+Send each picture as an `image_url` content part holding a base64 data URL, in a `user` or `tool` message:
+
+```json
+{"model": "local", "messages": [{"role": "user", "content": [
+  {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo..."}},
+  {"type": "text", "text": "What is in this picture?"}]}]}
+```
+
+- Formats: PNG and JPEG as data URLs. WebP and picture URLs (`https://...`) are refused.
+- Limits in the engine: up to 256 pictures in a request, 32 MiB and 64 megapixels each; a picture costs one token per
+  started 40 x 40 pixel cell, plus 3. The Panel chat applies smaller limits of its own (see [Panel LexiChat](Panel-LexiChat)).
+- Pictures are accepted by `/v1/chat/completions` only; `/v1/responses` and the other endpoints refuse them with the
+  reason. Message text must not spell the model's own picture tokens. Audio parts are refused.
+- The pictures are encoded on the processor; the next turn of the same conversation does not encode them again.
+
 ## Control reference
 
 | Control | Help text |
