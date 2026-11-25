@@ -8,7 +8,7 @@ Open **System / VM hosting** at `/rust/system/vms`. An administrator is required
 
 1. Under **Host prerequisites**, check **KVM**. A guest using KVM must have an accessible KVM device; GPU passthrough additionally requires KVM and a complete assignable IOMMU group.
 2. Prepare an existing primary raw or qcow2 disk inside the displayed **Images root**; for installation also prepare an existing read-only ISO under that directory.
-3. Prepare two existing firmware files: **OVMF code firmware path (existing regular file)** and **OVMF variables template path (existing regular file)**. Direct kernel boot is an alternative only for the native monitor and requires a real kernel file.
+3. Prepare two existing firmware files in the Panel images folder, `vms/boot`, or a system firmware folder: **OVMF code firmware path** and **OVMF variables template path** (regular files; other locations are refused). Direct kernel boot is an alternative only for the native monitor and needs a real kernel file in Panel images or `vms/boot`.
 4. Under **VFIO GPU eligibility**, read reasons for rejected adapters. Boot display adapters, incomplete groups and devices in use by the Panel engine are not offered as assignable choices.
 5. Under **Define guest**, set **Guest name (letters, digits, dash, underscore)**, **vCPUs (1–64)**, **RAM MiB (512–262144)**, **Disk image path (raw/qcow2, must exist under Panel images root)** and **Disk format**.
 6. Set **Runner** to **Lexi VM monitor (default)**, or **QEMU (optional)** if your installation supplies that runner. The native monitor requires **Acceleration: KVM**; software TCG can be explicitly selected only for an appropriate optional runner, and cannot use VFIO GPU passthrough.
@@ -52,11 +52,11 @@ All listed native controls have a question-mark help marker; no classic VM contr
 | Disk image path | `disk` | Selects an existing guest disk image inside the Panel images directory; saving does not create a disk. |
 | Disk format | `disk-format` | Specifies whether the existing primary disk uses raw or qcow2 storage format. |
 | Optional ISO image path | `iso` | Attaches an existing installer image read-only; leave this blank when using an installed guest disk. |
-| OVMF code firmware path | `firmware-code` | Locates an existing firmware code file required to boot the guest. |
-| OVMF variables template path | `firmware-vars` | Locates the existing firmware variables file used to initialize the guest. |
+| OVMF code firmware path | `firmware-code` | Use firmware in Panel images, vms/boot, or a system firmware folder. |
+| OVMF variables template path | `firmware-vars` | Use a variables template in Panel images, vms/boot, or a system firmware folder. |
 | Runner | `runner` | Chooses the native Rust VM monitor or optional QEMU; monitor-only metrics and serial input need the native runner. |
-| Direct-boot Linux kernel | `kernel` | Uses an existing kernel for direct boot instead of the usual firmware path where supported. |
-| Direct-boot initrd | `initrd` | Attaches an optional initial memory image for direct kernel boot. |
+| Direct-boot Linux kernel | `kernel` | Use a direct-boot kernel in Panel images or vms/boot. |
+| Direct-boot initrd | `initrd` | Use an optional direct-boot initrd in Panel images or vms/boot. |
 | Direct-boot kernel command line | `cmdline` | Passes the supplied startup options verbatim to a direct-boot guest kernel. |
 | Network | `network` | Enables guest user-mode network translation or disconnects the guest network. |
 | Acceleration | `accel` | Uses KVM when available or explicitly selects software emulation; GPU passthrough requires KVM. |

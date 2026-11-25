@@ -1097,11 +1097,11 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Disk image path | Selects an existing guest disk image inside the Panel images directory; saving does not create a disk. | /rust/system/vms |
 | Disk format | Specifies whether the existing primary disk uses raw or qcow2 storage format. | /rust/system/vms |
 | Optional ISO image path | Attaches an existing installer image read-only; leave this blank when using an installed guest disk. | /rust/system/vms |
-| OVMF code firmware path | Locates an existing firmware code file required to boot the guest. | /rust/system/vms |
-| OVMF variables template path | Locates the existing firmware variables file used to initialize the guest. | /rust/system/vms |
+| OVMF code firmware path | Use firmware in Panel images, vms/boot, or a system firmware folder. | /rust/system/vms |
+| OVMF variables template path | Use a variables template in Panel images, vms/boot, or a system firmware folder. | /rust/system/vms |
 | Runner | Chooses the native Rust VM monitor or optional QEMU; monitor-only metrics and serial input need the native runner. | /rust/system/vms |
-| Direct-boot Linux kernel | Uses an existing kernel for direct boot instead of the usual firmware path where supported. | /rust/system/vms |
-| Direct-boot initrd | Attaches an optional initial memory image for direct kernel boot. | /rust/system/vms |
+| Direct-boot Linux kernel | Use a direct-boot kernel in Panel images or vms/boot. | /rust/system/vms |
+| Direct-boot initrd | Use an optional direct-boot initrd in Panel images or vms/boot. | /rust/system/vms |
 | Direct-boot kernel command line | Passes the supplied startup options verbatim to a direct-boot guest kernel. | /rust/system/vms |
 | Network | Enables guest user-mode network translation or disconnects the guest network. | /rust/system/vms |
 | Acceleration | Uses KVM when available or explicitly selects software emulation; GPU passthrough requires KVM. | /rust/system/vms |
