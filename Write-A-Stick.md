@@ -1,6 +1,6 @@
 # Write a LexiSuite stick
 
-> **Status, 11/11/2026: native Windows write path added, not hardware-qualified.** Linux image-file fixtures exist; macOS remains untested. The Windows writer now has code to lock/dismount all discovered volumes, write an aligned physical disk and verify the complete readback, but it has **not** been compiled or exercised on Windows hardware. The shell script `install-to-usb.sh` remains the established Linux method until the new writer passes release qualification.
+> **Status, 11/25/2026 (image `8f6f542`): the Linux writer is on the image.** `linux/lexisuite-flash` is on the `LEXISUITE` volume; its tests write and read back image files, and it has not been qualified on a range of USB hardware. The Windows writer described below is not on this image and has not been run on Windows; macOS remains untested.
 
 `lexisuite-flash` is the command-line image writer distributed on the `LEXISUITE` volume. It checks a downloaded image, lists eligible USB disks, asks for a typed confirmation, writes the image, and reads it back to check its SHA-256 digest. **The selected USB disk will be erased.**
 

@@ -1,6 +1,6 @@
 # Install LexiSuite on Windows
 
-> **Status, 11/11/2026: not released.** The installer now has direct native Windows Service Control Manager operations and pure service-reconciliation contracts. Its Windows-target build and physical Windows installation/service startup have **not** been run or qualified. Until a signed, tested Windows release is published, the `windows` directory of the current image may contain a status note instead of `LexiSuite-Setup.exe`. This page documents the implemented behavior and remaining release requirements.
+> **Status, 11/25/2026 (image `8f6f542`): not on this image.** The `windows/` folder of the `8f6f542` image holds only a short note; `windows/LexiSuite-Setup.exe` and `suite/windows-x86_64/` described below are not there yet. The installer builds for Windows from this source on the release build machine (checked 11/25/2026) and goes into a coming image; it has not yet been run on a Windows PC. This page describes how it is designed to work.
 
 The Windows installer runs on **Windows 10 or Windows 11, x64**. It installs the Panel and Engine from the `LEXISUITE` USB volume without booting that volume. GPU drivers are supplied by Windows and your GPU vendor; this installer does not install or change them.
 

@@ -1,6 +1,6 @@
 # Updating LexiSuite
 
-> **Status, 11/11/2026.** In-place update is tested on image files only; it has not updated a real stick or an installed disk yet. Writing a new image remains the tested way to update.
+> **Status, 11/25/2026 (image `8f6f542`): unchanged since 11/11/2026.** In-place update is tested on image files only; it has not updated a real stick or an installed disk yet. Writing a new image remains the tested way to update.
 
 The classic Panel's **Status** page shows the **version, short source commit and UTC build date** of the Panel binary currently serving the page. The same fingerprint appears in the classic footer. A manually compiled development binary may display `commit unknown` or `built unknown`: this is not evidence of an approved release. `/api/version` provides the longer machine-readable build identity.
 

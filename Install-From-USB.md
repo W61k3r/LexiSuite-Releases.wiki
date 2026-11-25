@@ -13,9 +13,9 @@ Newly assembled distribution images expose a separate **LEXISUITE** FAT32 volume
 
 | Computer | What appears when the stick is inserted | What to open |
 |---|---|---|
-| Windows 10 (1703 or later) / Windows 11 | `LEXISUITE` removable volume in File Explorer | `README.html`, then `windows/LexiSuite-Setup.exe` when supplied in the release |
-| macOS | `LEXISUITE` volume in Finder | `README.html`, then `macos/Install LexiSuite.command` when supplied |
-| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` when supplied |
+| Windows 10 (1703 or later) / Windows 11 | `LEXISUITE` removable volume in File Explorer | `README.html`. On image `8f6f542` the `windows/` folder holds only a note: the Windows installer is not on it yet ([Install-On-Windows](Install-On-Windows)) |
+| macOS | `LEXISUITE` volume in Finder | `README.html`. On image `8f6f542` the `macos/` folder holds only a note: the macOS installer is not on it yet ([Install-On-macOS](Install-On-macOS)) |
+| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` (on image `8f6f542`; [Install-On-Linux](Install-On-Linux)) |
 
 The image builder **does not create native installer executables**: they and the portable program files must already exist in the release's staging directory. The volume contains `windows/`, `macos/`, `linux/`, `suite/` and `docs/` only when those folders were supplied. The builder creates `README.html`, `MANIFEST.json` (build identity, optional pinned source commit, version, relative paths, sizes and SHA-256 digests) and `SHA256SUMS`. Paths with invalid FAT32 names, symlinks and files of 4 GiB or more are rejected. Large model files belong on **LEXIDATA**, not FAT32.
 
