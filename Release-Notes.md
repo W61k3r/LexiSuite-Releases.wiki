@@ -7,6 +7,7 @@
 ### `d484004` — Secure Boot development image of November 27 (November 27, 2026)
 
 - File: **`LexiSuite-d484004-secureboot-dev.img.xz`** (381,032,260 bytes), with its **`.img.xz.sha256`** (`992ab9a8b2be6e5b60823211e04bd2524170c7ee4f4c472ed86a59e9cc1e6a08`) and the decompressed **`.img.sha256`** (`28840dffc88a237291b9abbbeae9c3aacc14fa33e1f3d5832191d6609010ce27`). Linux entry **7.4-rc4**, as in `8f6f542`.
+- **Every change, one by one:** [the full list of the 206 changes in this version](Changes-d484004), grouped by LexiKernel, LexiOS, LexiEngine, LexiPanel, installer and documentation. The bullets below are the summary.
 - **Corrected November 28, 2026:** the site's front page still showed the label of version `00e4654`; the README said its benchmark dates were all from the current week and that every change is measured against the newest llama.cpp release, while its lead tables were of version `0a5222f` (November 18–19) and this version's llama.cpp row is b12722; the Flash-Next device checks were dated 11/16 although they ran again on 11/27. All four are corrected, the tables of this version now come first, and evidence older than 14 days is marked as carried over.
 - **The newest image you can download:** from the [download page](https://lexipanel.com/download/).
 - Version `4d109a2` (November 25, evening) was built but not published; its changes are in this image and listed below.
