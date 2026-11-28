@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `8f6f542`, November 25, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
+State of version `d484004`, November 27, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -15,18 +15,19 @@ served by `lexi-engine --backend vulkan`. Source:
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
 
-## Measured on version `8f6f542` (November 25, 2026)
+## Measured on version `d484004` (November 27–28, 2026)
 
-One run each on this version's code, Radeon RX 7900 XTX, 4-bit caches, greedy, the draft head read from the model
-file (the file that also carries the image tower). The sections below record the development of the runtime commit
-by commit; where an earlier commit's figure differs from this table, this table is the state of the version.
+One run each with a runner built from this version's engine source, Radeon RX 7900 XTX, 4-bit caches, greedy, the
+draft head read from the model file (the file that also carries the image tower). The sections below record the
+development of the runtime commit by commit; where an earlier commit's figure differs from this table, this table is
+the state of the version.
 
 | Prompt (tokens) | Prompt (tok/s) | Generation, 64 tokens (tok/s) | With the draft head (tok/s) | Plain in the drafting run (tok/s) |
 |---:|---:|---:|---:|---:|
-| 4,096 | 2,379.7 | 66.6 | 132.4 | 58.0 |
-| 16,384 | 2,248.3 | 64.7 | 131.6 | 56.8 |
-| 261,632 | 1,163.6 | 48.9 | 63.8 | 44.9 |
-| 523,264 | 757.0 | 39.7 | 47.1 | 36.8 |
+| 4,096 | 2,386.2 | 66.5 | 132.0 | 57.6 |
+| 16,384 | 2,244.5 | 64.6 | 131.1 | 56.5 |
+| 261,632 | 1,157.4 | 48.7 | 63.2 | 44.5 |
+| 523,264 | 765.7 | 39.5 | 46.8 | 36.5 |
 
 Retrieval of ten planted facts: 10 of 10 at 260,864 tokens, 10 of 10 at 523,264.
 Accuracy (510 positions, 4-bit caches, against the reference of the published weights): mean KL
@@ -460,6 +461,9 @@ or N, "encoder": "host", ...}` only when the file carries the tower and its enco
 | `LEXI_INKLING_EXPERT_BALLOT=0` / `=1` | runtime | runs of up to 8 tokens: every lane of a shared expert kernel scans the route table for its expert's pairs / the subgroup ballot also for single tokens (default: the ballot, 2 loads a lane, for runs of more than one token; needs at most 64 pairs) |
 | `LEXI_INKLING_BUS_SMALL=1` | runtime | route table, position word, token ids and logits in system memory the card reads over the bus (the placement before 2026-11-23); default: on the device, ids and position copied in at the start of a pass and logits copied out at its end for host readers |
 | `LEXI_INKLING_ATTN_TOKEN_Y=0` / `=2` | runtime | attention parts of a run with one workgroup per head and chunk walking the run's tokens / a workgroup per head, token and chunk on every layer (default: on windowed layers) |
+| `LEXI_INKLING_ATTN_TOKEN_Y=3` / `=4` | runtime | as `=2` / as the default, with the grid axes exchanged (a workgroup per token, head and chunk), so the workgroups that read one head's chunk of keys for the run's tokens are neighbors in the dispatch grid; the same sums per token. Not measured on the RX 7900 XTX yet (2026-11-26) |
+| `LEXI_INKLING_ATTN_RUN_BLOCKS=1` | runtime | runs of 2 to 4 tokens on the layers that see every position: one workgroup per head and chunk takes each block of 256 keys for every token of the run before the next block (`inkling_attn_run.comp`), so a block's rows come from memory once for the run; the same sums per token. Off by default: not measured on the RX 7900 XTX yet (2026-11-26) |
+| `LEXI_INKLING_LOOKUP=1`, `LEXI_INKLING_LOOKUP_MIN=N` | runtime | lookup drafts beside the draft head: when the end of the context repeats an earlier stretch of at least N tokens (3 to 64, default 4), a speculative step may verify the tokens that followed it instead of the head's proposals (the head's pass is then not run; the output is unchanged). Off by default: not measured on the RX 7900 XTX yet (2026-11-26) |
 | `LEXI_VK_FLOOR_NO_BARRIERS=1` | recording queue | timing diagnostic, results wrong by design: no barrier after a batch's first command, to show what the barriers between dependent commands cost |
 | `LEXI_INKLING_CONTEXT=N` | runner | cache positions (default the longest sequence plus 512) |
 | `LEXI_INKLING_CHUNK=N` | runner | tokens per prompt pass (default 256; 2,048 for speed runs) |
@@ -544,7 +548,7 @@ Picture input (2026-11-24):
 | Picture rows, arithmetic | `LEXI_INKLING_KV=f32 inkling_vulkan image GGUF PICTURE.rows IDS OUT`, then `maxwell-compare REF OUT IDS` against the CPU reference's run over the same rows | mean KL 0.00000, same top token 100% over 34 positions (16-token passes: KL 0.00005); job i1124-023, 2026-11-24 |
 | Picture prompt twice | the same command's output | "picture prompt twice identical: true" (job i1124-023) |
 | Reuse with pictures | the same command's output | "picture reuse checks: pass": the same picture keeps the held sequence, another picture behind the same ids and the ids without a picture keep nothing; "another picture gives other logits: true" (KL 4.40; job i1124-023: Keep(34), None, None) |
-| Served | `lexi-engine` on a file carrying the tower, one chat request per picture: three one-colour pictures behind the same token ids, then a second turn | the answers follow the pictures (Red, Blue, Green behind the same 34 token ids); the second turn reports 34 cached tokens. A repeated identical request reported 0 cached (job i1124-024, 2026-11-24): reuse across separate identical requests is not shown yet |
+| Served | `lexi-engine` on a file carrying the tower, one chat request per picture: three one-color pictures behind the same token ids, then a second turn | the answers follow the pictures (Red, Blue, Green behind the same 34 token ids); the second turn reports 34 cached tokens. A repeated identical request reported 0 cached (job i1124-024, 2026-11-24): reuse across separate identical requests is not shown yet |
 
 `PICTURE.rows` is what `inkling-vision-reference` writes (a text line `inkling-vision-reference v1 cols=C rows=R
 width=W`, then the rows as little-endian F32); several pictures are joined by commas and take the sequence's runs
@@ -669,7 +673,7 @@ Typed decisions (2c0f15fe kernels plus the decision commit, 2026-11-21):
   kernels the rows differ by up to 2.0 (of 50) and the logits by 0.28, the same top token. With 4-bit caches on both sides
   (the reference rounds its rows without the rotation, so the two round differently): up to 6.2 in a row and 1.7 in
   the logits, the same top token.
-- Served at 262,144 positions (`--decisions --decision-admin`), raw level on the labelled holdout rows: yes/no on
+- Served at 262,144 positions (`--decisions --decision-admin`), raw level on the labeled holdout rows: yes/no on
   product facts 28 of 48, four options (largest number) 21 of 32, yes/no on Rust facts 6 of 16; probabilities sum to 1
   within 2e-16; about 0.43 s a decision. Fitted on the separate fit rows through the admin API (operator key) and
   used through `/v1/decisions` at levels `l1` and `l2`, holdout correct (raw / l1 / l2): product facts 28 / 24 / 24 of
@@ -781,7 +785,7 @@ those tokens' embeddings and **do not pass the embedding norm** (every other pos
 | Transparency | RGBA is laid over a checkerboard of 8-pixel squares, 204 (top left) and 153, rounded to nearest, before anything else. |
 | Too large | More than 103 x 103 cells (a 4,096-pixel square, the largest side the model card names): both sides rounded to whole cells; if still over, each side becomes floor(side / beta / 40) cells with beta = sqrt(width x height / (10,609 x 1,600)), at least one; the picture is resampled to that size (Lanczos-3). |
 | Patches | Each 20 x 20 x 3 square (row, column, channel order) times `patch_embedding` [1024, 1200], no bias. |
-| Positions | `position_embedding` is a 32 x 32 table; it is resampled to the picture's patch grid (bilinear, pixel centres aligned, ends clamped) and added. A 640 x 640 picture uses it as stored. |
+| Positions | `position_embedding` is a 32 x 32 table; it is resampled to the picture's patch grid (bilinear, pixel centers aligned, ends clamped) and added. A 640 x 640 picture uses it as stored. |
 | Class row | `class_embedding + cls_position_embedding`, in front of the patch rows. Then `ln_pre` (LayerNorm, eps 1e-5). |
 | 23 layers | LayerNorm; q, k, v with biases; 16 heads of 64; rotary positions on q and k in two dimensions: pairs 0-15 of a head turn by (column + 1) x 10000^(-j/16), pairs 16-31 by (row + 1) x 10000^(-(j-16)/16), the class row at (0, 0); softmax(q.k / 8); output projection with bias, times `ls_1`, added; LayerNorm; 4,096-wide MLP with biases and exact (erf) GELU, times `ls_2`, added. No final norm. |
 | Join | The class row is dropped; each cell's four patch rows are joined top left, top right, bottom left, bottom right (4,096 values). |
@@ -859,7 +863,7 @@ Figures are the relative L2 distance of all rows (|ours - theirs| / |theirs|). T
 ### Rows in the text model (CPU, vendor checkpoint)
 
 One prompt, 34 tokens: the effort line, a user block `<|content_image|>` with four placeholder tokens (an 80 x 80
-picture), a user block "What colour fills this picture? Answer with one word.", then `<|message_model|><|content_text|>`.
+picture), a user block "What color fills this picture? Answer with one word.", then `<|message_model|><|content_text|>`.
 `inkling-reference SRC ask.ids - --rows 12:ROWS` with the rows of three solid pictures:
 
 | Picture | Top next token (logit) | Second |
@@ -890,7 +894,7 @@ gives rows bitwise equal to `inkling-vision-reference` for all six test pictures
 
 ## The llama.cpp patch (`llama.cpp-29b52d398-inkling2.diff`)
 
-Changes to llama.cpp (MIT) commit `29b52d398`; apply with `git apply`. The official build b12722 reads the `NVFP4exp-Q8` file without it.
+Changes to llama.cpp (MIT) commit `29b52d398`, used for the early comparisons; apply with `git apply`. The official builds b12722 and later read the `NVFP4exp-Q8` file without it.
 
 ```diff
 Patches to llama.cpp 29b52d398 ("model : Inkling 2 Mini", build 12600), MIT licensed upstream code, used to

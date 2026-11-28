@@ -10,6 +10,7 @@
 - [First Boot](First-Boot)
 - [Secure Boot](Secure-Boot)
 - [Kernels](Kernels)
+- [LexiKernel on many CPUs](LexiKernel-Many-CPUs)
 - [Hardware](Hardware)
 
 ## Using the Panel
@@ -43,7 +44,7 @@
 ## APIs and reference
 - [Panel API](Panel-API)
 - [OpenAI-compatible API](API-OpenAI-Compatible)
-- [LexiEngine launch options and API behaviour](Engine-API)
+- [LexiEngine launch options and API behavior](Engine-API)
 - [LexiEngine on the network (TLS, API keys)](Engine-Network-Access)
 - [LexiEngine: Inkling 2 on Vulkan](LexiEngine-Inkling-2)
 - [LexiEngine: fitting Inkling 2 and adapters](LexiEngine-Inkling-2-Fit-And-LoRA)

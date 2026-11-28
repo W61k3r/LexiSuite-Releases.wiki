@@ -1,6 +1,6 @@
 # Install LexiSuite on Windows
 
-> **Status, 11/25/2026 (image `8f6f542`): not on this image.** The `windows/` folder of the `8f6f542` image holds only a short note; `windows/LexiSuite-Setup.exe` and `suite/windows-x86_64/` described below are not there yet. The installer builds for Windows from this source on the release build machine (checked 11/25/2026) and goes into a coming image; it has not yet been run on a Windows PC. This page describes how it is designed to work.
+> **Status, 11/27/2026 (image `d484004`): on the image, not yet run on a Windows PC.** The `windows/` folder of the `d484004` image carries `LexiSuite-Setup.exe` and the stick writer `lexisuite-flash.exe`, and `suite/windows-x86_64/` carries the Panel (`lexi.exe`) and the engine (`lexi-engine.exe`, Vulkan). They are built by the release build for 64-bit Windows, import only Windows system libraries, and their license notices are in `windows/licenses/`. The installer's tests run on Linux in every release gate; its Windows-only code has not yet run on a Windows PC, and neither have the other three programs, so treat this as a first test and report what happens.
 
 The Windows installer runs on **Windows 10 or Windows 11, x64**. It installs the Panel and Engine from the `LEXISUITE` USB volume without booting that volume. GPU drivers are supplied by Windows and your GPU vendor; this installer does not install or change them.
 

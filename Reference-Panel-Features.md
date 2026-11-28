@@ -483,6 +483,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 
 | Control | What it does | Page |
 | --- | --- | --- |
+| Kernel benchmarks | Collect hosted kernel measurements on matching Linux and LexiKernel boots. | /rust/bench/kernel |
 | Saved benchmark evidence | Shows the active benchmark and saved run records without fabricating missing measurements. | /rust/bench/runs |
 | Traffic noise | Shows observed request variation and detection margins for real traffic. | /rust/bench/runs |
 | Calibration receipts | Displays false-win tests and between-run uncertainty from saved calibration records. | /rust/bench/runs |
@@ -654,6 +655,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 
 | Control | What it does | Page |
 | --- | --- | --- |
+| Adapter framework | Review an engine command, train or initialize an adapter, evaluate and attach a kept result. | /rust/training/adapters |
 | Training | Inspect managed training jobs, receipts, progress and worker availability. | /rust/train |
 | Installed native trainer capabilities | Shows exactly the executors, precisions and training modes reported by the installed worker. | /rust/train |
 | Base GGUF from model library | Select a validated local GGUF as the unchanged starting point for training. | /rust/train |
@@ -953,6 +955,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 
 | Control | What it does | Page |
 | --- | --- | --- |
+| Native kernel GPUs | Inspect native driver mode, queues, VRAM and clocks; review a live cap before changing it. | /rust/power-hardware/native-gpu |
 | Power and hardware | Review power, heat, speed and device support before changing host settings. | /rust/power-hardware |
 | Live CPU and thermal telemetry | View sampled CPU and temperature readings; unavailable or stale sensors are not measurements. | /rust/power-hardware |
 | Live GPU telemetry | Inspect GPU power, temperature, memory and activity; sensor presence does not prove workload speed. | /rust/power-hardware |

@@ -11,9 +11,10 @@ for Linux, Windows or macOS. What they carry:
 
 | What | License | Where |
 |---|---|---|
-| Rust standard library 1.100.0 (with the code it bundles: compiler-builtins, the unwinder, musl libc in the static LexiKernel programs, dlmalloc in the WebAssembly GUI module) | MIT or Apache-2.0 | Linked into every Rust program |
+| Rust standard library 1.100.1 (with the code it bundles: compiler-builtins, the unwinder, musl libc in the static LexiKernel programs, dlmalloc in the WebAssembly GUI module) | MIT or Apache-2.0 | Linked into every Rust program |
 | `hashbrown` 0.17.1, `libc` 0.2.189, `cfg-if` 1.0.4, `rustc-demangle` 0.1.28 | MIT or Apache-2.0 | Built into the standard library |
-| llama.cpp / ggml (Copyright (c) 2023-2026 The ggml authors) | MIT | IQ quantization codebooks (GGUF format data, unmodified), GGUF identifiers and block geometry, the Panel's descriptions of llama.cpp server options; the sampler chain follows llama.cpp's behaviour and was written independently |
+| mingw-w64 C runtime: program start-up and C runtime support code (from the GCC 13 cross toolchain, win32 thread model, so no POSIX thread library), and GCC's low-level runtime support (`libgcc`) | mingw-w64: ZPL-2.1 and other permissive terms, full text in `windows/licenses/mingw-w64-runtime.txt` on the image; `libgcc`: GPL-3.0 with the GCC Runtime Library Exception 3.1 | Linked into the four Windows programs on the image (`LexiSuite-Setup.exe`, `lexisuite-flash.exe`, `lexi.exe`, `lexi-engine.exe`) |
+| llama.cpp / ggml (Copyright (c) 2023-2026 The ggml authors) | MIT | IQ quantization codebooks (GGUF format data, unmodified), GGUF identifiers and block geometry, the Panel's descriptions of llama.cpp server options; the sampler chain follows llama.cpp's behavior and was written independently |
 | OpenBSD `if_rge.c` (Copyright (c) 2019, 2020, 2023-2026 Kevin Lo) | ISC | Register sequences in LexiKernel's Realtek RTL8125 network driver |
 
 The standard library is compiled without its backtrace feature, so `addr2line`, `gimli`, `object` and `miniz_oxide`
@@ -48,7 +49,7 @@ under its own license.
 
 ## Comparison engines in the benchmarks
 
-llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. For the Inkling-2-Mini comparisons of November 25, 2026, llama.cpp b12722 (MIT, the official build, unmodified) and Strata 0.2.21 (MIT, unmodified) are run. For the earlier Inkling-2-Mini comparisons, llama.cpp b12600 (November 20–21, 2026) and its build `1f8baae` (November 23, 2026), both MIT, were run with the patch printed on the [Inkling 2 runtime page](LexiEngine-Inkling-2), and its converter wrote the model file both engines read. Neither
+llama.cpp b12531 and Strata 0.2.16 (MIT) are run unmodified as comparison engines for the November 18–19, 2026 benchmarks. For the Inkling-2-Mini comparisons of November 27–28, 2026, llama.cpp b12722 (MIT, built from source with a 26-line loader change; its kernels unmodified) and Strata 0.2.23 (MIT, unmodified) are run; on November 25, 2026, llama.cpp b12722 and Strata 0.2.21 were. For the earlier Inkling-2-Mini comparisons, llama.cpp b12600 (November 20–21, 2026) and its build `1f8baae` (November 23, 2026), both MIT, were run with the patch printed on the [Inkling 2 runtime page](LexiEngine-Inkling-2), and its converter wrote the model file both engines read. Neither
 is part of LexiSuite.
 
 ## Earlier images

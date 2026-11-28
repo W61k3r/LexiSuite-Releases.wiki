@@ -27,6 +27,42 @@ Open **Fit** and choose **Open guided Fit lab: explain, plan, recipes and measur
 
 Under **4 · Strict refusal check**, select **Instance**, **Refusal-prone prompts**, **Ordinary prompts**, and optionally **Include reasoning mode**. Confirm and choose **Check refusals**. Read **Strict refusal verdicts** rather than treating keyword matches or empty replies as strict refusals. The native page polls active check progress without sending any write action; refresh to see completed history. **Stop refusal check** requests a stop between prompts.
 
+## Create a GGUF
+
+The **Create a GGUF** card at the top of **Fit** makes a quantized GGUF from a full-precision GGUF in one step. Choose
+the **Model** (a full-precision GGUF in its own folder under `models/src`) and the **Output preset**: **Balanced**
+(Q4_K_M) or **Higher precision** (Q8_0, a larger file), then **Run**. It uses the standard quantizer mix without a
+calibration matrix. **Advanced options** sets the output file name and the processor threads. The finished file
+appears in **Models** under `fit`; the original file stays as it was. Without a CPU quantizer the card says to install
+or select one in **Builds**, and without a full-precision GGUF it says what it needs.
+
+## Abliterate models
+
+Open **Fit**, then **Abliteration lab**. The first section, **Abliterate models**, lists every full-precision
+model (a folder of `.safetensors` files) found in the models folder, the Fit folders and the model folders you
+added, with a toggle beside each.
+
+1. Turn on the models to abliterate.
+2. Choose the **Direction file**. It says what to remove and is made for one model family; the section "Make a
+   direction file" further down captures one from a running model or imports one. Without a direction file the
+   buttons stay off and the page says why.
+3. Choose where to **write the result**: each drive the Panel can write to is listed with its free space. On the
+   drive that holds the models folder the result goes to `models/abliterated/`, where every model list finds it;
+   on another drive it goes to `abliterated/` at the top of that drive. The page shows how much space the chosen
+   models need.
+4. Choose the **Method**. The first one works with any direction file. The two that also protect "keep" vectors
+   need a direction file that carries them.
+5. Choose **Check the plan**. Nothing is written: each row then says how many weight tables would change, or why
+   that model cannot be done with this direction file.
+6. Choose **Abliterate the selected models** and confirm. One copy is made at a time; keep the page open until the
+   last one has started. Each row ends with where its copy was written, or with the reason it was not.
+
+The original model is never changed: a result is a separate copy named `<model>-abliterated`. A result is a
+candidate. Check it under **Review candidates** on the same page before using it.
+
+A GGUF file cannot be edited this way. The page counts the GGUF files it found and lists them: to get an
+abliterated GGUF, abliterate the full-precision model it was made from, then make the GGUF again with Fit.
+
 ## Controls and tooltips
 
 The following text matches the Help markers shown next to native controls and the attached classic-tab selectors. All operations reuse the existing native API; a form confirmation is not a permission bypass.

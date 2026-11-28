@@ -34,6 +34,30 @@ Root credentials and administrator credentials are never collected by the LexiOS
 3. Open **Open detailed kernel status and next-boot selection** (`/rust/kernel`) for additional owner readings and any trusted next-boot control. Requesting next boot does not change the currently running kernel or reboot the machine.
 4. Review **Release qualification**. The protected release-gate ledger uses a Linux 7.3 qualification reference; it is not an assertion that a Linux 7.4 image has passed those gates. Use `/rust/lexios/tasks/lexios.check-kernel` for the guided checks.
 
+## The LexiKernel page
+
+`/rust/kernel` shows the state of every `lk.*` switch of the running LexiKernel (off, active, or refused with its
+reason) and what is set for the next boot, the CPU topology, the NUMA nodes and the huge page pools as the kernel
+reports them, and the native GPU status. Under Linux the page says that these readings belong to LexiKernel. What the
+switches do: [LexiKernel on many CPUs](LexiKernel-Many-CPUs).
+
+## Choose the next boot: kernel and LexiKernel switches
+
+The **Choose next-boot kernel** card on `/rust/kernel` appears under Linux and under LexiKernel, for administrators,
+when the boot owner (the LexiOS appliance service) advertises it. It sets two things for the next start:
+
+- **Kernel.** The boot menu's default: LexiOS (Linux 7.4) or LexiKernel. The menu still waits 5 seconds, and pressing 1 or 2 still picks the other one.
+- **Switches.** The `lk.*` switches of the next LexiKernel boot, from a fixed list: `lk.user_cpus=all` (user threads on every CPU), `lk.shootdown=nmi`, `lk.migrate=on`, `lk.process_lock=per-process`, `lk.kthreads=all`, `lk.sched=inference`, `lk.numa=on`, `lk.hugepages=on`, `lk.drm=native`, `lk.amdgpu=native`, `lk.nouveau=native`, `lk.xe=native`, `lk.cpu_power=on`, `lk.frame_caches=on`, `lk.nvme_mq=on`, `lk.isolcpus=<CPU list>` and `lk.hugepages_1g=<count>`. Leave a switch out to turn it off.
+
+The owner writes the stick's `\EFI\LEXIOS\BOOT.CFG` (only those switches; every other boot argument stays) and the menu
+default in `DUALBOOT.CFG`. Nothing there can override a signed digest, size or key: the loader refuses such arguments, and
+so does the owner before writing. Each change raises a generation number. A form read before another change is refused
+("reload"), so two browsers cannot overwrite each other. The running kernel never changes and nothing reboots.
+
+Switches that LexiKernel cannot honor on this machine are reported as refused on the kernel page after the next boot;
+they never stop the boot. Spreading user threads over all CPUs needs `lk.shootdown=nmi` as well: a CPU in a long system
+call runs with interrupts masked and answers only an NMI.
+
 The Linux boot path cannot report LexiKernel-only subsystem results. The kernel console refuses to infer GPU, inference, recovery or supervisor support without owner evidence.
 
 ## Controls and tooltips

@@ -4,7 +4,7 @@
 
 ## Prepare and verify
 
-1. From the [download page](https://lexipanel.com/download/) (newest image, `8f6f542`), from [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-secureboot-dev.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**. The one exception is the all-in-one image of `8f6f542` with Inkling-2-Mini inside, at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA): it is written the same way and needs a **32 GB or larger** stick.
+1. From the [download page](https://lexipanel.com/download/) (newest image, `d484004`), from [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-secureboot-dev.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**. The one exception is the all-in-one image of `d484004` with Inkling-2-Mini inside, at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA): it is written the same way and needs a **32 GB or larger** stick.
 2. Identify the **entire removable device**, not a partition. Writing the wrong target destroys whatever is on it.
 
 ## Open the stick without booting
@@ -13,9 +13,9 @@ Newly assembled distribution images expose a separate **LEXISUITE** FAT32 volume
 
 | Computer | What appears when the stick is inserted | What to open |
 |---|---|---|
-| Windows 10 (1703 or later) / Windows 11 | `LEXISUITE` removable volume in File Explorer | `README.html`. On image `8f6f542` the `windows/` folder holds only a note: the Windows installer is not on it yet ([Install-On-Windows](Install-On-Windows)) |
-| macOS | `LEXISUITE` volume in Finder | `README.html`. On image `8f6f542` the `macos/` folder holds only a note: the macOS installer is not on it yet ([Install-On-macOS](Install-On-macOS)) |
-| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` (on image `8f6f542`; [Install-On-Linux](Install-On-Linux)) |
+| Windows 10 (1703 or later) / Windows 11 | `LEXISUITE` removable volume in File Explorer | `README.html`, then `windows/LexiSuite-Setup.exe` (on image `d484004`, not yet run on a Windows PC; [Install-On-Windows](Install-On-Windows)) |
+| macOS | `LEXISUITE` volume in Finder | `README.html`. On image `d484004` the `macos/` folder holds only a note: the macOS installer is not on it yet ([Install-On-macOS](Install-On-macOS)) |
+| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` (on image `d484004`; [Install-On-Linux](Install-On-Linux)) |
 
 The image builder **does not create native installer executables**: they and the portable program files must already exist in the release's staging directory. The volume contains `windows/`, `macos/`, `linux/`, `suite/` and `docs/` only when those folders were supplied. The builder creates `README.html`, `MANIFEST.json` (build identity, optional pinned source commit, version, relative paths, sizes and SHA-256 digests) and `SHA256SUMS`. Paths with invalid FAT32 names, symlinks and files of 4 GiB or more are rejected. Large model files belong on **LEXIDATA**, not FAT32.
 

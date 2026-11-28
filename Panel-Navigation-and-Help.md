@@ -28,6 +28,37 @@ are reached from the pages that link to them, from **System overview**, and from
 
 **Find a feature** submits a read-only search to `/rust/search`. It searches registry names, tooltips, native paths, API descriptions and command descriptions, and also guided-task titles and summaries. Administrative tasks do not appear in results for viewers. Select a result to open its real page or guided task. A direct `/rust/help/features` registry finder is also available.
 
+## Themes
+
+The **Theme** list in the header changes the whole Panel at once, and the choice is kept:
+Classic, Daylight, Datacenter, Hypervisor, High contrast, Phosphor, Wasteland, Rain, War Room, Neon, Starship and
+Brass. Classic is the default. Every page uses the same colors, corners and type of the chosen theme.
+
+## Layout: top tabs or side tree
+
+Beside **Theme** in the header, **Layout** chooses how the Panel is arranged, and the choice is kept in the browser:
+
+- **Top tabs** (the default): every tab in one bar across the top, and the instances as chips in the bar under it.
+- **Side tree**: on a screen at least 1,100 pixels wide, this machine, its instances and the tools are a list on the
+  left. Choosing an instance shows its own tabs and a heading with its state and its Start, Restart and Stop
+  buttons; choosing the machine shows what runs on it. On a narrower screen the Panel uses the top tabs.
+
+## Right-click menus
+
+A right click offers what can be done with the thing under the pointer, with the same actions its buttons have:
+
+- on an instance in the bar under the header: open it, open its chat, start, restart, stop, its parameters,
+  statistics and logs, change its engine, rename, duplicate, change its devices, delete it;
+- on a file or folder in **Files**: open, download, copy, cut, paste here, rename, copy its path, delete;
+- on a table cell: copy the cell, its row or the whole table.
+
+Links, text fields and selected text keep the browser's own menu.
+
+## What the header says
+
+The dot and the words beside the name describe the selected instance: running with its process number, or
+stopped. When other instances are running while the selected one is stopped, the header says how many.
+
 ## Help topics and feature search
 
 1. Open **Help** at `/rust/help` for offline topics and **All Panel areas**; Home opens at `/`.

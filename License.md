@@ -9,7 +9,7 @@ LexiSuite is distributed under the **LexiSuite License**, the `LICENSE` file in 
 | **Public, private, personal and educational use** | **Free.** You may install, run and copy LexiSuite at no cost. |
 | **Commercial use** | **US$100 per instance per year.** An instance is one installation of LexiSuite running on one machine. |
 | **Commercial support** | A commercial license includes support and **priority fixes for problems specific to the licensee's own hardware and setup**. |
-| **License checks** | **Honour system.** There are no license keys, activation or usage checks; commercial users are trusted to buy the licenses they need. |
+| **License checks** | **Honor system.** There are no license keys, activation or usage checks; commercial users are trusted to buy the licenses they need. |
 | **Source code** | Proprietary. The license lets you run LexiSuite; it does **not** grant the right to copy, modify, sell or redistribute the source code. |
 | **Warranty and liability** | None. LexiSuite is provided "as is"; the authors are not liable for damages arising from its use. |
 
@@ -26,6 +26,6 @@ LexiSuite is distributed under the **LexiSuite License**, the `LICENSE` file in 
 | Control or policy | Meaning |
 |---|---|
 | **License / Access administration** | Records or reviews the appliance's licensing state; it does not change the terms of `LICENSE`. |
-| **No license key / usage check** | The honour system described above: nothing stops the software from running, and nothing in it reports usage. |
+| **No license key / usage check** | The honor system described above: nothing stops the software from running, and nothing in it reports usage. |
 
 [Home](Home) · [FAQ](FAQ) · [Security](Security) · [Release Notes](Release-Notes)

@@ -1,6 +1,6 @@
 # Updating LexiSuite
 
-> **Status, 11/25/2026 (image `8f6f542`): unchanged since 11/11/2026.** In-place update is tested on image files only; it has not updated a real stick or an installed disk yet. Writing a new image remains the tested way to update.
+> **Status, 11/27/2026 (image `d484004`): unchanged since 11/11/2026.** In-place update is tested on image files only; it has not updated a real stick or an installed disk yet. Writing a new image remains the tested way to update.
 
 The classic Panel's **Status** page shows the **version, short source commit and UTC build date** of the Panel binary currently serving the page. The same fingerprint appears in the classic footer. A manually compiled development binary may display `commit unknown` or `built unknown`: this is not evidence of an approved release. `/api/version` provides the longer machine-readable build identity.
 
@@ -27,7 +27,7 @@ The new inactive-ESP path is opt-in and requires additional provisioning:
 
 ## Windows, macOS and ordinary Linux
 
-The portable `LEXISUITE` FAT volume's native installers are separate from the privileged LexiOS A/B updater. Updating the Panel/Engine applications on those host operating systems must preserve their data and their installed service manager; it must not try to write the machine's ESP using LexiOS slot commands. The Windows/macOS source-port contract and its validation are not part of this packet's implemented/tested result. Plain-Linux release-pointer updates retain their existing independently validated backup and health-reconciliation path.
+The portable `LEXISUITE` FAT volume's native installers are separate from the privileged LexiOS A/B updater. Updating the Panel/Engine applications on those host operating systems must preserve their data and their installed service manager; it must not try to write the machine's ESP using LexiOS slot commands. The Windows/macOS source-port contract and its validation are not implemented and tested yet. Plain-Linux release-pointer updates retain their existing independently validated backup and health-reconciliation path.
 
 ## Diagnosing a refused update
 

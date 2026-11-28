@@ -127,7 +127,7 @@ never treats unified GPU memory as additional physical RAM. A model's actual
 working-set peak, pressure, and runtime memory reservations must be supplied
 before an admission result can be used for serving.
 
-**End-to-end serving remains unavailable in this packet.** There is no
+**End-to-end serving remains unavailable in this version.** There is no
 registered native Metal `DeviceModelRuntime` with an executable full-model
 transformer, native attention/KV ownership and sampling. Therefore **no GGUF
 architecture is currently qualified for end-to-end Metal serving**—not even

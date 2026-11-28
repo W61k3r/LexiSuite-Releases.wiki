@@ -12,6 +12,13 @@ The native Files page (`/rust/files/`, including the final slash) manages direct
 
 A home-root policy blocks traversal outside the permitted root, and the `panel/` area is read-only. On a read-only appliance home, navigate to a writable data folder; the file manager does not bypass appliance restrictions. Upload is unavailable to non-administrators. The whole-system usage scan skips other mounts; a partial scan is an undercount.
 
+## See what is using the disk
+
+Under the file list, **What is using the disk** shows the folders of the home folder by size, largest first.
+Open a folder to see what is inside it. **Files**, **Move** and **Delete** take you to that item in the file
+list, where the usual confirmations apply. Links and other drives are not counted. When a folder is too large to
+count in one go, its size is marked "or more" and the page says why.
+
 ## Store and copy a secret
 
 1. Open **Passwords** (`/rust/passwords`) and enter your account password in **Re-enter your account password**. Select **Unlock**. The encrypted store is scoped to the signed-in account.

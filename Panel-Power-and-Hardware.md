@@ -4,6 +4,12 @@ Use **Power and hardware** (`/rust/power-hardware`) to review power profiles, li
 
 The Power and hardware page displays **Current evidence** (CPU/temperature sample, GPU limit and device status, power profiles and drift, tuning and completed runs), **Guided task** forms for administrators, **Controls, effects and registered routes**, and **More hardware controls**. Sensor values come from recorded samples: missing values are not zero and detected devices are not automatically supported for execution. A cap is a sustained power limit, not protection against a momentary current spike.
 
+## The Hardware page
+
+**Hardware** lists only what the machine reports: a reading the machine does not give is not a row of its own but is
+named in one line under the table, temperatures are in degrees, sensor names drop their numbered folder, and sizes
+are given once.
+
 ## Native pages and safe workflow
 
 The main page links to three native pages; use its guided tasks when changing host performance or verifying a cap with a before-and-after benchmark. Administrators see server-rendered forms that post to the same privilege-owning services as the former classic tabs. Viewers see evidence, explanations and navigation, but not the privileged forms. Every form label has a help marker. A successful form reply includes the full owner response rather than guessing that hardware was updated.

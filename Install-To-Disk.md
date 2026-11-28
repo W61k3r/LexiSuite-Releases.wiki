@@ -1,6 +1,6 @@
 # Install LexiOS to an internal disk
 
-> **Status, 11/25/2026 (image `8f6f542`): not re-tested since 11/11/2026, not available in current images.** The install path is tested on image files only, and current images do not yet carry the installer source it copies from. Do not rely on it for a machine whose data matters.
+> **Status, 11/27/2026 (image `d484004`): not re-tested since 11/11/2026, not available in current images.** The install path is tested on image files only, and current images do not yet carry the installer source it copies from. Do not rely on it for a machine whose data matters.
 
 **Warning: this permanently erases the selected internal disk.** Do not use the
 live stick itself as the destination. Back up files, recovery keys, model data,

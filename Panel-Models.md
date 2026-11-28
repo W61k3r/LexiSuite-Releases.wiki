@@ -2,6 +2,31 @@
 
 The Models pages cover router residency, file inspection and selection, checked downloads, access tokens, publication previews, verified admission, offline import and network-share caching. An artifact being present on disk is **not** proof that it was verified or that inference is running. Actions operate through the Panel's authenticated native routes.
 
+## Where the Panel looks for models
+
+Every model list in the Panel reads the same folders: the Models tab, the model choices of New instance and of
+Parameters, the first-run steps, the library and Fit.
+
+- **The models folder** (`~/models`). Downloads are saved here. The Panel reads this folder and four folders
+  below it, so a Fit result in `models/fit/<name>/` and a repository that keeps one folder per quantization are
+  listed. A row says which folder its file is in.
+- **The model volume** (`/mnt/leximodel`), when it exists. It is read only.
+- **Folders you add.** On the Models tab, under **Where models are**, enter the full path of a folder and choose
+  **Add folder**. An administrator can add up to 16 folders. The Panel only reads an added folder: it never
+  changes or deletes anything in it, and a model there shows **read only** where other rows show **Delete**. A
+  path that is not a real folder is refused with the reason, and nothing is saved. **Remove from the list** takes
+  the folder off the list; the folder and its files are left alone.
+
+A model in an added folder can be used by an instance like any other, wherever on the machine the folder is.
+
+### Choose a file instead of typing its path
+
+Every setting that holds a file or a folder has a **Browse** button: the model, the vision projector, a LoRA
+adapter, a draft model, the image model files, and the path fields of Validate, Allocation and the other tool
+pages. It lists the folders and files of the home folder, starting in the models folder or where the current
+value is, and fills the path in. Typing a path still works. On **Parameters**, the model, projector and draft
+fields also offer **On this machine**, a list of the files the Models tab knows of that kind.
+
 ## Get started
 
 Open **Models** at `/rust/models`. Select **Guided model workflows** (`/rust/models/guides`) for three interactive, administrator-only walkthroughs. Each step uses the same registered owner, checks the returned result, and keeps a copy of your entered inputs for the next step; the import walkthrough carries the returned job ID into its status step. The verified-only walkthrough offers **Undo preceding setting** immediately after its reversible policy step. A queued download or running import does not count as a verified artifact. The acquisition section links to **Router status**, **Model file actions**, **Downloads and publishing**, **Verification**, **Offline import**, **Library** and **Cache transfers**. The other existing pages are **Downloads** (`/rust/downloads`), **Library** (`/rust/library`) and **Model cache** (`/rust/storage/cache`). Controls for changing model bytes, settings or job state are only offered to administrators.

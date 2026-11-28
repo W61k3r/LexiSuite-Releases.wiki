@@ -2,6 +2,12 @@
 
 Use **Diagnostics** to separate current health from historical crash evidence and from the support archives that you deliberately share. The native entry is `/rust/diagnostics`. The Diagnostics, Crash investigation, and Logs pages replace the three former classic tabs in the single native navigation. For troubleshooting beyond this page, see [Troubleshooting](Troubleshooting) and [Panel Benchmarks and Evals](Panel-Benchmarks-and-Evals).
 
+## What needs attention comes first
+
+The Diagnostics page opens with what needs attention: failed checks and warnings first, each by name with
+**Passed**, **Warning** or **Failed**; the checks that passed are behind one line. The boot self-test is a card of its
+own and appears only where there is a record. The three cards below say what each button produces.
+
 ## Collect a debug kit and send it
 
 1. Open **Diagnostics** and choose **Saved debug kits and fleet collection**, or open `/rust/diagnostics/debugkit`.
@@ -23,7 +29,7 @@ The debug kit page also shows **Fleet collection requests** and **Enrolled fleet
 2. Read **Crash analysis** and **Journal refresh state** first. The journal snapshot is bounded to the latest 4,096 matching events. A stale or pending refresh must not be presented as a final classification.
 3. Compare **Correlated hard stops** with **Capture readiness**. Netconsole, pstore, watchdog, lockup-panic and crash-dump evidence may be absent. Absence of evidence is not evidence of a power failure.
 4. Select **Engine and launch logs** at `/rust/diagnostics/logs`. Choose **Read size (bytes)** (50,000; 200,000; 1,000,000; or 4,000,000). The browser reads a new bounded snapshot when the selection changes; administrators may also choose **Read window** for the no-script form fallback. Viewers receive a fixed 200 KB initial snapshot without scripting. When **Follow log tail every 5 seconds** is checked, the browser receives live bounded updates. Clearing the checkbox pauses updates; scrolling up holds your position. An unreadable refresh preserves previously displayed lines.
-5. If needed, choose **Re-analyse** from the crash page. This explicitly requests a forced crash-report refresh. Recheck the journal state; the previous snapshot may remain stale while the new scan is prepared.
+5. If needed, choose **Re-analyze** from the crash page. This explicitly requests a forced crash-report refresh. Recheck the journal state; the previous snapshot may remain stale while the new scan is prepared.
 6. Compare the crash timing with prior parameter changes and the incident view at `/rust/crash-evidence`. Capture configuration commands are shown for review, never automatically executed.
 
 See [Panel Power and Hardware](Panel-Power-and-Hardware) for current telemetry and [Panel Storage, Backup and Updates](Panel-Storage-Backup-Updates) for recovery and preservation of separate backups.
@@ -65,7 +71,7 @@ Each help marker beside a native control has the exact text below. The registry 
 | `diagnostics.kit-upload` | Upload saved bundle | Send an existing scrubbed bundle to the configured HTTPS destination; administrators only. | `/rust/diagnostics/debugkit` | `POST /api/debugkit/upload` | — |
 | `diagnostics.kit-fleet` | Collect from fleet members | Request signed debug-kit collection from selected enrolled members; administrators only. | `/rust/diagnostics/debugkit` | `POST /api/debugkit/fleet/request, POST /api/debugkit/fleet/collect, POST /api/debugkit/fleet/push` | — |
 | `diagnostics.crash-report` | Crash analysis | Inspect prior boot and crash evidence; a missing marker cannot prove a power failure. | `/rust/diagnostics/crash` | `GET /api/crash-report` | — |
-| `diagnostics.crash-refresh` | Re-analyse | Request a refreshed journal analysis; prior evidence may remain stale until it completes. | `/rust/diagnostics/crash` | `GET /api/crash-report` | — |
+| `diagnostics.crash-refresh` | Re-analyze | Request a refreshed journal analysis; prior evidence may remain stale until it completes. | `/rust/diagnostics/crash` | `GET /api/crash-report` | — |
 | `diagnostics.capture` | Capture readiness | Read netconsole, pstore, watchdog, lockup and crash-dump readiness without executing commands. | `/rust/diagnostics/crash` | `GET /api/crash-evidence/status` | — |
 | `diagnostics.stops` | Correlated stops | Compare recorded hard stops with captured evidence; absent capture leaves cause undetermined. | `/rust/diagnostics/crash` | `GET /api/crash-evidence/stops` | — |
 | `diagnostics.journal` | Journal refresh state | See the journal refresh state and its bounded coverage before interpreting a crash report. | `/rust/diagnostics/crash` | `GET /api/crash-evidence/journal-state` | — |

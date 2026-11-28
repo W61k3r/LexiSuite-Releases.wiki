@@ -360,6 +360,21 @@ This task requires administrator permissions.
 4. **Check recorded receipts** — A completed search without a qualifying receipt cannot be treated as validated.
 5. **Inspect exact receipt evidence** — Compare measured candidates and verify local hash binding before considering a separate apply action.
 
+### Train and attach an adapter
+
+Plan a run on the adapter page, then train, evaluate on held-out data, and attach a kept adapter, each step through the Panel's own routes.
+
+This task requires administrator permissions.
+
+1. **Plan the run** — Open Adapter framework, choose the model, method, targets, rank, objective and data, and preview the exact engine command. Copy the run ID it shows into this guide.
+2. **Start training** — Starts the planned run in the background; stopping keeps its last complete checkpoint for a resume.
+3. **Wait for the trained adapter** — Recheck the run; this step stays open until training has finished and the adapter file is recorded.
+4. **Evaluate on held-out data** — Runs the evaluator on the validation split the plan set aside; the adapter file must be the one training wrote.
+5. **Verify the held-out verdict** — Only an adapter whose evaluation recorded a keep verdict goes further.
+6. **Confirm instance restart** — Attaching the adapter restarts the selected instance and may interrupt its requests.
+7. **Attach the kept adapter** — The adapter's binding to the instance's model file is checked before the instance restarts with it.
+8. **Verify the attachment** — Check that the instance's saved adapter list holds this run.
+
 ## Inference fabric
 
 ### Register two workers and plan a deployment

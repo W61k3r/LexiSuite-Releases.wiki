@@ -37,6 +37,31 @@ The installed LexiEngine must report the requested projector and image-token fla
 
 **Current classic UI limitation:** The API returns `engine_choices` for main, but the existing static classic Instances script does not yet render an engine-selector field; the separate JavaScript page is outside this update's allowed file ownership. The endpoint works independently of that missing visual picker. This implementation has not been qualified against a physical accelerator.
 
+## Change an instance's engine
+
+An instance of Lexi Engine can be switched to llama.cpp and back. Open **Engines**: the first page lists every
+instance with its engine, a list to choose another and **Switch**. The same control is the first setting on
+**Parameters**. The engine can only be changed while the instance is stopped; the page says so when it is running.
+
+The switch keeps the instance's name, model, device, port, host and context length. The previous engine's
+settings are kept in a backup folder beside the instance (the three newest are kept), so switching back does not
+lose them. The main instance of an older installation keeps its engine, and so do instances of the media
+engines: create a new instance to use another engine for them.
+
+## Parameters: what comes first
+
+The **Devices** row of Parameters shows the instance's cards by name. Its button opens the device chooser, which
+lists this machine's cards and takes any one of them, several, or all.
+
+**Parameters** opens with **Engine and backend**: the engine, then the backend as a list of what the instance's
+device can run. **Settings of this instance** follows, in sections (model, device and memory, context and cache,
+and so on). The per-request sampler fields, which are stored in the browser and are not part of the instance,
+are in a closed section at the end.
+
+A new Lexi Engine instance starts with 4-bit KV cache (`q4_0`) when its model is of the Flash-Next family and
+its backend is Vulkan, the one path where the engine accepts it. On every other path the engine accepts only
+`f16`, and that is what a new instance gets.
+
 ## Serve a model on the selected GPU or CPU
 
 1. Open **Instances and runtime workflows**, then **Create and preview**. Pick a *reported* GPU or **CPU only**, provide a new lowercase instance ID, optionally select the installed engine and backend, then provide a verified local model path and click **Preview auto-fit**. A preview does not start service and can refuse when a required signed runtime receipt or compatible build is unavailable.
@@ -155,7 +180,7 @@ Each row below corresponds to a registered help marker (including the classic co
 | **Disable kernel fusion** (`instances.param-ggml-cuda-disable-fusion`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable HIP graphs** (`instances.param-ggml-cuda-disable-graphs`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Unified memory** (`instances.param-ggml-cuda-enable-unified-memory`) | Backs GPU memory with host RAM silently: runs, twenty times slower. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
-| **HIP graph optimisation** (`instances.param-ggml-cuda-graph-opt`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
+| **HIP graph optimization** (`instances.param-ggml-cuda-graph-opt`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable pinned host memory** (`instances.param-ggml-cuda-no-pinned`) | Stops page-locked transfers: slower copies, less pinned RAM. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Register host memory** (`instances.param-ggml-cuda-register-host`) | Sets register host memory for this instance. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Allow graphics queue** (`instances.param-ggml-vk-allow-graphics-queue`) | Compute on the graphics queue when no compute queue is usable. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
@@ -169,7 +194,7 @@ Each row below corresponds to a registered help marker (including the classic co
 | **Disable dot2** (`instances.param-ggml-vk-disable-dot2`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable fp16** (`instances.param-ggml-vk-disable-f16`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable kernel fusion** (`instances.param-ggml-vk-disable-fusion`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
-| **Disable graph optimise** (`instances.param-ggml-vk-disable-graph-optimize`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
+| **Disable graph optimize** (`instances.param-ggml-vk-disable-graph-optimize`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable host-visible VRAM** (`instances.param-ggml-vk-disable-host-visible-vidmem`) | Changes how ReBAR memory is used. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable int dot** (`instances.param-ggml-vk-disable-integer-dot-product`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Disable MMVQ** (`instances.param-ggml-vk-disable-mmvq`) | A driver switch for diagnosing one specific problem; most cost speed when changed. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
