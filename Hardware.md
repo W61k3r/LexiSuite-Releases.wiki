@@ -4,12 +4,12 @@
 
 ## Inference GPU evidence
 
-November 18–19, 2026 benchmark conditions: Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running. The RTX 2060 runs use CUDA.
+Benchmark conditions of version `d484004` (November 28, 2026): Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running. The RTX 2060 runs use CUDA.
 
 | GPU | Engine lane | Evidence and boundary |
 |---|---|---|
 | **Radeon RX 7900 XTX** | Vulkan | Primary measured card. Qwen3.8 27B and Inkling-2-Mini results are in [Benchmarks](Benchmarks). |
-| **GeForce RTX 2060** | CUDA | llama.cpp b12531 is ahead in both generation and prompt processing on Qwythos 9B and Gemma 4 E4B. Results are in [Benchmarks](Benchmarks). |
+| **GeForce RTX 2060** | CUDA | Version `d484004`, November 28, 2026, Qwythos 9B and Gemma 4 E4B: rows where another engine was ahead: llama.cpp b12823 (CUDA) in generation on Qwythos 9B Q4_K_M, RTX 2060, story / mid / long prompts (49.6 / 49.7 / 48.3 against 47.2 / 46.4 / 40.5 tok/s); llama.cpp b12823 (CUDA) in prompt processing on Qwythos 9B Q4_K_M, RTX 2060, mid / long prompts (1,000.0 / 1,180.4 against 368.7 / 324.7 tok/s); llama.cpp b12823 (CUDA) in generation on Gemma 4 E4B Q4_K_M, RTX 2060, story / mid / long prompts (69.6 / 69.1 / 66.4 against 67.1 / 64.0 / 63.0 tok/s); llama.cpp b12823 (CUDA) in prompt processing on Gemma 4 E4B Q4_K_M, RTX 2060, mid / long prompts (2,471.1 / 2,835.2 against 1,153.5 / 1,230.3 tok/s). Results are in [Benchmarks](Benchmarks). |
 | **Intel UHD 630 / Gen9** | Vulkan | Engine runs using the Intel ANV Vulkan implementation; no claimed contemporary performance table. |
 
 The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and available GPU memory will vary with model and system. Device capability probing and model-fit planning are available in [Instances](Panel-Instances), [Power and Hardware](Panel-Power-and-Hardware) and [Fit Lab](Panel-Fit-Lab). A supported GPU on Linux **does not imply a working native LexiKernel GPU driver**.
