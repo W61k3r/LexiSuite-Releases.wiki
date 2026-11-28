@@ -21,7 +21,7 @@ The image builder **does not create native installer executables**: they and the
 
 From a terminal in the volume's root, run `sha256sum -c SHA256SUMS` on Linux, or `shasum -a 256 -c SHA256SUMS` on macOS. On Windows, PowerShell's `Get-FileHash -Algorithm SHA256` computes a file digest for comparison with `SHA256SUMS` or `MANIFEST.json`. `SHA256SUMS` covers the manifest and all payload files except itself, since a checksum file cannot contain its own hash. An installer must not be trusted merely because it has a plausible filename; verify the release signature and checksums first.
 
-The USB image also contains a separate, read-only `LEXIOS_INSTALL` SquashFS partition with the installer source for a live-system install to an internal disk. This is **not** the same thing as the desktop installers on `LEXISUITE`. LEXIDATA remains the last partition on disk and is eligible for first-boot growth on the documented single- and dual-kernel layouts.
+**Installing LexiOS to an internal disk is not in image `d484004`:** the image does not carry the installer source that install needs (see [Install to disk](Install-To-Disk)). The desktop installers on `LEXISUITE` are a different thing: they install LexiSuite programs on an existing Linux or Windows system.
 
 For image integrators, the development assembly entry point now requires both sources:
 
