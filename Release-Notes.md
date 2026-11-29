@@ -4,6 +4,67 @@
 
 ## USB images described in the supplied release context
 
+### `45f8ce5` · November 29, 2026
+
+**One day of work, 16 changes. The stick can now install LexiOS to an internal disk, Inkling 2 stores its cache at 4, 5, 6 or 8 bits, and Qwen3.8 Flash-Next generates faster.**
+
+**Read this first if you used an earlier stick with Secure Boot on:** this image is signed with a new development certificate (the earlier one expires on December 5, 2026). A PC that enrolled the earlier certificate refuses this image until the new certificate is added to its firmware's `db` once, the same way as the first time. Take the certificate from [lexipanel.com/download/LexiSuite-Development-SecureBoot.der](https://lexipanel.com/download/LexiSuite-Development-SecureBoot.der) or from `EFI/LEXIOS/OWNER.DER` on the stick; its SHA-256 is `292771943AD940C7F02F9DB8D69C47BFE6F88F8B6C42E7BCD38E6EDF4D483D8C`. **Known fault in this image:** the Panel's Secure Boot page still compares against the earlier certificate, so its **Download development certificate** button refuses the new file. The fix is written and comes with the next image.
+
+#### Install to an internal disk (8 changes)
+
+- **The image carries the installer.** Boot the stick, open **Storage**, pick an internal disk, read the plan, type the disk's serial, install. The image grew from 381 MB to 960 MB for it.
+- **Own code does the disk work:** partition table, FAT32 and ext3 formatting, mounting and signature checks are LexiOS code. No outside disk tool is on the image.
+- **The installed system keeps its data on the disk,** uses the whole disk for it, and carries GPU firmware in its boot files.
+- **Refusals:** the stick itself, USB and removable disks, disks under 8 GiB, a disk whose partition table is damaged. Only the root account can install.
+- Tested in a virtual machine on this image: install through the Panel, power off, start from the installed disk alone, data kept, second start. Not yet tested on a physical machine. An installed disk starts LexiOS on Linux only and has no updater configuration yet.
+
+#### LexiEngine (2 changes)
+
+- **Inkling 2: cache precision of 4, 5, 6 or 8 bits.** 8-bit rows fit a 262,144-token context on a 24 GB card. Against the vendor's reference, 8-bit rows agree on the top token 99.41% of the time (4-bit: 98.63%). 5- and 6-bit rows pass their device tests; their accuracy and speed are not measured yet.
+- **Qwen3.8 Flash-Next generates 1.3x to 1.45x faster** through the server after 16k, 64k and 128k prompts, with identical output: expert weights reach the card on eight threads while the drive is still reading. Time to the first token is unchanged.
+- Generation on Inkling 2 at a 262,144-token context is a few percent faster, with identical output. Reading a long prompt is not faster in this version on either model.
+
+#### The Panel (3 changes)
+
+- **New instance** asks for the context size, the cache precision and whether to start the instance at once, and says which precisions Inkling 2 stores.
+- **Installers & USB** rewritten in plain words.
+- **Storage** shows the install card on a booted stick.
+
+#### Speed on this version
+
+One Radeon RX 7900 XTX, one run each, November 29, 2026, version `45f8ce5`. The column on the right is version `d484004` (November 27–28).
+
+| | `45f8ce5` | `d484004` |
+|---|---:|---:|
+| Inkling-2-Mini, 4-bit cache: reads a 16,384-token prompt | 2,177.6 tok/s | 2,244 tok/s |
+| Same, generates after it (with the draft head) | 61.2 tok/s (132.6) | 64.6 tok/s (131.1) |
+| Same, reads a 261,632-token prompt | 1,152.7 tok/s | 1,157 tok/s |
+| Same, generates after it (with the draft head) | 50.0 tok/s (68.1) | 48.7 tok/s (63.2) |
+| Inkling-2-Mini, 8-bit cache: reads a 16,384-token prompt, then generates (with the draft head) | 2,155.7 tok/s, 61.0 tok/s (131.6) | not available |
+| Same, a 261,632-token prompt | 1,140.4 tok/s, 43.4 tok/s | not available |
+| Qwen3.8 Flash-Next, 262,144-token context: generates after a 16k prompt | 7.64 tok/s | 5.31 tok/s |
+| Same, after a 64k prompt | 12.49 tok/s | 9.43 tok/s |
+| Same, after a 128k prompt | 9.56 tok/s | 6.58 tok/s |
+| Same, time to the first token at 16k / 64k / 128k | 36.4 / 145.3 / 295.8 s | 37.4 / 143.6 / 295.7 s |
+
+At 4,096 and 16,384 tokens the 4-bit Inkling figures of this run are a few percent under those of `d484004`; both are single runs on a box that drifts about 3% between runs, and the cause was not separated from that drift. The 8-bit Inkling runs, the 4-bit run at 261,632 tokens and the Flash-Next runs at 64k and 128k shared the machine with a large file upload, which can only have lowered them. Drafted output was identical to plain output in every Inkling run. The comparison with llama.cpp and Strata was not repeated on this version: those tables are of version `d484004` and are labeled so.
+
+#### Next
+
+- A boot and an install of this version on a physical machine.
+- Faster reading of long prompts on Flash-Next and Inkling 2 (the work is written, not yet measured).
+- The full release benchmark list on the next version, three runs each.
+- The Windows installer run on Windows; a macOS installer.
+
+#### Tested and download
+
+Every test in the tree ran on this version: 17,952 tests, none failed. Both images passed nine boot checks in a virtual machine, and the plain image passed the 18-step install to a disk.
+
+- `LexiSuite-45f8ce5-secureboot-dev.img.xz`, 960 MB, SHA-256 `431eaf991755d2b465d8a1243f305265ece48977663d3cf1ee4482f64f21abcc`: [download page](https://lexipanel.com/download/)
+- `LexiSuite-45f8ce5-inkling-secureboot-dev.img.xz`, 18.7 GB, SHA-256 `9628f009ba0290d50439a3582c9800a74def32edde11163d7f5e8e0d0d0149c4`: [Hugging Face](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA)
+
+Every change, one line each: [all 16](Changes-45f8ce5).
+
 ### `d484004` · November 27, 2026
 
 **Two days of work, 206 changes. The Panel was rebuilt page by page, LexiKernel went from one CPU core to all of them, and the first pieces for running GPUs without Linux went in.**

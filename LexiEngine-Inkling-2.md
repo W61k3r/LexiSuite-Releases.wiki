@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `d484004`, November 27, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
+State of version `45f8ce5`, November 29, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -14,6 +14,30 @@ served by `lexi-engine --backend vulkan`. Source:
 | Routing and report | `crates/server/src/main.rs` (ahead of the generic factories), `crates/server/src/rcc_served_architectures.rs` (Vulkan lane only) |
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
+
+## Cache precision (since `45f8ce5`)
+
+The key and value caches are stored as rows of 4, 5, 6 or 8 bits per value (72, 88, 104 or 136 bytes per head). All widths use the same rotation and the same step encoding; only the level width differs.
+
+| Setting | Rows |
+|---|---|
+| `-ctk q8_0 -ctv q8_0` (or `q6_0`, `q5_0`, `q4_0`; keys and values the same) | 8, 6, 5 or 4 bits |
+| `LEXI_VULKAN_KV_DTYPE=Q8_0` (or `Q6_0`, `Q5_0`, `Q4_0`, `Q4_1`); this is what the Panel's cache precision sets, and it wins over the options | 8, 6, 5 or 4 bits |
+| `f16`, or nothing | 4 bits (with `f16` the start-up log says so) |
+| Anything else, or different types for keys and values | refused before the model loads, with the accepted values |
+
+Memory on a Radeon RX 7900 XTX (from the engine's memory plan; 524,288 was not run on the card with 5-, 6- or 8-bit rows):
+
+| Rows | Caches at 262,144 | Caches at 524,288 |
+|---|---:|---:|
+| 4-bit | 2.60 GB | 5.02 GB |
+| 5-bit | 3.18 GB | 6.14 GB |
+| 6-bit | 3.76 GB | 7.25 GB (prompt passes of 512 instead of 2,048) |
+| 8-bit | 4.92 GB | 9.48 GB: refused before loading, with the figures |
+
+Accuracy against the vendor-checkpoint reference (2 x 512 tokens, November 28, 2026): 8-bit rows mean KL 0.00112, same top token 99.41%; 4-bit rows 0.00370, 98.63%. 5- and 6-bit rows pass the device tests (rows equal the host packing word for word, attention equals the unrounded kernels on the same values, every run form gives each token what it gets alone); their accuracy and speed have not been measured yet. Speed of the 4- and 8-bit rows on this version: [Benchmarks](Benchmarks).
+
+`-b` and `-ub` are accepted but not used by this runtime: the size of a prompt pass comes from the memory plan.
 
 ## Measured on version `d484004` (November 27–28, 2026)
 

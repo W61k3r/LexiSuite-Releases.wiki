@@ -59,8 +59,15 @@ and so on). The per-request sampler fields, which are stored in the browser and 
 are in a closed section at the end.
 
 A new Lexi Engine instance starts with 4-bit KV cache (`q4_0`) when its model is of the Flash-Next family and
-its backend is Vulkan, the one path where the engine accepts it. On every other path the engine accepts only
-`f16`, and that is what a new instance gets.
+its backend is Vulkan. On the other paths a new instance gets `f16` unless you choose otherwise.
+
+**New instance form (since `45f8ce5`).** For a text engine the form asks for the **Context** size and has a box
+**Start it when created**; for Lexi Engine it also asks for the **Cache precision** (engine default, 4, 5, 6, 8 or
+16 bits). The choices are saved to the instance before its first start. What the engine does with the precision
+depends on the model: Inkling 2 stores 4, 5, 6 or 8 bits (16-bit is stored as 4-bit, and 8-bit rows fit up to a
+262,144-token context on a 24 GB card; a larger context with 8-bit rows is refused at start with the memory
+figures). A model that cannot store the chosen precision refuses to start and says why in the instance log. Batch
+and micro-batch stay at the engine's defaults.
 
 ## Serve a model on the selected GPU or CPU
 

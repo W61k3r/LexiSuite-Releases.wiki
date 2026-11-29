@@ -1,6 +1,6 @@
 # Ternary models in Training
 
-> **Status, 11/11/2026, carried over unchanged to `d484004` (not repeated on this version): experimental.** Loading ternary GGUF files and decoding them on the CPU is tested. The GPU kernels have not been run on a card, training covers a single layer on the CPU, and conversion has not been run on a full model. Ternary models recall facts worse than the model they were made from.
+> **Status, 11/11/2026, carried over unchanged to `45f8ce5` (not repeated on this version): experimental.** Loading ternary GGUF files and decoding them on the CPU is tested. The GPU kernels have not been run on a card, training covers a single layer on the CPU, and conversion has not been run on a full model. Ternary models recall facts worse than the model they were made from.
 
 Ternary conversion and recovery are **opt-in**. They run in a separate managed
 job store and do not change normal GGUF inference, LoRA training, or the rest
