@@ -1,6 +1,6 @@
 # Install LexiOS to an internal disk
 
-> **Status, 11/29/2026 (image `45f8ce5`): in the image, proven in a virtual machine only.** On this image the whole path ran in a virtual machine: install through the Panel from the booted stick, power off, start from the installed disk alone, data kept across a restart. It has not been run on a physical machine, and an interrupted install has not been tested. Do not use it on a machine whose data matters.
+> **Status, 11/30/2026 (image `2922c5c`): in the image, proven in a virtual machine only.** On the plain image of this version the whole path ran in a virtual machine (18 steps, the first run with this version's installer changes): install through the Panel from the booted stick, power off, start from the installed disk alone, data kept across a restart. It has not been run on a physical machine, and an interrupted install has not been tested. Do not use it on a machine whose data matters.
 
 **Warning: this erases the whole selected disk.** Every partition on it is lost: other operating systems, recovery partitions, model files. Back up what you need to other storage first.
 
@@ -11,7 +11,7 @@
 - An internal disk of **8 GiB or more** (SATA or NVMe) that reports a serial number.
 - With Secure Boot on: the development certificate in the firmware's `db` ([Secure Boot](Secure-Boot)).
 
-The installer refuses: the stick itself, any USB or removable disk, a disk under 8 GiB, a read-only disk, a disk in use (mounted, swap, or the one the system runs from), a disk holding VMware VMFS volumes, and a disk whose partition table is damaged (a backup GPT header without a readable primary one).
+The installer refuses: the stick itself, any USB or removable disk, a disk under 8 GiB, a read-only disk, a disk in use (mounted, swap, or the one the system runs from), a disk holding VMware VMFS volumes, and a disk whose partition table is damaged (a backup GPT header without a readable primary one). Since `2922c5c` the installer always reads the disk's raw partition table for the VMware check, so a disk with a damaged table that may hold VMware storage is refused even when the system lists no partitions on it.
 
 ## Steps
 
@@ -31,7 +31,7 @@ The installer refuses: the stick itself, any USB or removable disk, a disk under
 | `LEXIOS_B`, `LEXIOS_B_HASH` | System slot B, the same system, for updates |
 | `LEXIOS_STATE` (ext3 layout, mounted with the ext4 driver) | Everything that changes: settings, accounts, models, logs. It fills the rest of the disk and is mounted at `/data`. |
 
-The installer checks the signature of each boot file and the integrity tree of each system slot before it writes, and reads back what it wrote. Partitioning, formatting, mounting and the signature checks are done by LexiOS's own code; no outside disk tool is on the image.
+The installer checks the signature of each boot file and the integrity tree of each system slot before it writes, and reads back what it wrote. Since `2922c5c` it verifies the very bytes it then uses, writes the firmware fallback boot file last, and derives the identifiers it writes from the target disk, so two disks installed from one stick get different identifiers. Partitioning, formatting, mounting and the signature checks are done by LexiOS's own code; no outside disk tool is on the image.
 
 ## Limits of this version
 

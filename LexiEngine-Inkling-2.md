@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `45f8ce5`, November 29, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
+State of version `2922c5c`, November 30, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -15,7 +15,26 @@ served by `lexi-engine --backend vulkan`. Source:
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
 
-## Cache precision (since `45f8ce5`)
+## Prompt attention kernel (since `2922c5c`)
+
+Prompt passes use a new attention kernel by default: it keeps each query's sums in registers, and the controllers run eight tokens at a time. Long prompts are read faster (figures of this version: [Benchmarks](Benchmarks)). The new kernel sums in another order, so its output is not bit for bit that of `45f8ce5` (November 29, 2026): the two pick the same top token on 98.8% of 510 positions. Against the vendor's reference the new kernel measures a mean KL of 0.00307 where the old one measured 0.00377 with the 4-bit cache, and 0.00191 where the old one measured 0.00165 with the 8-bit cache; it picks the reference's top token on 99.2% and 99.4% of positions. `LEXI_INKLING_ATTN_FLASH=0` selects the old kernel.
+
+## Tensor parallel (experimental, since `2922c5c`; off by default)
+
+The routed experts of all 24 layers can be split across several ranks. A rank is a Vulkan device number; a number may repeat, so several ranks can sit on one card. Rank 0 keeps attention with its cache rows, the mixes, the controllers, the router, the embedding, the output head and the draft head; every further rank holds only its share of the experts (two ranks: experts 0 to 63 and 64 to 127). Attention is not split.
+
+| Where | Setting |
+|---|---|
+| Engine | `--tensor-parallel N --tensor-parallel-devices LIST`: N ranks; LIST is one Vulkan device number per rank, for example `0,1` or `0,0`. Without a list every rank is on device 0. |
+| Panel | New instance: **Tensor parallel (experimental)**. In an instance's settings: `TENSOR_PARALLEL` (ranks; 0 is off) and `TENSOR_PARALLEL_DEVICES`. |
+
+- With it off, output is bit for bit as before. With it on, the result is deterministic, but not bit for bit that of one device: the ranks' sums are added in rank order. Checked against one device on version `2922c5c`: same top token on 512 of 512 positions with unrounded caches, KL 0.00008; from one near-tie between two experts on, the two can pick a different expert.
+- Rows cross between ranks through system memory. On one card it is therefore slower than one rank: 1,006 to 1,018 against 2,171 to 2,192 tok/s reading a 16,384-token prompt on a Radeon RX 7900 XTX. It has not been benchmarked on a machine with two fast cards.
+- Memory is checked for every card before anything is allocated. A card that cannot hold its share refuses the start and names the card, the bytes needed and the bytes free. Also refused: the options with a model other than Inkling 2 or Qwen3.8 Flash-Next, a device list whose length is not the number of ranks, options that disagree with the environment switches `LEXI_INKLING_TP` and `LEXI_INKLING_TP_DEVICES`, and `LEXI_INKLING_W4A8=1` together with tensor parallel.
+- The draft head, prompt reuse, pictures, adapters and decisions run on rank 0 as before.
+- Qwen3.8 Flash-Next takes the same options. There the experts are split, each further rank holding the share its card has room for; attention and every cache stay on rank 0. With two and three ranks on one card its output was bit for bit that of one device; across a Radeon RX 7900 XTX and an RTX 2060 it gave the same top token on 32 of 32 positions, not bit for bit. `--devices` naming more than the first rank's device beside tensor parallel is refused. The Qwen3.8 27B is not covered.
+
+## Cache precision (since `45f8ce5`, November 29, 2026)
 
 The key and value caches are stored as rows of 4, 5, 6 or 8 bits per value (72, 88, 104 or 136 bytes per head). All widths use the same rotation and the same step encoding; only the level width differs.
 

@@ -4,6 +4,87 @@
 
 ## USB images described in the supplied release context
 
+### `2922c5c` · November 30, 2026
+
+**An audit release: 92 changes. Two audit rounds were read against the code and their confirmed findings fixed; long prompts read faster on Qwen3.8 Flash-Next and Inkling 2; tensor parallel arrives as an experimental switch.**
+
+**Secure Boot:** the same development certificate as `45f8ce5` (SHA-256 `292771943AD940C7F02F9DB8D69C47BFE6F88F8B6C42E7BCD38E6EDF4D483D8C`): a PC that started `45f8ce5` with Secure Boot on starts this image as it is. The Panel's Secure Boot page now accepts the certificate: the fault named in the last notes is fixed.
+
+#### What the audits were
+
+- Round 1: the whole tree in 97 parts, four lenses (security, continuity, compatibility, speed). The parts were too large and were read at 7 to 11%, so every high finding was checked by hand against the code: 129 checked, 119 confirmed, 10 struck, 50 fixed.
+- Round 2: 97 of 100 parts of about 5,000 lines each, read in full: 925 findings, 247 rated high. 241 of the high findings were checked against the code: 237 confirmed, 4 struck or not a fault as rated, 43 (two more in part) fixed. The rest are open and listed, not claimed.
+- Most findings rated high were medium or low once the conditions around them were read. The ones below are those that mattered.
+
+#### Vulnerabilities closed
+
+- **Root-only routes** (system update, disk install, backup recovery) accepted the Panel's internal service header in place of the root password. They no longer do.
+- **Restart export** could read another instance's records, or files outside its folder, through an unchecked parameter.
+- **Model verification** (`LEXI_MODEL_VERIFY=full`) saved a changed model's fingerprint before refusing it, so the second load accepted it.
+- **Fleet:** a fresh join code could replace an enrolled box and its token.
+- **Vault:** a configuration that lost its "on" flag wrote results unencrypted.
+- **Remote endpoints:** a replaced endpoint kept the API key saved for the old address.
+- **Engine credentials:** the key file's owner is now checked; an unusable `LEXI_ENGINE_API_KEYS` is refused instead of meaning "no keys"; operator keys are compared against every inference key.
+- **Installer:** the VMware-storage check ran only when the kernel listed partitions; it now always reads the raw table. The installer verifies the bytes it then uses.
+- **Panel:** multi-user mode is refused without an administrator; model-file metadata can no longer exhaust the stack; a GPU tuning run that ends with a thermal alarm is no longer reported clean.
+
+#### A more stable platform
+
+- **Installer:** the firmware fallback boot file is written last, after the state partition is staged; a failed unmount no longer leads to deleting what was installed; two disks installed from one stick get different identifiers.
+- **LexiOS:** the first process kept running but stopped supervising when a lease release failed; a 32 KiB audit-log limit would eventually have refused every install, update and diagnostics run. Both fixed.
+- **Engine:** a model load that cannot fit no longer evicts an idle model first; a fused normalization kernel no longer shares storage between groups of threads; three CUDA kernel checks no longer accept NaN as a pass.
+- **Uninstall:** purge refuses a folder with a disk mounted under it (it deleted files on a model disk mounted under `models/`). **Agents:** an answer cut off by the token limit while tools are offered returns "length" instead of a server error. **Wi-Fi under LexiKernel:** every scan and join failed on a wrong socket family; fixed.
+- **Desktop installers:** rollback restores root files with root ownership; the Windows media writer's embedded code compiles; the WSL installer's script parses.
+
+#### Faster
+
+- **Qwen3.8 Flash-Next reads long prompts faster,** identical output (logits byte for byte at 128k and 256k): time to the first token through the server 132.2 s after a 64k prompt (`45f8ce5`: 145.3) and 559.6 s after a 256k prompt (an earlier build of 11/29: 681.4, one run). Three runs each on the work branch: 130.8 to 146.8 s and 549.5 to 571.8 s.
+- **Inkling 2 reads long prompts faster:** 32% at 262K and 36% (three runs on the work branch, 750 to 1,020 tok/s) at 524K, from a new attention kernel that keeps each query's sums in registers, and controllers that run eight tokens at a time. The new kernel sums in another order, so its output is not bit for bit that of `45f8ce5`: the two pick the same top token on 98.8% of 510 positions, and against the vendor's reference the new one measures better with the 4-bit cache and about the same with the 8-bit cache (mean KL 0.00307 against 0.00377 with the 4-bit cache, 0.00191 against 0.00165 with the 8-bit cache; same top token 99.2% and 99.4%). `LEXI_INKLING_ATTN_FLASH=0` selects the old kernel.
+
+#### Tensor parallel (experimental, off by default)
+
+- **Inkling 2 can split its routed experts across several ranks** (Vulkan devices, or several ranks on one card). New instance has "Tensor parallel (experimental)"; the engine takes `--tensor-parallel N --tensor-parallel-devices LIST`.
+- With it off, output is bit for bit as before. With it on, the result is deterministic and was checked against one device (Flash-Next: bit for bit with two and three ranks on one card. Inkling 2: same top token on 512 of 512 positions with unrounded caches, KL 0.00008; from one near-tie between two experts on, the two can pick a different expert, measured).
+- It is tested for correctness with several ranks on one card and across two different devices. It has not been benchmarked on a machine with two fast cards: none was available. On one card it is slower than one rank (1,006 to 1,018 against 2,171 to 2,192 tok/s reading at 16K), because rows cross through system memory; that is expected and is not what it is for.
+- Not yet split: attention (on Inkling 2 the routed experts are split, on Flash-Next the experts; attention stays on the first rank. A Radeon RX 7900 XTX with an RTX 2060 as second rank ran Flash-Next with uneven shares (same top token on 32 of 32 positions, not bit for bit across the two makes of card). The Qwen3.8 27B is not covered yet).
+
+#### Speed on this version
+
+One Radeon RX 7900 XTX, one run each, November 30, 2026, version `2922c5c`. The right column is the same run on version `45f8ce5` (November 29).
+
+| | `2922c5c` | `45f8ce5` |
+|---|---:|---:|
+| Inkling-2-Mini, 4-bit cache: reads a 16,384-token prompt | 2,471.4 tok/s | 2,177.6 tok/s |
+| Same, generates after it (with the draft head) | 62.9 tok/s (137.0) | 61.2 tok/s (132.6) |
+| Same, reads a 261,632-token prompt | 1,525.7 tok/s | 1,152.7 tok/s |
+| Same, generates after it (with the draft head) | 50.1 tok/s (64.9) | 50.0 tok/s (68.1) |
+| Inkling-2-Mini, 8-bit cache: reads a 16,384-token prompt, then generates (with the draft head) | 2,436.8 tok/s, 61.0 tok/s (135.2) | 2,155.7 tok/s, 61.0 tok/s (131.6) |
+| Same, a 261,632-token prompt | 1,483.8 tok/s, 43.7 tok/s | 1,140.4 tok/s, 43.4 tok/s |
+| Qwen3.8 Flash-Next, 262,144-token context: generates after a 16k / 64k / 128k prompt | 6.90 / 12.73 / 9.54 tok/s | 7.64 / 12.49 / 9.56 tok/s |
+| Same, time to the first token at 16k / 64k / 128k | 37.5 / 132.2 / 266.7 s | 36.4 / 145.3 / 295.8 s |
+| Same, a 256k prompt (255,999 tokens): time to the first token, prompt rate | 559.6 s, 457 tok/s | not measured |
+
+Drafted output was identical to plain output in every Inkling run. Drafted generation after the 261,632-token prompt was 64.9 tok/s in this run against 68.1 on `45f8ce5`; drafted speed follows how many proposals the text accepts, and neither run was repeated. These are single runs on a machine that drifts about 3% between runs. Flash-Next after the 16k prompt generated at 6.90 tok/s in this run against 7.64 on `45f8ce5`, and its first token came 1.1 s later; the generation code did not change between the versions, and the cause was not separated from run-to-run drift. At 256k the prompt fills the context and the reply ends at its first token, as before.
+
+#### Known and open
+
+- No physical machine has booted or installed this version.
+- Open audit findings: round 1: 69 confirmed high findings not fixed, 619 medium and low findings not checked. Round 2: 194 confirmed high findings not fixed, 6 high findings not checked, 678 medium and low findings not checked. Two LexiKernel faults stay high (a forked child's file descriptors are copied late; the page cache can zero bytes another open wrote); they affect the LexiKernel boot entry only. On the LexiKernel boot entry the Panel must not use its no-replace rename: the first-boot and backup fixes that used it were taken back out for this image, and uploads, the file manager and the scheduled-update claim still use it there.
+- Decisions not taken: whether "Full" backup includes accounts; where the root power helper may be installed from; whether an installed system without its state partition stops in recovery; re-wrapping the password store on a password change.
+- The comparison with llama.cpp and Strata was not repeated on this version; those tables are of version `d484004` and are labeled so.
+- Tensor parallel was not benchmarked on a machine with two fast cards.
+
+#### Tested and download
+
+Every test in the tree ran on this version: 17,997 tests, none failed (engine 5,982, LexiOS with LexiKernel 7,648, Panel 4,367). Gate with Rust 1.100.1: engine 4,500 passed, server 630, LexiKernel 938, LexiOS 392, none failed. Both images passed nine boot checks in a virtual machine, and the plain image passed the 18-step install to a disk, the first run with this version's installer changes.
+
+Three tests fail when the machine is under load or short of free disk and pass alone; they are named on [Home](Home). The first image built for this release (`02a3cd6`) failed its LexiKernel boot checks and was not published: an audit fix used a system call the LexiKernel refuses to the Panel. That fix was taken back out, and the commit was gated again in full.
+
+- `LexiSuite-2922c5c-secureboot-dev.img.xz`, 960 MB, SHA-256 `9082beef835e343084ef6e035dd8a0097f041473d7eef35e4d1920a8f510e98e`: [download page](https://lexipanel.com/download/)
+- `LexiSuite-2922c5c-inkling-secureboot-dev.img.xz`, 18.7 GB, SHA-256 `ad2892fea1312029a86b642e80adae87213f3de76b2aee66b46a98f82ae05555`: [Hugging Face](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA)
+
+Every change, one line each: [all 92](Changes-2922c5c).
+
 ### `45f8ce5` · November 29, 2026
 
 **One day of work, 16 changes. The stick can now install LexiOS to an internal disk, Inkling 2 stores its cache at 4, 5, 6 or 8 bits, and Qwen3.8 Flash-Next generates faster.**

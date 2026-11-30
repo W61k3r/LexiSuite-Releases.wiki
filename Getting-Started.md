@@ -4,7 +4,7 @@
 
 ## 1. Download the newest image
 
-The newest image, `45f8ce5` (November 29, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. An all-in-one image of this version with Inkling-2-Mini already in its model folder, image tower included (18.7 GB to download, 24.3 GB when written, so a 32 GB stick or larger), and the model files by themselves are at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, `2922c5c` (November 30, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. An all-in-one image of this version with Inkling-2-Mini already in its model folder, image tower included (18.7 GB to download, 24.3 GB when written, so a 32 GB stick or larger), and the model files by themselves are at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|
@@ -30,7 +30,7 @@ The script checks the image against its checksum, lists only USB disks, refuses 
 
 Restart the PC, open its boot-device menu (often F12, F11 or Esc) and choose the USB stick.
 
-- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5` on use a new certificate; a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
+- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and `2922c5c` uses the same one; a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
 - **Secure Boot off:** the stick boots as it is. A development image asks before starting LexiKernel unverified.
 
 The boot menu offers two systems. Start with **2 LexiOS on Linux 7.4**: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. [Kernels](Kernels) compares them.

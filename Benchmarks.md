@@ -1,10 +1,30 @@
 # Benchmarks: LexiEngine against llama.cpp, and how to reproduce it
 
-**LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has a short list measured on the current version `45f8ce5`, the full release list of version `d484004`, the cases where other engines are ahead, and the method.
+**LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has a short list measured on the current version `2922c5c` (November 30, 2026), the same list of version `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## Measured on the current version (`45f8ce5`, November 29, 2026)
+## Measured on the current version (`2922c5c`, November 30, 2026)
 
-This table was measured on this version on November 29, 2026: LexiEngine only, one run each, Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, the engine compiled with Rust 1.100.1. It covers what changed in this version; the right column is the same run on version `d484004`. At 4,096 and 16,384 tokens the 4-bit Inkling figures of this run are a few percent under those of `d484004`; both are single runs on a box that drifts about 3% between runs, and the cause was not separated from that drift. The 8-bit Inkling runs, the 4-bit run at 261,632 tokens and the Flash-Next runs at 64k and 128k shared the machine with a large file upload, which can only have lowered them. Drafted output was identical to plain output in every Inkling run.
+LexiEngine only. The comparison with llama.cpp and Strata was not repeated on this version. One Radeon RX 7900 XTX, one run each, November 30, 2026, version `2922c5c`. The right column is the same run on version `45f8ce5` (November 29).
+
+| | `2922c5c` | `45f8ce5` |
+|---|---:|---:|
+| Inkling-2-Mini, 4-bit cache: reads a 16,384-token prompt | 2,471.4 tok/s | 2,177.6 tok/s |
+| Same, generates after it (with the draft head) | 62.9 tok/s (137.0) | 61.2 tok/s (132.6) |
+| Same, reads a 261,632-token prompt | 1,525.7 tok/s | 1,152.7 tok/s |
+| Same, generates after it (with the draft head) | 50.1 tok/s (64.9) | 50.0 tok/s (68.1) |
+| Inkling-2-Mini, 8-bit cache: reads a 16,384-token prompt, then generates (with the draft head) | 2,436.8 tok/s, 61.0 tok/s (135.2) | 2,155.7 tok/s, 61.0 tok/s (131.6) |
+| Same, a 261,632-token prompt | 1,483.8 tok/s, 43.7 tok/s | 1,140.4 tok/s, 43.4 tok/s |
+| Qwen3.8 Flash-Next, 262,144-token context: generates after a 16k / 64k / 128k prompt | 6.90 / 12.73 / 9.54 tok/s | 7.64 / 12.49 / 9.56 tok/s |
+| Same, time to the first token at 16k / 64k / 128k | 37.5 / 132.2 / 266.7 s | 36.4 / 145.3 / 295.8 s |
+| Same, a 256k prompt (255,999 tokens): time to the first token, prompt rate | 559.6 s, 457 tok/s | not measured |
+
+Drafted output was identical to plain output in every Inkling run. Drafted generation after the 261,632-token prompt was 64.9 tok/s in this run against 68.1 on `45f8ce5`; drafted speed follows how many proposals the text accepts, and neither run was repeated. These are single runs on a machine that drifts about 3% between runs. Flash-Next after the 16k prompt generated at 6.90 tok/s in this run against 7.64 on `45f8ce5`, and its first token came 1.1 s later; the generation code did not change between the versions, and the cause was not separated from run-to-run drift. At 256k the prompt fills the context and the reply ends at its first token, as before.
+
+Inkling-2-Mini at 4,096 tokens on this version: 4-bit cache 2,541.9 tok/s on the prompt, 65.0 tok/s generating (138.2 with the draft head); 8-bit cache 2,497.5, 62.9 (138.3). Flash-Next prompt processing in these runs: 426 / 484 / 480 / 457 tok/s at 16k / 64k / 128k / 256k.
+
+## Measured on version `45f8ce5` (November 29, 2026)
+
+This table was measured on version `45f8ce5` on November 29, 2026: LexiEngine only, one run each, Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, the engine compiled with Rust 1.100.1. It covers what changed in that version; the right column is the same run on version `d484004`. At 4,096 and 16,384 tokens the 4-bit Inkling figures of this run are a few percent under those of `d484004`; both are single runs on a box that drifts about 3% between runs, and the cause was not separated from that drift. The 8-bit Inkling runs, the 4-bit run at 261,632 tokens and the Flash-Next runs at 64k and 128k shared the machine with a large file upload, which can only have lowered them. Drafted output was identical to plain output in every Inkling run.
 
 | What (version `45f8ce5`, November 29, 2026) | `45f8ce5` | `d484004` (November 27–28) |
 |---|---:|---:|
@@ -19,9 +39,9 @@ This table was measured on this version on November 29, 2026: LexiEngine only, o
 | Same, generation after a 128k prompt | 9.56 tok/s | 6.58 tok/s |
 | Same, time to first token at 16k / 64k / 128k | 36.4 / 145.3 / 295.8 s | 37.4 / 143.6 / 295.7 s |
 
-Inkling-2-Mini at 4,096 tokens on this version: 4-bit cache 2,296.7 tok/s on the prompt, 64.2 tok/s generating (131.7 with the draft head); 8-bit cache 2,166.4, 57.8 (129.5). Flash-Next prompt processing in these runs: 439 / 440 / 433 tok/s at 16k / 64k / 128k.
+Inkling-2-Mini at 4,096 tokens on version `45f8ce5`: 4-bit cache 2,296.7 tok/s on the prompt, 64.2 tok/s generating (131.7 with the draft head); 8-bit cache 2,166.4, 57.8 (129.5). Flash-Next prompt processing in these runs: 439 / 440 / 433 tok/s at 16k / 64k / 128k.
 
-## Full release list (version `d484004`, November 28, 2026; not repeated on `45f8ce5`)
+## Full release list (version `d484004`, November 28, 2026; not repeated on `45f8ce5` or `2922c5c`)
 
 All tables in this part were measured on version `d484004` on November 28, 2026 (Inkling-2-Mini: November 27–28), against
 **llama.cpp b12823** and, on Qwen3.8 Flash-Next, **Strata 0.2.23** (its Linux RX 7900 engine 0.1.69, the build that the 0.2.23 release installs on this card). llama.cpp b12823 (published November 27, 2026) was the most recent llama.cpp release when the run started on November 28; it ran as the official Vulkan build on the RX 7900 XTX and the official CUDA 12.8 build on the RTX 2060. A short check on the 27B before the run put it level with b12722 on this card (2,048-token prompt 892.5 against 889.9 tok/s, generation 38.52 against 37.72 tok/s). Generation is tokens per second after the first

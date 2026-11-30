@@ -61,13 +61,22 @@ are in a closed section at the end.
 A new Lexi Engine instance starts with 4-bit KV cache (`q4_0`) when its model is of the Flash-Next family and
 its backend is Vulkan. On the other paths a new instance gets `f16` unless you choose otherwise.
 
-**New instance form (since `45f8ce5`).** For a text engine the form asks for the **Context** size and has a box
+**New instance form (since `45f8ce5`, November 29, 2026).** For a text engine the form asks for the **Context** size and has a box
 **Start it when created**; for Lexi Engine it also asks for the **Cache precision** (engine default, 4, 5, 6, 8 or
 16 bits). The choices are saved to the instance before its first start. What the engine does with the precision
 depends on the model: Inkling 2 stores 4, 5, 6 or 8 bits (16-bit is stored as 4-bit, and 8-bit rows fit up to a
 262,144-token context on a 24 GB card; a larger context with 8-bit rows is refused at start with the memory
 figures). A model that cannot store the chosen precision refuses to start and says why in the instance log. Batch
 and micro-batch stay at the engine's defaults.
+
+**Tensor parallel (experimental, since `2922c5c`, November 30, 2026).** For Lexi Engine with an Inkling 2 or
+Qwen3.8 Flash-Next model the form has **Tensor parallel (experimental)**: the number of ranks and, if wanted, a
+list of Vulkan device numbers, one per rank (a number may repeat). It is off by default. The same choice is in the
+instance's settings under device and memory as `TENSOR_PARALLEL` (0 is off) and `TENSOR_PARALLEL_DEVICES`. It splits
+the model's experts across the ranks; attention stays on the first rank. A choice that cannot be honored (another
+model, a list of the wrong length, a card without room for its share) is refused with the reason. On one card it is
+slower than off, and it has not been benchmarked on a machine with two fast cards. What is split and what was
+measured: [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
 
 ## Serve a model on the selected GPU or CPU
 
