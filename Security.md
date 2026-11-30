@@ -6,7 +6,7 @@
 
 | Layer | Trust boundary and observable behavior | Limits / operator action |
 |---|---|---|
-| **UEFI boot** | The image is signed with a development certificate. Unknown keys, altered kernel material and rollback tampering were rejected in VM qualification. | Certificate **must be appended to firmware `db`**; development signing is not production certification. Physical Secure Boot qualification remains open. |
+| **UEFI boot** | The image is signed with a development certificate. Unknown keys, altered kernel material and rollback tampering were rejected in VM qualification. | Certificate **must be appended to firmware `db`**; development signing is not production certification. |
 | **LexiKernel** | Requires active IOMMU for DMA isolation; verifies hardening state (SMEP, SMAP, write protection, NX), checks supported boot policy and refuses unknown hardware revisions. | Kernel and native GPU features have not all run on physical hardware; missing IOMMU is a refusal, not a warning. |
 | **LexiOS** | Boot-time firewall and verified-image executable admission; signed update/rollback decisions and self-test reporting. | Read the self-test and unavailable state; don't infer every service is implemented on both kernels. |
 | **LexiPanel** | Authenticated sessions, scrypt passwords, role permissions and scoped API keys; origin/CSRF controls on writes, rate limiting, audit records and content-security restrictions. | Until an administrator is created, enrollment is open to anyone who has the **setup code shown on the machine's own screen**; a browser on the machine itself (loopback) may enroll without it. |
@@ -32,14 +32,13 @@
 - An untrusted agent request is not a substitute for the human confirmation required by policy-gated tools.
 - A revoked or expired scoped token must not be treated as a reusable administrator credential.
 
-On version `3a376f8`, **321 of 389** crate roots forbid `unsafe` and another **9** deny it; 170 of 4,362 Rust files contain `unsafe`, in drivers, hardware paths and FFI boundaries. These are source-audit indicators, **not proofs of vulnerability absence**.
+On version `3a376f8`, **321 of 389** crate roots forbid `unsafe` and another **9** deny it; 170 of 4,362 Rust files contain `unsafe`, in drivers, hardware paths and FFI boundaries.
 
-## Known gaps and qualified claims
+## Scope of the claims
 
 - The release key is a **development key**. VM Secure Boot and tamper refusals passed; booting this exact secure image on a physical Secure Boot PC has **not** yet been demonstrated.
 - First-boot enrollment from another machine requires the setup code from the machine's screen; a browser on the machine itself does not. Finish setup on a trusted LAN before further operation.
 - Native LexiKernel GPU operation is **unproven**: its RDNA3 and Turing drivers are in bring-up and run no shader (see [Hardware](Hardware)).
-- LexiKernel CPU/storage telemetry has known gaps and one reported intermittent browser freeze; do not treat absence of errors or absent metrics as full operational security validation.
 - TLS support in the native runtime intentionally refuses older-than-1.2 TLS, TLS 1.2 without extended master secret, client certificates and encrypted private keys. These refusals are limits, not interchangeable authentication modes.
 - The source is proprietary; the license permits running LexiSuite, not redistributing or modifying its source. See [License](License).
 

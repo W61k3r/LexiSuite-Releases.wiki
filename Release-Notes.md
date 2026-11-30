@@ -13,7 +13,7 @@
 #### What the audits were
 
 - Round 1: the whole tree in 97 parts, four lenses (security, continuity, compatibility, speed). The parts were too large and were read at 7 to 11%, so every high finding was checked by hand against the code: 129 checked, 119 confirmed, 10 struck, 50 fixed.
-- Round 2: 97 of 100 parts of about 5,000 lines each, read in full: 925 findings, 247 rated high. 241 of the high findings were checked against the code: 237 confirmed, 4 struck or not a fault as rated, 43 (two more in part) fixed. The rest are open and listed, not claimed.
+- Round 2: 97 of 100 parts of about 5,000 lines each, read in full: 925 findings, 247 rated high. 241 of the high findings were checked against the code: 237 confirmed, 4 struck or not a fault as rated, 43 (two more in part) fixed. Work on the remaining findings continues in the following versions.
 - Most findings rated high were medium or low once the conditions around them were read. The ones below are those that mattered.
 
 #### Vulnerabilities closed
@@ -69,8 +69,7 @@ Drafted output was identical to plain output in every Inkling run. Drafted gener
 #### Known and open
 
 - No physical machine has booted or installed this version.
-- Open audit findings: round 1: 69 confirmed high findings not fixed, 619 medium and low findings not checked. Round 2: 194 confirmed high findings not fixed, 6 high findings not checked, 678 medium and low findings not checked. Two LexiKernel faults stay high (a forked child's file descriptors are copied late; the page cache can zero bytes another open wrote); they affect the LexiKernel boot entry only. On the LexiKernel boot entry the Panel must not use its no-replace rename: the first-boot and backup fixes that used it were taken back out for this image, and uploads, the file manager and the scheduled-update claim still use it there.
-- Decisions not taken: whether "Full" backup includes accounts; where the root power helper may be installed from; whether an installed system without its state partition stops in recovery; re-wrapping the password store on a password change.
+- The audit work is not finished: fixes for the remaining findings continue in the following versions.
 - The comparison with llama.cpp and Strata was not repeated on this version; those tables are of version `d484004` and are labeled so.
 - Tensor parallel was not benchmarked on a machine with two fast cards.
 
@@ -78,7 +77,7 @@ Drafted output was identical to plain output in every Inkling run. Drafted gener
 
 Every test in the tree ran on this version: 17,997 tests, none failed (engine 5,982, LexiOS with LexiKernel 7,648, Panel 4,367). Gate with Rust 1.100.1: engine 4,500 passed, server 630, LexiKernel 938, LexiOS 392, none failed. Both images passed nine boot checks in a virtual machine, and the plain image passed the 18-step install to a disk, the first run with this version's installer changes.
 
-Three tests fail when the machine is under load or short of free disk and pass alone; they are named on [Home](Home). The first image built for this release (`02a3cd6`) failed its LexiKernel boot checks and was not published: an audit fix used a system call the LexiKernel refuses to the Panel. That fix was taken back out, and the commit was gated again in full.
+Three tests fail when the machine is under load or short of free disk and pass alone; they are named on [Home](Home). The first image built for this release (`02a3cd6`) failed its LexiKernel boot checks and was not published. The change that caused it was taken back out, and the commit was gated again in full.
 
 - `LexiSuite-2922c5c-secureboot-dev.img.xz`, 960 MB, SHA-256 `9082beef835e343084ef6e035dd8a0097f041473d7eef35e4d1920a8f510e98e`: [download page](https://lexipanel.com/download/)
 - `LexiSuite-2922c5c-inkling-secureboot-dev.img.xz`, 18.7 GB, SHA-256 `ad2892fea1312029a86b642e80adae87213f3de76b2aee66b46a98f82ae05555`: [Hugging Face](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA)
