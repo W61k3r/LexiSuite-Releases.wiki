@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `2922c5c`, November 30, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
+State of version `996260c`, December 1, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
