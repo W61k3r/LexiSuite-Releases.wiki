@@ -918,6 +918,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Approve signed release | Approves one verified candidate only after reviewing its exact manifest and rollback index. | /rust/settings/update |
 | Apply signed release | Applies the approved signed release; the updater controls the inactive slot and reboot state. | /rust/settings/update |
 | Roll back signed release | Restores an eligible known-good release through the protected updater. | /rust/settings/update |
+| Acknowledge an update step with unknown outcome | After an update step was stopped past its deadline, updates wait until you have checked the system and acknowledge it here. | /rust/settings/update |
 | Inspect repository plan | Requests a read-only plan from the installed pinned-source updater; refuses an unbound owner. | /rust/settings/update |
 | Build pinned source | Requests an authenticated build at the exact owner-provisioned source revision. | /rust/settings/update |
 | Request signed image | Asks the privileged owner to build an installer or live image from the pinned release. | /rust/settings/update |
