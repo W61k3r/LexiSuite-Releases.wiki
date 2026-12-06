@@ -25,7 +25,7 @@ whether the break comes from quantum computers or from a practical shortcut towa
   independent implementation.
 - **Two signatures everywhere.** A classical signature always has a second one from another family (a lattice
   signature or a hash-based one), and both must verify: system updates, the trust store, provenance, enrollment, image
-  identity, licences, evidence and attestation records, release decisions, fleet remote actions, the Panel's
+  identity, licenses, evidence and attestation records, release decisions, fleet remote actions, the Panel's
   certificates and the agent's pairing.
 - **Key exchange combines unrelated methods.** LexiSuite's own TLS 1.3 uses the hybrid group with a pre-shared secret
   mixed in, and one session key is derived from several exchanges that share no math. LexiOS's SSH runs the hybrid
