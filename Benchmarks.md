@@ -1,8 +1,73 @@
 # Benchmarks: LexiEngine against llama.cpp, and how to reproduce it
 
-**LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has a short list measured on the current version `996260c` (December 1, 2026), the same list of versions `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
+**LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the list of the current version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## Measured on the current version (`996260c`, December 1, 2026)
+## Measured on the current version (`ad31b74`, December 6, 2026)
+
+The current version is `ad31b74` (December 6, 2026). Everything in this section was measured on it, or on code it shares unchanged with `990f5c8`, as each table says. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running. Each engine read the same model file. **Bold** marks the faster engine in each row.
+
+### Qwen4-35B-A3B against llama.cpp b13023
+
+Qwen4-35B-A3B UD-Q4_K_M at a 65,536-token context, served over the chat API: 256 tokens written after each prompt, temperature 0, thinking off. LexiEngine `ad31b74` on December 6, 2026; llama.cpp b13023 (Vulkan, the newest release that day) on December 5, 2026. The draft head is the one inside the model file. With it on, every drafted token is checked by the full model, so the text is the same, token for token.
+
+| What | LexiEngine | LexiEngine with the draft head | llama.cpp b13023 |
+|---|---:|---:|---:|
+| Writes after a 45-token prompt | 99.5 tok/s | **134.9 tok/s** | 92.5 tok/s |
+| Writes after a 3,659-token prompt | 92.6 tok/s | **120.9 tok/s** | 90.8 tok/s |
+| Writes after a 14,339-token prompt | 91.9 tok/s | **120.3 tok/s** | 89.6 tok/s |
+| Writes after a 57,550-token prompt | 89.8 tok/s | **117.7 tok/s** | 80.8 tok/s |
+| Reads a 3,659-token prompt | 845 tok/s | 869 tok/s | **2,427 tok/s** |
+| Reads a 14,339-token prompt | 1,066 tok/s | 1,080 tok/s | **2,566 tok/s** |
+| Reads a 57,550-token prompt | 1,217 tok/s | 1,028 tok/s | **1,808 tok/s** |
+
+LexiEngine writes faster than llama.cpp at every prompt length, without the draft head and more so with it. llama.cpp reads long prompts faster, 1.5 to 2.9 times; prompt reading on this model is the next piece of engine work. Strata 0.2.28 was not run on this model: its general engine does not read this file.
+
+### MedGemma 2 against llama.cpp b13023
+
+The same test as the Qwen4 table: 65,536-token context, Q4_K_M files we converted from the published weights. LexiEngine `ad31b74` on December 6, 2026; llama.cpp b13023 on December 6, 2026.
+
+| What | LexiEngine | llama.cpp b13023 |
+|---|---:|---:|
+| MedGemma 2 E4B: writes after a 31-token prompt | **148.8 tok/s** | 130.5 tok/s |
+| Same, after a 3,554-token prompt | **140.9 tok/s** | 125.2 tok/s |
+| Same, after a 13,970-token prompt | **125.1 tok/s** | 118.0 tok/s |
+| Same, after a 56,123-token prompt | 86.4 tok/s | **97.5 tok/s** |
+| MedGemma 2 E4B: reads a 3,554 / 13,970 / 56,123-token prompt | **5,834** / 4,798 / 2,942 tok/s | 5,535 / **5,257** / **3,329** tok/s |
+| MedGemma 2 26B-A4B: writes after a 35 / 3,558 / 13,974 / 56,127-token prompt | 94.3 / 90.6 / 85.9 / 70.1 tok/s | **136.3 / 126.1 / 119.8 / 104.0 tok/s** |
+| MedGemma 2 26B-A4B: reads a 3,558 / 13,974 / 56,127-token prompt | 196 / 193 / 182 tok/s | **2,591 / 2,530 / 1,501 tok/s** |
+
+On the small E4B model LexiEngine writes faster up to about 14,000 tokens of prompt. On the 26B mixture-of-experts model llama.cpp is clearly ahead: LexiEngine still computes that model's experts one token at a time while it reads a prompt. Grouping them is the work that closes this gap. Both engines ran the same chat, tool-call and thinking tests to the end.
+
+### Inkling-2-Mini against Strata 0.2.28
+
+Inkling-2-Mini (the 18.9 GB NVFP4exp-Q8 file with its draft head and picture tower) on LexiEngine's own Inkling runner, whose code is the same in `ad31b74` as in `990f5c8`; measured on `990f5c8` on December 5, 2026. Strata 0.2.28 (its Inkling engine 0.1.73, the newest release that day) was measured on December 6, 2026. Strata's 4-bit cache is refused on this card ("not supported on the HIP backend"), so it ran with its 8-bit cache; LexiEngine is shown with both.
+
+| What | LexiEngine, 4-bit cache | LexiEngine, 8-bit cache | Strata 0.2.28, 8-bit cache |
+|---|---:|---:|---:|
+| Reads a 4,096-token prompt | **2,589 tok/s** | 2,534 tok/s | 2,302 tok/s |
+| Writes after it | **75.6 tok/s** | 73.0 tok/s | 64.9 tok/s |
+| Reads a 16,384-token prompt | **2,443 tok/s** | 2,410 tok/s | 2,121 tok/s |
+| Writes after it (with the draft head) | **74.0 tok/s (143.2)** | 71.1 tok/s (141.2) | 54.2 tok/s |
+| Reads a 261,632-token prompt | **1,228 tok/s** | 1,228 tok/s | 828 tok/s |
+| Writes after it | **57.9 tok/s** | 49.6 tok/s | 12.7 tok/s |
+
+With the draft head on, the text was identical to plain generation in every run.
+
+### Qwen3.8 Flash-Next (94 GB) on one 24 GB card
+
+LexiEngine `ad31b74` at a 262,144-token context on December 6, 2026. The model is four times the card's memory; the engine keeps the experts it needs on the card and reads the rest from the drive.
+
+| Prompt tokens | Time to the first token | Prompt rate | Writes after it |
+|---:|---:|---:|---:|
+| 16k | 36.3 s | 441 tok/s | 7.8 tok/s |
+| 32k | 70.1 s | 456 tok/s | 19.4 tok/s |
+| 64k | 136.4 s | 469 tok/s | 14.6 tok/s |
+| 128k | 274.4 s | 466 tok/s | 10.6 tok/s |
+| 256k | 572.1 s | 448 tok/s | the model ended its answer at the first token |
+
+Strata was not run on Flash-Next on this version: the model pack it converts for itself has to be rebuilt first. The last comparison, on version `d484004`, is further down this page under its own date.
+
+## Measured on version `996260c` (December 1, 2026)
 
 LexiEngine only. The comparison with llama.cpp and Strata was not repeated on this version. One Radeon RX 7900 XTX, one run each, December 1, 2026, version `996260c`. The right column is the same run on version `2922c5c` (November 30).
 
@@ -61,7 +126,7 @@ This table was measured on version `45f8ce5` on November 29, 2026: LexiEngine on
 
 Inkling-2-Mini at 4,096 tokens on version `45f8ce5`: 4-bit cache 2,296.7 tok/s on the prompt, 64.2 tok/s generating (131.7 with the draft head); 8-bit cache 2,166.4, 57.8 (129.5). Flash-Next prompt processing in these runs: 439 / 440 / 433 tok/s at 16k / 64k / 128k.
 
-## Full release list (version `d484004`, November 28, 2026; not repeated on `45f8ce5`, `2922c5c` or `996260c`)
+## Full release list (version `d484004`, November 28, 2026; not repeated in full on `45f8ce5`, `2922c5c`, `996260c`, `990f5c8` or `ad31b74`)
 
 All tables in this part were measured on version `d484004` on November 28, 2026 (Inkling-2-Mini: November 27–28), against
 **llama.cpp b12823** and, on Qwen3.8 Flash-Next, **Strata 0.2.23** (its Linux RX 7900 engine 0.1.69, the build that the 0.2.23 release installs on this card). llama.cpp b12823 (published November 27, 2026) was the most recent llama.cpp release when the run started on November 28; it ran as the official Vulkan build on the RX 7900 XTX and the official CUDA 12.8 build on the RTX 2060. A short check on the 27B before the run put it level with b12722 on this card (2,048-token prompt 892.5 against 889.9 tok/s, generation 38.52 against 37.72 tok/s). Generation is tokens per second after the first

@@ -4,6 +4,39 @@
 
 ## USB images described in the supplied release context
 
+### `ad31b74` · December 6, 2026
+
+**4 changes on top of `990f5c8`. Qwen4-35B now writes at full speed however long the server runs: about 92 to 100 tokens a second, and 118 to 135 with the model's own draft head, ahead of llama.cpp at every prompt length. Gemma 4 tool calls written in the model's own format are read, and the draft head works at a 65,536-token context. For the first time, the release benchmarks compare Qwen4 and MedGemma 2 with the newest llama.cpp, and Inkling with the newest Strata.**
+
+**Secure Boot:** the same development certificate as `990f5c8` and `996260c` (SHA-256 `292771943AD940C7F02F9DB8D69C47BFE6F88F8B6C42E7BCD38E6EDF4D483D8C`): a PC that started either with Secure Boot on starts this image as it is.
+
+### Qwen4 keeps its speed
+
+- **What was wrong:** `990f5c8` served Qwen4-35B at about 100 tokens a second for its first 30 or so requests, then dropped to 46 and stayed there until the server was restarted. A long test session or a busy chat client hit it within minutes.
+- **Why:** when the whole model fits on the card, the engine routes every token's experts on the card itself, which is the fast path. While it read a prompt, the engine also reshuffled experts by how often the prompt used them. With every expert already on the card, that reshuffle could only push one out. One block one expert short is enough to make the engine fall back, for good, to routing on the processor.
+- **The fix:** when the card holds the whole model, nothing is reshuffled, since there is nothing to gain. Where experts live changed; what the model computes did not.
+- **How we know:** 70 requests in a row now all run at 102 to 104 tokens a second, where the old engine fell to 48 at request 30. The full test session, with chat, tool calls, thinking, and prompts of up to 57,550 tokens, holds 90 to 100 tokens a second from start to end.
+
+### The draft head at long contexts
+
+- Qwen4-35B carries a small draft block inside its own file. With `--spec-type draft-mtp`, it suggests the next token and the full model checks it, so the text is exactly what plain generation writes, only faster: **118 to 135 tokens a second** instead of 90 to 100.
+- At a 65,536-token context, that block used to be loaded after the memory plan was made. It took the room the plan keeps free, and the first answer failed. The plan now counts the block before loading.
+- Two drafts per round still do not fit beside a 65,536-token context on a 24 GB card, and the server says so at start. One per round is the default, and it was also the fastest in every test.
+
+### Gemma 4 tool calls
+
+- Gemma 4 models can write a tool call in their own format, `<|tool_call>call:name{key:<|"|>text<|"|>}<tool_call|>`. LexiEngine read only the JSON form, so a model that answered in its own format (MedGemma 2 E4B did) returned the call as plain text.
+- Those calls are now read into the same checked JSON form as every other model's. Text that is not a complete call is left exactly as the model wrote it.
+
+### Measured this time
+
+- **Qwen4-35B against llama.cpp b13023:** LexiEngine writes faster after every prompt measured: 99.5 against 92.5 tokens a second after a short prompt, and 89.8 against 80.8 after 57,550 tokens. With the draft head it is 134.9 and 117.7. llama.cpp reads long prompts 1.5 to 2.9 times faster, and that is our next piece of work on this model.
+- **MedGemma 2 against llama.cpp b13023:** on E4B, LexiEngine writes faster up to about 14,000 tokens of prompt (148.8 against 130.5 tokens a second when the prompt is short). On the 26B mixture of experts, llama.cpp is clearly ahead, because LexiEngine still computes that model's experts one token at a time while reading a prompt.
+- **Inkling-2-Mini against Strata 0.2.28:** LexiEngine is ahead in every row. It writes 74.0 against 54.2 tokens a second after 16,384 tokens of prompt (143.2 with the draft head), and 57.9 against 12.7 after 261,632 tokens.
+- **Flash-Next (94 GB) on one 24 GB card:** the first token arrives 36 seconds after a 16,384-token prompt and 572 seconds after a 256,000-token one, with prompts read at 441 to 469 tokens a second.
+
+Every change, one line each: [all 4](Changes-ad31b74).
+
 ### `990f5c8` · December 5, 2026
 
 **707 changes. Qwen4 models now read pictures on the graphics card, the chat-template and tokenizer code gets 21 fixes, the processor path computes exactly by default, and the Windows installer is complete with its helper programs and services.** The measurements of this version are running; until they are published, the speed tables on these pages are those of version `996260c` (12/1/2026) and say so.
