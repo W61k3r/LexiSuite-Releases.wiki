@@ -8,7 +8,7 @@ The newest image, `996260c` (December 1, 2026), is on the [download page](https:
 
 | File | What it is |
 |---|---|
-| `LexiSuite-<id>-secureboot-dev.img.xz` | The USB image (about 350 MB compressed, 3 GiB written). `<id>` is the source commit it was built from. |
+| `LexiSuite-<id>-secureboot-dev.img.xz` | The USB image (about 1,000 MB compressed, 3 GiB written). `<id>` is the source commit it was built from. |
 | `LexiSuite-<id>-secureboot-dev.img.xz.sha256` | Its checksum. Keep it in the same folder as the image. |
 | `install-to-usb.sh` | The Linux installer script (when the release includes it). |
 

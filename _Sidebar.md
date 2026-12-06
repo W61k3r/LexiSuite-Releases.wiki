@@ -29,6 +29,7 @@
 - [Inference Fabric](Panel-Inference-Fabric)
 - [Media Generation](Panel-Media-Generation)
 - [Agents and MCP](Panel-Agents-and-MCP)
+- [LexiAgent](LexiAgent)
 
 ## Operating the appliance
 - [Power and Hardware](Panel-Power-and-Hardware)

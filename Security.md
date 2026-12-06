@@ -15,6 +15,32 @@
 | **Updates and recovery** | Signed Ed25519 manifests, bounded inputs, rollback protection, backups and controlled restart/restore paths. | Store backups separately; release media still needs its own validation and qualification. |
 | **Diagnostics** | Failed Panel requests and crash evidence are recorded for support diagnosis. | Debug kits exclude credentials by design; review logs before sharing any diagnostic bundle. |
 
+## Cryptography that does not rest on one problem
+
+Since version `990f5c8` (December 5, 2026) LexiSuite is built so that no single broken math problem opens anything,
+whether the break comes from quantum computers or from a practical shortcut toward P = NP.
+
+- **Our own implementations, in Rust:** ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), LMS with HSS
+  (SP 800-208), SHA-3 and Shamir secret sharing, every parameter set checked against the official test files and an
+  independent implementation.
+- **Two signatures everywhere.** A classical signature always has a second one from another family (a lattice
+  signature or a hash-based one), and both must verify: system updates, the trust store, provenance, enrollment, image
+  identity, licences, evidence and attestation records, release decisions, fleet remote actions, the Panel's
+  certificates and the agent's pairing.
+- **Key exchange combines unrelated methods.** LexiSuite's own TLS 1.3 uses the hybrid group with a pre-shared secret
+  mixed in, and one session key is derived from several exchanges that share no math. LexiOS's SSH runs the hybrid
+  exchange first and its host keys carry a second proof. TLS 1.2 is kept only for outside peers.
+- **The boot chain.** LexiKernel requires an SLH-DSA-SHA2-256s signature beside RSA on every owner-signed boot object
+  once the owner's key is pinned. PC firmware can check only RSA on the first loader; that link is the firmware's.
+- **Secrets at rest.** Vault and password-store keys are wrapped so that one broken algorithm opens nothing; key
+  backup is a set of printed shares (3 of 5 by default), checked before use; remote access tokens are authenticated by
+  HMAC under a 256-bit key.
+- **A channel that rests on no math at all.** The owner's approvals can travel over a one-time pad generated from a
+  hardware randomness source with health tests and written to two sticks. Against a one-time pad no computation
+  helps, P = NP included.
+- **No drift back.** The release gate refuses any new use of RSA or an elliptic curve alone, and the Panel reports
+  every algorithm in force.
+
 ## Local, authenticated operation: safe sequence
 
 1. Verify the archive SHA-256 and choose the right USB target; see [Install from USB](Install-From-USB).
