@@ -885,7 +885,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Control | What it does | Page |
 | --- | --- | --- |
 | Storage locations | Shows model, upload, backup and export locations; does not move existing files. | /rust/storage |
-| Test storage location | Tests the selected location before applying it; network model storage must pass its read-throughput gate. | /rust/storage |
+| Test storage location | Tests the selected location before applying it. | /rust/storage |
 | Apply storage location | Applies a reviewed location after checking instances that still use it. | /rust/storage |
 | Remove storage location | Restores the selected role to its local location after checking active users. | /rust/storage |
 | Storage job progress | Shows the privileged storage job receipt; a queued request is not a completed disk change. | /rust/storage |
@@ -1194,6 +1194,11 @@ This reference lists registered controls and their exact help hints. Open **Guid
 
 | Control | What it does | Page |
 | --- | --- | --- |
+| Agentic changes | Inspect change stages and request a guarded stop or return to the owner release. | /rust/agents/agentic |
+| Change ledger | Read the verified change ledger and recorded decisions, refusals and rollbacks. | /rust/agents/agentic/ledger |
+| Agentic rules | Inspect the fixed signed rules and the four levels of authority. | /rust/agents/agentic/rules |
+| Live tunables | Inspect the current tunables, defaults and bounds from the canonical owner. | /rust/agents/agentic/tunables |
+| System provenance | Inspect the verified owner release and deviations; acknowledge security warnings for the current session. | /rust/agents/agentic/provenance |
 | Agent status | Shows whether agent execution is supported and which authenticated transport is available. | /rust/agents |
 | Agent permissions | Shows allow, ask or deny for each operation; permissions do not replace authentication. | /rust/agents |
 | Save permission | Changes one operation policy for every tool in that operation and invalidates earlier approvals. | /rust/agents |
