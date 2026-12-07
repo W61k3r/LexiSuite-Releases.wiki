@@ -13,7 +13,8 @@ Use the Chat page to work with a running model, attach private documents, manage
 ## Attach pictures (since `8f6f542`)
 
 A model that reports image input takes pictures in the chat. With LexiEngine this is Inkling-2-Mini loaded from a file
-that carries its image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`); llama.cpp instances keep their own
+that carries its image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`), and Qwen4-35B-A3B on Vulkan with its
+picture projector file set in `MMPROJ` (see [LexiEngine: Qwen4](LexiEngine-Qwen4)); llama.cpp instances keep their own
 picture limits.
 
 1. Select an instance and a model. The **Attach image** button in the message box is usable only when that model
@@ -22,12 +23,21 @@ picture limits.
    one off the message. The line under the box states the limits of the selected model.
 3. Send. Each picture goes to the model before the message text; a message may hold pictures alone.
 
-Limits in the Panel chat for LexiEngine: PNG and JPEG, at most 4,096 px a side, 8 MiB each, up to 4 pictures and
+Limits in the Panel chat for Inkling-2-Mini on LexiEngine: PNG and JPEG, at most 4,096 px a side, 8 MiB each, up to 4 pictures and
 8 MiB in one message. A picture costs one token for every started 40 x 40 pixel cell (1920 x 1080 is 1,296 tokens, a
 4,096 px square 10,609). A picture outside the limits is refused in plain words before anything reaches the engine.
 A conversation that holds pictures continues only with a model that takes them. The engine encodes pictures on the
 processor (an 80 x 80 picture takes 0.29 s, a 1000 x 700 one 13.9 s on an i7-9700); a conversation's next turn does
 not encode its pictures again.
+
+## Choose how hard the model thinks (new in `990f5c8`, December 5, 2026)
+
+A thinking model writes out its reasoning before it answers. More thinking usually gives better answers to hard
+questions and takes longer. In **Chat settings**, **Thinking level** sets this for the conversation: **Engine
+default**, **Off**, **Low**, **Medium**, **High** or **Extra high**. The choice is stored with the conversation and
+sent with each message. Example: keep **Off** for quick lookups and choose **High** for a conversation about a tricky
+bug. Each model has its own levels (Qwen4 has Off, Low, High and Extra high); a level the model does not have is
+refused by the engine with the reason.
 
 ## Native navigation, streaming and no-script operation
 

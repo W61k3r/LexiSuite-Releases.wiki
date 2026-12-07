@@ -14,7 +14,21 @@ Example JSON for `POST /v1/chat/completions`:
 {"model":"MODEL_ID","messages":[{"role":"user","content":"Hello"}],"stream":false}
 ```
 
-`GET /api/openapi.json` describes the native Panel route set and authorization metadata. Some HTTP-dispatch gateway routes are separate from that native list; their examples are labeled as such. `POST /v1/decide` and `POST /v1/messages` are engine-only endpoints, not automatically proxied by the Panel. See [Panel API](Panel-API) and [Embeddings](API-Embeddings).
+`GET /api/openapi.json` describes the native Panel route set and authorization metadata. Some HTTP-dispatch gateway routes are separate from that native list; their examples are labeled as such. `POST /v1/decide` and `POST /v1/messages/count_tokens` are engine-only endpoints, not proxied by the Panel. See [Panel API](Panel-API) and [Embeddings](API-Embeddings).
+
+## The Responses form through the gateway (new in `990f5c8`, December 5, 2026)
+
+Besides `POST /v1/chat/completions`, the gateway serves `POST /v1/responses` (the newer OpenAI request form, with
+`input` and `instructions` in place of `messages` and `system`) and `POST /v1/messages` (the Anthropic Messages form,
+see [Anthropic Messages API](API-Anthropic-Messages)), both whole and streamed. The same base URL, key, model IDs,
+routing, quotas and usage counts apply to all three. A client written for the Responses form, for example an agent
+tool that only speaks it, can therefore use any running instance through the one gateway address:
+
+```json
+{"model":"MODEL_ID","input":"Hello","max_output_tokens":128}
+```
+
+Tool definitions and tool calls carry over in each form's own shape. Pictures go to `/v1/chat/completions`.
 
 ## Pictures in `/v1/chat/completions` (since `8f6f542`)
 

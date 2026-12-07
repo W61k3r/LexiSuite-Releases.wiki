@@ -35,7 +35,7 @@ Replace the example paths and PCI address with the installed files and reported 
 
 The installed LexiEngine must report the requested projector and image-token flags. For remote clients, bind the engine to loopback and provide an appropriate authenticated TLS proxy; exposing native cleartext HTTP directly on a LAN is refused by the Engine. The legacy launcher is not rewritten to emulate these flags.
 
-**Current classic UI limitation:** The API returns `engine_choices` for main, but the existing static classic Instances script does not yet render an engine-selector field; the separate JavaScript page is outside this update's allowed file ownership. The endpoint works independently of that missing visual picker. This implementation has not been qualified against a physical accelerator.
+**On the Panel page:** the API returns `engine_choices` for main. The Parameters page shows the main instance of an older installation with its engine and no **Switch**; this route is how to change it there. Other instances switch on the page (see below).
 
 ## Change an instance's engine
 
@@ -58,8 +58,58 @@ device can run. **Settings of this instance** follows, in sections (model, devic
 and so on). The per-request sampler fields, which are stored in the browser and are not part of the instance,
 are in a closed section at the end.
 
-A new Lexi Engine instance starts with 4-bit KV cache (`q4_0`) when its model is of the Flash-Next family and
-its backend is Vulkan. On the other paths a new instance gets `f16` unless you choose otherwise.
+A new Lexi Engine instance starts with 4-bit KV cache (`q4_0`) when its model has the `qwen4exp` architecture
+(Qwen4-35B-A3B and Qwen3.8 Flash-Next) and its backend is Vulkan. On the other paths a new instance gets `f16` unless
+you choose otherwise.
+
+**Settings a model does not use.** Parameters reads the selected model file and its backend and shows only what
+that model's runtime takes. The rest are gathered in one closed group at the end, **Not used by this model (N
+settings)**; each says why it does nothing here (for example "Qwen4 Vulkan serves one inference slot" beside
+`PARALLEL`). Their saved values are kept. A saved value the model does not accept is shown with a one-press
+correction. Example: an instance switched from Inkling 2 to Qwen4 keeps its `LORA_ADAPTER` value, but the field moves
+into the closed group, because Qwen4 on Vulkan does not bind adapters.
+
+**What a Lexi Engine instance's Parameters show.**
+
+- **Backend** is a list of the backends the installed engine reports for the instance's card: CPU, and each graphics
+  backend the engine has a device for on that card. A backend the engine cannot run there is not offered.
+- **`RAM_FLOOR_MB`** (the system memory reserve) is the memory kept free for the rest of the machine. It is taken off
+  the engine's memory budget, and the Panel stops the engine if free memory falls below it.
+- **API key** is named in words and typed into a password field; the saved key is never shown.
+- **Fallback tiers** are picked by the Panel at each start, from the number of starts in a row that failed. A tier
+  that is not saved means the start uses the saved parameters.
+- The reasons beside unused settings are short and plain: for Qwen4 a separate draft model is not used because the
+  model drafts with its own draft head, pictures are read on the Vulkan backend only, and the expert placement
+  settings say "Lexi Engine places the experts itself."
+- `TOKENGATE_ADAPTER` and `TOKENGATE_DEFAULT_K` are labelled **TokenGate adapter file** and **TokenGate default k**.
+- The **Builds** tab shows one Lexi Engine row naming every installed flavour (for example "cpu + vulkan"), without
+  an upstream-release button, because the engine is installed with the Panel.
+
+**Model name of a split file.** A model in several files (`Name-00001-of-00003.gguf`) is served under its name without
+the part suffix (`Name`). The engine also answers to the full first-file name, so a client that saved that name
+keeps working.
+
+**Model profiles.** For Qwen4, Inkling 2, Gemma 4 and MedGemma 2 the **Model profile** box on Parameters reads the
+sampling values (temperature, top-p, top-k) and the thinking modes from the model file itself, and shows them beside
+the saved values. **Fill in the card's ... values** (one button per mode, such as thinking and non-thinking) puts
+them in the form; **Save** keeps them. A MedGemma 2 file is recognised by its name and follows the Gemma 4 rules.
+Other families (Qwen3.8, Swift 1.5, Llama 3 and 4) have built-in profiles.
+
+**Memory calculator.** For a Lexi Engine instance the calculator on Parameters asks the engine's own planner
+(`lexi-engine plan --json`) with the settings in the form: what the weights, the attention cache and the working
+memory take on each card, what stays in host memory, the largest context that fits, and whether the plan fits. It
+loads nothing. Where the engine has no planner for a model or backend, the calculator says so by name instead of
+guessing; it never uses the llama.cpp formula for a Lexi Engine instance. Today the engine plans Qwen4 and Gemma 4 on
+Vulkan.
+
+While the instance runs, its model and cache already sit in the card's memory. The Panel reads how much each card's
+memory the running engine holds and hands it to the planner (`lexi-engine plan --held-mib`), each card matched to
+the planned device by its PCI address, so the answer is the one the settings would get on an empty card. The answer
+says so: `plan_for` is `running instance` (or `stopped instance`), `held_mib` and `held` give the memory held in
+total and per card, and `held_in_plan` is true when the planner counted it as free. When a card cannot be matched
+with certainty, the held memory stays counted as used: `held_in_plan` is false, the answer is for the memory left
+beside the running instance, and a refusal from the planner is shown as `status` `running` with the planner's own
+answer in `planner_status`, not as a verdict that the instance does not fit.
 
 **New instance form (since `45f8ce5`, November 29, 2026).** For a text engine the form asks for the **Context** size and has a box
 **Start it when created**; for Lexi Engine it also asks for the **Cache precision** (engine default, 4, 5, 6, 8 or
@@ -69,13 +119,12 @@ depends on the model: Inkling 2 stores 4, 5, 6 or 8 bits (16-bit is stored as 4-
 figures). A model that cannot store the chosen precision refuses to start and says why in the instance log. Batch
 and micro-batch stay at the engine's defaults.
 
-**Tensor parallel (experimental, since `2922c5c`, November 30, 2026).** For Lexi Engine with an Inkling 2 or
-Qwen3.8 Flash-Next model the form has **Tensor parallel (experimental)**: the number of ranks and, if wanted, a
+**Tensor parallel (experimental, since `2922c5c`, November 30, 2026; included, off by default).** For Lexi Engine with
+an Inkling 2, Qwen4 or Qwen3.8 Flash-Next model, or a Qwen3.5/3.8 hybrid model such as the 27B, the form has **Tensor parallel (experimental)**: the number of ranks and, if wanted, a
 list of Vulkan device numbers, one per rank (a number may repeat). It is off by default. The same choice is in the
 instance's settings under device and memory as `TENSOR_PARALLEL` (0 is off) and `TENSOR_PARALLEL_DEVICES`. It splits
 the model's experts across the ranks; attention stays on the first rank. A choice that cannot be honored (another
-model, a list of the wrong length, a card without room for its share) is refused with the reason. On one card it is
-slower than off, and it has not been benchmarked on a machine with two fast cards. What is split and what was
+model, a list of the wrong length, a card without room for its share) is refused with the reason. What is split and what was
 measured: [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
 
 ## Serve a model on the selected GPU or CPU
@@ -118,6 +167,10 @@ To create a template, enter **Save as** and **Template body**, then choose **Val
 3. Select the confirmation checkbox and click **Save restart safeguards**.
 4. Select the confirmation checkbox and click **Start guarded safe restart**.
 5. Open **Inspect restart history and outcomes**. A start acknowledgment is not a successful completion. Read the restart record and verify actual health.
+
+Only the options the instance's engine supports are offered. On a Lexi Engine instance the cache handoff, which needs
+llama.cpp's slot save and restore, is not shown (the server marks it `offered: false`). The replacement check
+(**canary**) asks a fixed prompt at temperature 0 and requires the same answer as before the restart.
 
 A hold reduces the chance of new requests arriving mid-restart; a bounded drain gives in-flight requests time to finish. Neither step guarantees uninterrupted connections: long requests, client timeouts, failed readiness checks and unavailable replacements can still cause errors. A compatible cache handoff is optional, never assumed. The **Drain and restart without abruptly dropping requests** guide at `/rust/instances/guides/instances.drain-restart` provides the same confirmation, start and history checks.
 

@@ -1,6 +1,6 @@
 # Panel Overview
 
-Use **Overview** to see what the node is actually running, how many model files and instances have been detected, and the next action to take. Open **Overview** at `/` (or use `/rust` or `/rust/overview`). These three entries render the same native overview, including on a fresh installation without configured instances. Setup and enrollment remain separate at `/setup`.
+Use **Overview** to see what the node is actually running, how many model files and instances have been detected, and the next action to take. Open **Overview** at `/rust` or `/rust/overview`; both render the same overview, including on a fresh installation without configured instances. The Panel's main page at `/` is the tabbed Panel, whose **Status → Overview** tab shows the selected instance. Setup and enrollment remain separate at `/setup`.
 
 ## Read the landing screen
 
@@ -52,6 +52,6 @@ See [Panel Instances](Panel-Instances), [Panel Models](Panel-Models), [Panel Lex
 
 ## Shared page frame
 
-Every Panel page has one header, one **Primary navigation** landmark, a **Search features, settings and tasks** field, the main-content skip target and a page guide. The page guide explains the registered capability, links to Help, and shows **Open guided task** when an appropriate task is available to the caller. Page controls and returned results stay with their native owner, rather than moving to a second interface. The theme and language controls remain available without scripting.
+Every Panel page has one header, one **Primary navigation** landmark, a **Search features, settings and tasks** field, the main-content skip target and a page guide. The page guide explains the registered capability, links to Help, and shows **Open guided task** when an appropriate task is available to the caller. Page controls and returned results stay with their native owner, rather than moving to a second interface. The theme and language controls remain available without scripting. Besides English, the language control offers 44 language packs.
 
-[Navigation and Help](Panel-Navigation-and-Help) describes the eight task-oriented groups and feature search.
+[Navigation and Help](Panel-Navigation-and-Help) describes the tabs, their menus and feature search.

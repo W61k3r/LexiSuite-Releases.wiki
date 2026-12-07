@@ -9,6 +9,21 @@ This guide covers storage locations, disk previews, appliance configuration back
 3. In **Disks and partitions**, choose an eligible, unprotected disk, preview a partition plan and explicitly confirm the exact device before committing. **Create GPT partition / add partition** adds a new partition to suitable free GPT space. The current route set does **not** offer an in-place data-partition resize operation; do not interpret adding a partition as growing an existing filesystem. Back up data and use a separately validated migration procedure when existing volumes need expansion.
 4. The installer card is shown on a LexiOS system booted from the USB stick (image `45f8ce5` or later, which carries the installer). It is not a generic Linux disk operation. The procedure is on [Install to disk](Install-To-Disk).
 
+**When the system helper cannot run.** On a Linux install, storage, disks, host addressing and the network status
+use the Panel's system helper, which runs through `sudo` without a password once it has been granted (LexiOS manages
+these itself). Until then these pages say "The system
+helper is not allowed to run. An administrator runs once in a terminal:" followed by the one command that grants it:
+
+```
+sudo /usr/local/bin/lexipanel-installer grant --level admin
+```
+
+When the helper ran but gave no answer the Panel can read, the page says "The system helper did not answer.
+Diagnostics, Debug kit collects its log."
+
+While the helper cannot read the models filesystem, its free and total size are shown as unknown (`null` in
+`GET /api/storage/status`), not as zero.
+
 ## Back up configuration and move it to another stick
 
 1. On the source stick, open **Backup & Restore** at `/rust/backup`. Select **Create backup**, enter a safe label and choose **Create verified backup**, or explicitly confirm **Create compatible backup** to use the original archive-writing route. Inspect the verified backup inventory and its SHA-256 checksums. The archive download links appear only for safe filenames returned by the verified local catalogue, or after a successful owner creation receipt. An archive download is not a portable configuration export. Full archives include panel state but not copied model files or engine binaries. **Full archives are sealed to their original appliance**; do not try to move one to another stick.
@@ -50,7 +65,7 @@ Each native control has a `?` help marker describing its effect; the following l
 | Control / registry ID | Help text | Native page |
 | --- | --- | --- |
 | **Storage locations** (`appliance.storage-overview`) | Shows model, upload, backup and export locations; does not move existing files. | `/rust/storage` |
-| **Test storage location** (`appliance.storage-test`) | Tests the selected location before applying it; network model storage must pass its read-throughput gate. | `/rust/storage` |
+| **Test storage location** (`appliance.storage-test`) | Tests the selected location before applying it. | `/rust/storage` |
 | **Apply storage location** (`appliance.storage-apply`) | Applies a reviewed location after checking instances that still use it. | `/rust/storage` |
 | **Remove storage location** (`appliance.storage-remove`) | Restores the selected role to its local location after checking active users. | `/rust/storage` |
 | **Storage job progress** (`appliance.storage-job`) | Shows the privileged storage job receipt; a queued request is not a completed disk change. | `/rust/storage` |

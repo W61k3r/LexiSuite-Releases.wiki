@@ -4,6 +4,36 @@ Use **Fit lab** to inspect an existing GGUF, plan a smaller model for your chose
 
 Open **Fit** and choose **Open guided Fit lab: explain, plan, recipes and measured quality**. Choose **Guided tasks** (`/rust/fit/lab/guides`) to run either workflow one checked step at a time. The recipe task accepts published recipe JSON, imports it through the existing recipe route and lets you undo that specific import using its generated recipe ID. Manual build and verification steps remain explicit, confirmed actions. The native pages are **Explain and plan** (`/rust/fit/lab`), **Recipes and builds** (`/rust/fit/lab/recipes`) and **Quality and refusals** (`/rust/fit/lab/quality`). Mutating controls require administrator privileges; other roles see a read-only explanation. The separate model-surgery pages are not part of these workflows.
 
+## Fit for a Lexi Engine instance (new in `990f5c8`, December 5, 2026)
+
+*Quantizing* makes a smaller copy of a model by storing its weights with fewer bits, so it fits a card with less
+memory at some cost in accuracy. When the selected instance runs on Lexi Engine, Fit uses the suite's own quantizer,
+`lexi-engine-quantize`, which is installed beside `lexi-engine`; llama.cpp's tools are not needed.
+
+- Fit lists the full-precision source files it can start from and says which formats the instance's runtime loads,
+  so it never builds a file the instance cannot start.
+- **Solve** plans against the card: it asks the engine's own planner (`lexi-engine plan --json`) what each candidate
+  needs for the instance's context and cache type, and offers the candidates that fit. Nothing is loaded to plan.
+- The build shows its progress and can be cancelled. The original file stays as it was, and the result appears in
+  **Models**.
+- **Space for a build.** The quantizer writes the new file directly, piece by piece, so a build needs free space in
+  the models folder for the planned output file plus a 20 GB reserve that always stays free. When it starts without
+  that much, Fit says how large the output is, the 20 GB reserve, the total, and how much is free.
+- **Working memory.** The quantizer's plan states, for every tensor, the working memory its conversion holds, and for
+  the whole build the largest of them, which tensor that is and how much a build may use: half of the memory
+  available at that moment, at most `LEXI_FP_IMPORT_MAX_BYTES` (16 GiB by default). The plan always answers; a build
+  whose largest tensor needs more is refused before it writes anything, with what to do: free memory, raise
+  `LEXI_FP_IMPORT_MAX_BYTES`, or convert from a full-precision GGUF. Gemma 4 checkpoint tensors convert in pieces of
+  256 MiB of rows.
+- **A source of another model family.** **Solve** plans a source against the selected instance's own model. When
+  the source is of another family (for example a Gemma 4 source and an instance that runs Qwen4), Fit says so, names
+  both families and says what to do: select or create an instance that runs a model of the source's family, then ask
+  again. The file can still be built.
+
+Example: an instance on a 16 GB card cannot hold a model at 8 bits per weight; Fit plans a 4-bit version, shows that
+it fits with the chosen context, and builds it. If `lexi-engine-quantize` is missing, Fit says to install it beside
+`lexi-engine`.
+
 ## Fit a model to this GPU
 
 1. On **Explain and plan**, open **1 · Check readiness** and **Prerequisites and sources**. Check that the original source and conversion tool are available. If they are missing, import the source and install a compatible converter first.

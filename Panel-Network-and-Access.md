@@ -30,11 +30,38 @@ The access area lets an administrator inspect interfaces, change network address
 
 Do not treat a successful preview as permission to bypass an external firewall manager, or a successful apply as proof that remote connectivity works.
 
+Host addressing and the network status use the Panel's system helper. Until an administrator has granted it, the
+page says so and names the one command to run in a terminal, `sudo /usr/local/bin/lexipanel-installer grant --level
+admin`; the same text is on [Storage](Panel-Storage-Backup-Updates).
+
 ## Native account and security settings
 
 On `/rust/access`, **Access roles** shows the current authentication mode and signed-in role. The **Users** card provides **Create account**, **Save account changes**, and **Delete account**, with type and instance permissions validated by the existing account owner. Only the local root account may manage protected administrators; a regular administrator cannot override that restriction. The **API keys** card offers **Create key**, **Create scoped key**, and **Revoke** through native forms. Revoke and delete require explicit confirmation. The key is shown only in the immediate creation result.
 
 **Result vault status** shows whether the result vault is configured, writing encrypted records, or unlocked. Use **Enable result vault**, **Unlock result vault**, **Lock result vault**, **Encrypt existing results**, and **Disable result vault** from the native page. Save recovery material before enabling encryption: existing sealed results cannot be recovered without it.
+
+**Back up the vault's keys as shares (new in `990f5c8`, December 5, 2026).** The result vault encrypts finished results (Compare
+runs, qualification records, optimizer and Bench runs) so that a copied disk does not give them away. Reading them
+needs the vault's passphrase or key file; lose both and the results are gone. A key backup protects against that.
+It splits the vault's keys into *shares*: several printable pieces of text, of which a chosen number together open
+the vault again, while fewer than that number reveal nothing. Example: make 5 shares, any 3 of which restore the
+vault; give them to five people or keep them in five places, so losing two still leaves a way back in.
+
+1. On **System → Users & access**, under **Result vault**, unlock the vault.
+2. Set **Shares needed** (default 3) and **Shares to make** (default 5; 2 to 16, and at least as many as are
+   needed), tick the confirmation and choose **Back up keys as shares**.
+3. The shares are shown once, with the *set* (which backup they belong to) and a *check key*. Nothing is stored on
+   the machine: print or copy each share to a different holder, and keep the set and the check key apart from the
+   shares.
+4. If the passphrase or key file is lost, paste the shares (one per line), the set and the check key into the form
+   below it and choose **Open vault from shares**.
+5. On a new installation, where no vault exists yet, the same place offers **Restore vault from backup**: paste the
+   shares, the set and the check key, and choose a new passphrase (12 characters or more) or a new key file for this
+   machine.
+
+A vault made by an earlier version has no key backup yet. While it is unlocked the page offers **Upgrade vault**,
+which adds what a backup is made from; nothing already stored is changed, and if anything goes wrong the vault is
+left as it was. The routes are `POST /api/vault/backup`, `POST /api/vault/restore` and `POST /api/vault/upgrade`.
 
 At `/rust/access/settings`, **Model verification policy** reports whether unverified models are hidden. **Set model verification** changes only library visibility, without deleting files. **Panel layout** changes whether the multi-server navigation section is shown; it does not join or leave a fleet. Changes require an administrator and a confirmation checkbox.
 

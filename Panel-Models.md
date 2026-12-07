@@ -19,6 +19,23 @@ Parameters, the first-run steps, the library and Fit.
 
 A model in an added folder can be used by an instance like any other, wherever on the machine the folder is.
 
+### Models an instance runs from somewhere else
+
+An instance can point at a model file outside every model folder, for example a file on a second disk that was
+set by hand in **Parameters**. The Models list shows such a file too, so the tab is never empty while a model runs.
+Its row says which instance uses it (**in use by**, for example `main` or the instance's name) and which folder it
+is in, and it is **read only**: the Panel never offers to delete it, and a delete request for it is refused. To
+manage the file in the Panel, move it into the models folder or add its folder under **Where models are**.
+
+### Models in several parts
+
+A large model is often published as several files, named like `model-00001-of-00003.gguf`,
+`model-00002-of-00003.gguf` and so on. The Models list shows such a set as one model: the row lists every part and
+gives the size of all parts together. If a part is missing, the row names it (for example `model-00002-of-00003.gguf`) and the
+model cannot be started until every part is there. This holds even when the
+first part is the one missing. **Delete** on such a model removes every part that is present, after each of them
+has passed the checks.
+
 ### Choose a file instead of typing its path
 
 Every setting that holds a file or a folder has a **Browse** button: the model, the vision projector, a LoRA

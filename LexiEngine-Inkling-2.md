@@ -1,6 +1,6 @@
 # LexiEngine: Inkling 2 on Vulkan (`inkling2_loop`)
 
-State of version `996260c`, December 1, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
+State of version `ad31b74`, December 6, 2026. Speed against llama.cpp and Strata: [Benchmarks](Benchmarks). Fitting and adapters: [LexiEngine-Inkling-2-Fit-And-LoRA](LexiEngine-Inkling-2-Fit-And-LoRA).
 
 LexiEngine's runtime for Inkling-2-Mini (Apache-2.0, released 2026-11-20): the text backbone on one Vulkan device,
 served by `lexi-engine --backend vulkan`. Source:
@@ -15,9 +15,15 @@ served by `lexi-engine --backend vulkan`. Source:
 | Tokenizer | pre-tokenizer `inkling2` = the GPT-4o splitting, `crates/tokenizer/src/lx36_pretokenizers.rs` |
 | llama.cpp patches used for conversion and the baseline | at the end of this page |
 
+## Tool calls (new in `990f5c8`, December 5, 2026)
+
+Inkling 2 on Vulkan reads tool calls from its own turn tokens and checks each against the tool's schema before
+returning it, so a client that describes a function gets a structured call back rather than text that only looks
+like one. The client still decides whether to run the function.
+
 ## Prompt attention kernel (since `2922c5c`)
 
-Prompt passes use a new attention kernel by default: it keeps each query's sums in registers, and the controllers run eight tokens at a time. Long prompts are read faster (figures of this version: [Benchmarks](Benchmarks)). The new kernel sums in another order, so its output is not bit for bit that of `45f8ce5` (November 29, 2026): the two pick the same top token on 98.8% of 510 positions. Against the vendor's reference the new kernel measures a mean KL of 0.00307 where the old one measured 0.00377 with the 4-bit cache, and 0.00191 where the old one measured 0.00165 with the 8-bit cache; it picks the reference's top token on 99.2% and 99.4% of positions. `LEXI_INKLING_ATTN_FLASH=0` selects the old kernel.
+Prompt passes use the attention kernel whose output is bit for bit that of `45f8ce5` (November 29, 2026), and the controllers run eight tokens at a time. A faster kernel that keeps each query's sums in registers is available with `LEXI_INKLING_ATTN_FLASH=1`. It was the default in `2922c5c` and `2de809a`; it sums in another order, so its output is not bit for bit the same: the two pick the same top token on 98.8% of 510 positions, and of 23 greedy generations 5 came out in different words (2 of 20 short prompts, all 3 long documents; the same answers in each pair read). It is off by default from the next version on.
 
 ## Tensor parallel (experimental, since `2922c5c`; off by default)
 
@@ -239,11 +245,11 @@ values:
 
 ## 4. Cache rows
 
-4-bit rows by default and the only format the server uses: llama.cpp's q4_0 layout per head of 128 values, 4 blocks
+4-bit rows by default (5-, 6- and 8-bit rows since `45f8ce5`: see **Cache precision** above). The 4-bit row is llama.cpp's q4_0 layout per head of 128 values, 4 blocks
 of 32 with a binary16 step and levels (code - 8) x step: 18 words = 72 bytes a head. Before rounding, keys are rotated
 with a Walsh-Hadamard transform over the head's 128 values and values per half of 64 (as llama.cpp does); queries are
 rotated alike and attention outputs rotated back. `LEXI_INKLING_KV=f32` in the runner keeps rows as computed, for
-checking the arithmetic only (never a serving or benchmark setting). There is no 8-bit row format.
+checking the arithmetic only (never a serving or benchmark setting).
 
 A windowed slot keeps window + 3,072 positions (one pass of 2,048 writes its rows before they are read); a global slot
 keeps every position. The short convolutions keep their last 3 input rows per slot.

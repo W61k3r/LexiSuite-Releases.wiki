@@ -4,6 +4,26 @@ Use the **Agents and MCP** native page to see which agent capabilities are avail
 
 The current **Agent status** deliberately reports `policy_and_guard_only`. The existing authenticated MCP transport is available, but this does not mean there is an autonomous coding, workspace or general research executor. The machine protocol remains separate from the browser interface.
 
+## Start LexiAgent from the Panel (new in `990f5c8`, December 5, 2026)
+
+LexiAgent (`lexi-agent`) is the suite's own coding agent: given a task and a folder, it reads files, proposes changes
+and runs commands, asking before each change or command. It is installed with the Panel. An administrator can start
+a session from the Panel on **System → LexiAgent**, under **Sessions from the Panel**:
+
+1. Start a model instance whose model takes tool calls, for example a Lexi Engine instance serving Qwen4-35B-A3B
+   (see [LexiEngine: Qwen4](LexiEngine-Qwen4)).
+2. In **Start a session**, choose the **Folder** to work in (a folder under the Files page's root), write the
+   **Task**, choose the **Model** (the running instances of this Panel whose model takes tool calls, and LexiAgent's
+   own settings when they name a model) and the **Mode**: **Ask before each change or command**, or **Plan only:
+   read, change nothing**. Tick the confirmation and choose **Start session**.
+3. The session has its own page. Every change and command waits there for an administrator's **Approve** or
+   **Decline**; a question nobody answers within three minutes is answered no. **Stop session** ends it and the
+   command it is running.
+
+Instances LexiAgent cannot use at the moment are listed beside the form with the reason. An instance's API key is
+handed to the program on its input, never on its command line. The session runs as the Panel's account, in its
+sandbox, as it would in a terminal.
+
 ## Open the pages
 
 1. Go to **Status and permissions** at `/rust/agents`. Check **Agent status** and the current **Agent permissions** table.

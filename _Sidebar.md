@@ -40,6 +40,7 @@
 - [Fleet](Panel-Fleet)
 - [Virtual Machines](Panel-Virtual-Machines)
 - [LexiOS and Secure Boot](Panel-LexiOS-and-Secure-Boot)
+- [LexiOS agentic development](LexiOS-Agentic-Development)
 - [macOS](Panel-macOS)
 
 ## APIs and reference
@@ -47,6 +48,7 @@
 - [OpenAI-compatible API](API-OpenAI-Compatible)
 - [LexiEngine launch options and API behavior](Engine-API)
 - [LexiEngine on the network (TLS, API keys)](Engine-Network-Access)
+- [LexiEngine: Qwen4-35B-A3B](LexiEngine-Qwen4)
 - [LexiEngine: Inkling 2 on Vulkan](LexiEngine-Inkling-2)
 - [LexiEngine: fitting Inkling 2 and adapters](LexiEngine-Inkling-2-Fit-And-LoRA)
 - [Anthropic Messages API](API-Anthropic-Messages)

@@ -10,13 +10,20 @@ frame, so the header, instance bar and tabs stay the same wherever you are.
 
 | Tab | Pages |
 | --- | --- |
-| **Status** | Overview, Statistics, Crashes, Chat, Chat workspace, My chat settings, Chat administration, Alerts, Notifications |
-| **Models** | Models, Download, Templates, Fit, Builds, Model library, Model modalities, Lexification, Storage cache |
-| **Run** | Parameters, Workload, LexiEngine, Engines, Llama engine, Inference plane, Decisions, Speculation, images, video and audio, speech synthesis, transcription, video generation, API |
-| **Optimize** | Optimize, Bench, GPU Tuning, GPU, Validate, Monitor, Benchmark comparison, Backend tuning, Training, Abliteration lab |
-| **Fleet** | Fleet, Fleet sync, Multi-node, Fleet links |
+| **Status** | Overview, Statistics, Crashes, Alerts, Notifications |
+| **Chat** | Chat, Workspace, My settings, Administration |
+| **Models** | Models, Download, Templates, Library, Modalities, Lexification, Storage cache |
+| **Parameters** | The selected instance's settings |
+| **Workload** | Real-traffic observations and auto-fit proposals |
+| **Engines** | Engines, Builds, Decisions, Speculation, API |
+| **Media** | Images, Speech, Transcription, Video |
+| **Optimize** | Optimize, Backend tuning, Validate, Monitor |
+| **Bench** | Bench, Comparison |
+| **Fit** | Fit, Allocation and routing, Training, Abliteration lab |
+| **GPU** | GPU, GPU Tuning |
+| **Fleet** | Fleet, Sync, Multi-node, Links |
 | **Files** | The file manager |
-| **System** | Network, Storage, Users & access, Power options, Diagnostics, Logs, Terminal, System overview, Firewall, Updates, Time, Services, Hardware & drivers, Backup & recovery, Security, VM hosting, Passwords, Guard and policies, LexiOS, Installers & USB, Branding, Attestation, Administration hub |
+| **System** | In sections. Overview; Network: Network, Firewall, Time; Storage: Storage, Backup & recovery, Installers & USB; Access: Users & access, Passwords, Security, Guard and policies, Agentic system, Attestation; Hardware: Hardware & drivers, Power options, VM hosting; Software: Updates, Services, LexiOS, LexiAgent, Branding, Administration; Tools: Diagnostics, Logs, Terminal |
 | **Help** | Help, Guided tasks, Find a feature |
 
 Hover or click a tab to open its menu; with the keyboard, focus a tab and press the down arrow, and Escape closes the
@@ -65,7 +72,7 @@ stopped. When other instances are running while the selected one is stopped, the
 2. Select an area for a short area Help page and its **Open area** link. The index includes Overview, Instances, Chat, Models, Fit, Benchmarks, Builds, Token pruning, Decisions, Training, Fabric, Files, Access, Appliance, Power, Diagnostics, Fleet, Virtual machines, Media, Agents, Platform support, Boot and system software, and inference APIs.
 3. Enter a phrase in **Search features, settings and tasks** (`/rust/search`), or select **Find a feature** (`/rust/help/features`). Enter a name, description, page, API route or command and click **Search features**. This form only searches the local registry; it never changes a service.
 4. Open a matching feature's page. If no match exists, use **All areas**: area pages can exist before detailed registry metadata is available.
-5. For a multi-step operation, open **Guided tasks** (`/rust/overview/tasks`). The **Serve your first model** task is administrator-only; **Find any Panel feature** is available without administrator privileges.
+5. For a multi-step operation, open **Help → Guided tasks** (`/rust/guides`). The Overview area keeps its own list of overview tasks at `/rust/overview/tasks`. The **Serve your first model** task is administrator-only; **Find any Panel feature** is available without administrator privileges.
 
 The read-only feature catalog is `GET /api/ux/features`, with `features` and `areas` arrays. Each feature provides a stable id, tooltip, page, classic control selector if available, API routes, CLI commands where available, guided-task id, and wiki page. No new CLI flag is introduced by this area.
 

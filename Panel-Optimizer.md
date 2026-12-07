@@ -2,6 +2,59 @@
 
 Use the **Optimize** screen (`/rust/optimize`) to measure alternative settings, inspect repeat results and quality floors, save measured candidates as profiles, and apply only a selected candidate. Use **Workload** (`/rust/workload`) for real-traffic observations and auto-fit proposals. All settings remain subject to the existing owners' validation and capability gates.
 
+## Optimize a Lexi Engine instance (new in `990f5c8`, December 5, 2026)
+
+Optimize also works on Lexi Engine instances. It takes its list of things to try from the engine and the model
+itself, so it only tries settings the model's runtime accepts. For Qwen4-35B-A3B on Vulkan that is:
+
+- the draft head: off, one or two tokens ahead (the answers stay the same; only the speed changes);
+- the context length;
+- the cache precision, measured for quality beside speed and never recommended on speed alone;
+- reasoning effort and sampling: temperature, top-p and top-k are tried as request settings, because the engine
+  reports in its capability list (`lexi-engine --accelerator-capabilities-json`, `supported_flags`) that it takes
+  `--temp`, `--top-p`, `--top-k` and `--min-p`. For Qwen4 the values tried are temperature 0.2, 0.5, 0.8 and 1.0,
+  top-p 0.8, 0.9, 0.95 and 1.0, and top-k 0, 20, 40 and 80.
+
+llama.cpp's own launch settings (batch, micro-batch, cache reuse and the like) are not Lexi Engine settings, so they
+are not listed as left out of a run either.
+
+The instance's saved settings are put back when the run ends. Applying a winning candidate stays a separate,
+confirmed step, as below. Autopilot uses the same list.
+
+**Speed from the engine's own timings.** Each trial takes its decode and prefill speed from the timings Lexi Engine
+measures for every request (see engine timings in [Panel Benchmarks and Evals](Panel-Benchmarks-and-Evals)), not from the time the whole request took. A
+setting that gives the same answers as the saved one, such as the draft head, is ranked on that measured decode speed
+alone and needs no quality evidence. A candidate counts as faster or slower only when the difference is larger than
+the run's own noise; otherwise the comparison is "undecided".
+
+**The follow-up turn counts.** A Lexi Engine score is built from the same four speed figures as for any engine:
+decode, prefill, the follow-up turn (the prompt phase of a turn whose earlier part is cached, `turn_ms`) and the
+suite time. Decode, prefill and the follow-up turn are the engine's own timings; the suite time is the Panel's clock.
+`speed_basis` in the result names these sources.
+
+**The quick budget.** **Quick** measures a short list: the draft depth next to the saved one, the reasoning effort
+next to the saved one (beside a saved `high`, Qwen4 tries `xhigh` and `low`), the engine's own default cache type and `q8_0` keys with `q4_0` values, each against an `f16` reference, with the
+baseline reused as the sampling reference. **Standard** and **Thorough** measure every allowed value. For Qwen4 quick is
+6 trials against 17 for standard.
+
+**An estimate before the start.** Before a run, `GET /api/optimize/status?inst=ID` gives, for each budget, the number
+of trials and how long they should take, from the seconds a trial took on that instance's last run. The start answer
+and the run record carry the same estimate, which is renewed after every trial from the run's own trials: trials done,
+seconds per trial, total, remaining and elapsed, and what the figure is based on.
+
+**Answers that are not graded.** An answer the grader could not run, or one that stopped at the token budget, is not
+scored as a wrong answer: it is left out of the quality figure, and `quality_basis` says how many answers the figure
+rests on and how many were not graded or cut off (for example "quality from 6 of 11 answers; 5 could not be
+graded"). When fewer than half of the answers were graded, quality is not ranked on in that run, and the run log says
+so. On the page such a quality
+figure is shown with ≈ and the basis on hover.
+
+**Stop and restart wait for the run.** While an Optimize run is measuring an instance, **Stop**, **Restart** and the
+safe restart of that instance are refused with what to do: stop the run on the Optimize page first (that restores the
+saved settings), then stop or restart the instance. The run's own restarts are not affected. If the instance is
+stopped from outside anyway (for example from the command line), the run ends as "stopped" without a recommendation
+and does not start the instance again. The run log shows local time.
+
 ## Tune for coding or agentic work
 
 1. Select the intended *running, healthy* instance in **Instance controls**. For a realistic comparison, make sure the service is idle and that the model and installed engine will remain unchanged during the trial.
@@ -29,6 +82,11 @@ While validation runs, **Stop validation** requests `POST /api/optimize/validati
 1. On **Workload** inspect the traffic envelope, findings and current auto-fit configuration.
 2. Review proposed changes and their observed evidence. Run an experiment only when you can tolerate measured trial requests and any allowed service disruption.
 3. Explicitly approve an eligible proposal; inspect the applied settings and verification result. Use the available rollback if observed behavior worsens.
+
+**Auto on Lexi Engine.** On a Lexi Engine instance every winner is a proposal: it is applied only when you press
+**Apply**. The **Auto** mode is not offered there, and the Workload page says why. The status answer carries
+`auto_offered` (false), `auto_note` with that sentence, and `auto_safe`, the settings Auto may change by itself (none
+for Lexi Engine).
 
 Automatic selection is not a substitute for observed fit or actual device admission. A workload without enough samples should be interpreted as uncertain.
 

@@ -1,6 +1,6 @@
 # Install LexiOS to an internal disk
 
-> **Status, 12/1/2026 (image `996260c`): in the image, proven in a virtual machine only.** On the plain image of this version the whole path ran in a virtual machine (18 steps, the first run with this version's installer changes): install through the Panel from the booted stick, power off, start from the installed disk alone, data kept across a restart. It has not been run on a physical machine, and an interrupted install has not been tested. Do not use it on a machine whose data matters.
+> **Status, 12/6/2026 (image `ad31b74`): in the image, proven in a virtual machine only.** On the plain image of this version the whole path ran in a virtual machine (18 steps): install through the Panel from the booted stick, power off, start from the installed disk alone, data kept across a restart. It has not been run on a physical machine, and an interrupted install has not been tested. Do not use it on a machine whose data matters.
 
 **Warning: this erases the whole selected disk.** Every partition on it is lost: other operating systems, recovery partitions, model files. Back up what you need to other storage first.
 

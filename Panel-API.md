@@ -21,7 +21,9 @@ Use the **API workbench** at `/rust/api` to locate registered operations, select
 | `POST /v1/embeddings` | Panel | Forwards to a selected embedding executor; mere registration is insufficient |
 | `POST /v1/decisions` | Panel | Uses an existing active, qualified decision profile |
 | `POST /v1/decide` | Separate engine | Engine-only typed scorer, not a Panel proxy |
-| `POST /v1/messages` | Separate engine | Messages compatibility, subject to live engine capability |
+| `POST /v1/responses` | HTTP dispatcher | Gateway Responses-form requests, whole or streamed, requiring a bound model |
+| `POST /v1/messages` | HTTP dispatcher | Gateway Messages-form requests, whole or streamed, requiring a bound model; also served by a LexiEngine instance on its own address |
+| `POST /v1/messages/count_tokens` | Separate engine | Engine-only token count for a Messages request |
 | `GET /api/health` | HTTP dispatcher | Panel liveness; not engine or model readiness |
 
 **OpenAPI browser** uses the same owner as `GET /api/openapi.json`, not a copied static route file. Viewer sessions can inspect permitted read-only information but never receive the administrator workbench test forms. Native guides check each prerequisite and each action against the same route-level authorization used for direct requests. Every selectable Panel native operation comes from route registration. The catalogue also distinguishes explicitly documented HTTP-dispatch and engine-only operations. The tester refuses unsupported or privileged replays instead of guessing a response.

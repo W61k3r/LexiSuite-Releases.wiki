@@ -42,7 +42,7 @@ Only the MSI path above has a device-specific walkthrough in the project context
 
 ## Expected boot and proof
 
-1. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4** (7.4-rc4). Before enrollment, the unknown development signature should be rejected.
+1. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4** (7.4-rc5). Before enrollment, the unknown development signature should be rejected.
 2. On the first LexiKernel Secure Boot, the signed loader creates its anti-rollback variable from the verified owner-signed file and logs `LK:UEFI:ROLLBACK-FIRST-CREATION:VERIFIED:V1`; subsequent starts reuse it. No operator command is needed.
 3. The console status should include **`DEVELOPMENT-signed image; NOT production qualified`** and **`Secure Boot: ON; firmware verified boot chain (dev certificate in db)`**. This is a reported state, not a substitute for independently checking firmware configuration.
 4. Continue [First Boot](First-Boot) on a trusted network. The presence of a setup-code field depends on configuration; it is not present by default.

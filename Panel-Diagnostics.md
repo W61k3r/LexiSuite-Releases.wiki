@@ -8,6 +8,30 @@ The Diagnostics page opens with what needs attention: failed checks and warnings
 **Passed**, **Warning** or **Failed**; the checks that passed are behind one line. The boot self-test is a card of its
 own and appears only where there is a record. The three cards below say what each button produces.
 
+Every check shows what it found, what it means and, when it is not passed, **What to do**, naming the tab where the
+setting is (Status, Parameters, Logs, Chat, Statistics, Models, Engines, GPU).
+
+## Checks for a Lexi Engine instance
+
+An instance that runs Lexi Engine gets its own list of checks, read from what the engine itself reports: its launch
+and instance logs, its planner, `/props`, `/slots` and the machine's own memory figures. Each check is named in words
+(the server gives its name as `label` beside its `id`). In the page's words:
+
+| Check | What it reads |
+|---|---|
+| **Failed starts** | Shown only while the instance is stopped: the service state, how many starts in a row failed, devices saved for it that this machine does not have, the engine's own last error line, how it exited and any start the Panel refused. |
+| **Free system memory** | Free system memory from `/proc/meminfo` (MemAvailable) against the total; a warning at 3,000 MB or less. |
+| **Memory plan** | The engine planner's answer for the saved settings: whether they fit, the largest context that fits (written with thousands separators, such as 65,536 tokens), and how many experts per block are kept in system memory or read from disk. |
+| **Graphics card lost** | A graphics card that stopped responding, as the logs name it (including Vulkan's `ERROR_DEVICE_LOST`). |
+| **Draft head** | The saved draft-head setting beside the drafting the running engine reports, for example "saved Draft head: off; the running engine reports: off". |
+| **Vision projector** | Shown only when a picture projector is set: whether it and the model come from the same build, and whether the engine reports picture input on. |
+| **Chat template** | The model's own chat template as the running engine reports it, and any template error the engine logged. |
+| **Context length** | Saved Context tokens beside what the model file declares and what the running engine uses. |
+| **Request timings** | How many finished requests have timings in the instance log and how many slots report their last request's timings: the records the Statistics tab draws from. |
+
+A llama.cpp instance keeps its own list. Its **Free system memory** row reads `/proc/meminfo` when the Panel's sampler
+has no samples yet.
+
 ## Collect a debug kit and send it
 
 1. Open **Diagnostics** and choose **Saved debug kits and fleet collection**, or open `/rust/diagnostics/debugkit`.
@@ -51,6 +75,13 @@ Use `/rust/metrics` to inspect recorded event searches and telemetry, `/rust/qua
 Administrators see on-demand diagnostics, debug-bundle, and backup forms; viewers see no privileged form. Viewers can still open the read-only live diagnostics JSON. All reads and changes use the existing authenticated owner routes. On-demand live checks are not an installation, physical-machine, or release qualification.
 
 ## Crash-history interpretation
+
+For a Lexi Engine instance the crash report speaks in the engine's own terms. **System memory ran out** lists the
+watchdog and out-of-memory stops with how much system memory the engine plans for the current settings, and says to
+read **Memory plan** on the Diagnostics tab, lower Context tokens on the Parameters tab, stop unused instances and set
+`RAM_FLOOR_MB` to at least 3072. **Graphics card stopped responding (device lost / ring timeout)** counts the GPU
+fault lines across boots and says to stop and start the instance on the Status tab and, if it repeats, to lower
+Context tokens and look at the card's temperature and power on the GPU tab.
 
 **Crash totals**, **Findings**, **Boot history**, and **Parameter changes** are separate native sections. Boot history reports the boot end, duration, kernel, verdict, watchdog kills, OOM kills and GPU faults; parameter history shows saved context, KV, cache, batch and RAM settings. The recorded journal state and generated time are shown alongside the totals. A missing shutdown sequence supports an unclean-stop classification but cannot establish a physical cause. Inspect the expanded finding evidence, capture status, correlated stops, and journal refresh state before interpreting the timeline.
 

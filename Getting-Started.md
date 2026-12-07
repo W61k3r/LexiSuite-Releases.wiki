@@ -4,7 +4,7 @@
 
 ## 1. Download the newest image
 
-The newest image, `996260c` (December 1, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. An all-in-one image of this version with Inkling-2-Mini already in its model folder, image tower included (18.7 GB to download, 24.3 GB when written, so a 32 GB stick or larger), and the model files by themselves are at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, `ad31b74` (December 6, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. Two all-in-one images of this version have a model already in their model folder, so the stick serves a model with no download: one with Inkling-2-Mini and its image tower (19.0 GB to download, 24.7 GB when written, so a 32 GB stick or larger) at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA), where the model files are also published by themselves, and one with MedGemma 2 E4B and its image tower (6.7 GB to download, 11.7 GB when written, so a 16 GB stick or larger) at [Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|
@@ -30,7 +30,7 @@ The script checks the image against its checksum, lists only USB disks, refuses 
 
 Restart the PC, open its boot-device menu (often F12, F11 or Esc) and choose the USB stick.
 
-- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and `2922c5c` and `996260c` use the same one; a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
+- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and every image since, `ad31b74` included, uses the same one; a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
 - **Secure Boot off:** the stick boots as it is. A development image asks before starting LexiKernel unverified.
 
 The boot menu offers two systems. Start with **2 LexiOS on Linux 7.4**: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. [Kernels](Kernels) compares them.
@@ -43,11 +43,11 @@ The machine's own screen shows a status page with the **Panel address** (port **
 
 ## 5. Add a model and chat
 
-The Panel has tabs across the top: **Status, Models, Run, Optimize, Fleet, Files, System, Help**. Each opens a menu of its pages.
+The Panel has tabs across the top: **Status, Chat, Models, Parameters, Workload, Engines, Media, Optimize, Bench, Fit, GPU, Fleet, Files, System, Help**. A tab with several pages opens a menu of them.
 
-1. **Models:** download a GGUF model from the library, or upload one you have.
-2. **Run:** choose the model, the engine (LexiEngine) and the GPU for an instance and start it; [Instances](Panel-Instances) has the exact steps. The engine sizes its memory from the card; there is no budget to set.
-3. **Status → Chat:** pick the running model and send a prompt. Any OpenAI-compatible or Anthropic-compatible client can use the same instance; see [OpenAI-compatible API](API-OpenAI-Compatible).
+1. **Models → Download:** download a GGUF model (a model in one file, the format LexiEngine and llama.cpp read), or upload one you have.
+2. **New instance** (at the end of the row of instances under the header): an instance is one model served by one engine on the cards you choose. Choose the model, the engine (LexiEngine) and the GPU, create it, then press **Start**; [Instances](Panel-Instances) has the exact steps. The engine sizes its memory from the card; there is no budget to set. For Qwen4-35B-A3B see [LexiEngine: Qwen4](LexiEngine-Qwen4).
+3. **Chat:** pick the running model and send a prompt. Any OpenAI-compatible or Anthropic-compatible client can use the same instance; see [OpenAI-compatible API](API-OpenAI-Compatible).
 
 **Help → Find a feature** searches every page and setting by name, and **Help → Guided tasks** walks through jobs such as "serve your first model" step by step.
 

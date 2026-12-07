@@ -1,6 +1,6 @@
 # LexiEngine native HTTP API
 
-LexiEngine serves one resident text model through `/v1/chat/completions`, `/v1/completions`, and `/v1/responses`. `GET /v1/models` lists its declared HTTP names. Declaring names does not load additional models, change the weights, or permit arbitrary client-supplied names.
+LexiEngine serves one resident text model through `/v1/chat/completions`, `/v1/completions`, `/v1/responses` and `/v1/messages` (the Anthropic Messages form, with `/v1/messages/count_tokens`). `GET /v1/models` lists its declared HTTP names. Declaring names does not load additional models, change the weights, or permit arbitrary client-supplied names.
 
 ## Server launch options
 
@@ -21,7 +21,7 @@ lexi-engine serve -m /models/model.gguf \
 
 Sampling defaults apply to requests that omit the respective field: `--temp` (0–2), `--top-p` (0–1), `--top-k` (0–100000), `--min-p` (0–1) and `--n-predict` (1–131072). Explicit request settings take precedence, including explicit zero values; request generation limits and context ceilings are still enforced. Without these switches, existing server sampling defaults remain unchanged.
 
-`--tensor-parallel N --tensor-parallel-devices LIST` (experimental, since version `2922c5c`, November 30, 2026; off by default; Inkling 2 and Qwen3.8 Flash-Next on Vulkan) splits the model's experts across N ranks. LIST names one Vulkan device number per rank, and a number may repeat. The options are refused with any other model, with a list of the wrong length, and when they disagree with the matching environment switches. What is split, what was measured and the limits are on [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
+`--tensor-parallel N --tensor-parallel-devices LIST` (experimental, since version `2922c5c`, November 30, 2026; included, off by default; Inkling 2, the `qwen4exp` models (Qwen3.8 Flash-Next, Qwen4) and Qwen3.5/3.8 hybrids such as the 27B, on Vulkan) splits the model's experts across N ranks. LIST names one Vulkan device number per rank, and a number may repeat. The options are refused with any other model, with a list of the wrong length, and when they disagree with the matching environment switches. What is split, what was measured and the limits are on [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
 
 ## Reasoning response format
 
@@ -48,7 +48,7 @@ The reasoning separation applies to the native chat-completions route; non-chat 
 
 ## Reasoning level in a request
 
-A chat request may carry `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`). For a model whose chat template has a thinking switch, any level other than `none` turns thinking on and `none` turns it off. For a model whose template cannot think, a level other than `none` is answered with 501: the engine does not invent reasoning.
+A chat request may carry `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`; `off` is the same as `none` and `max` the same as `xhigh`). For a model whose chat template has a thinking switch, any level other than `none` turns thinking on and `none` turns it off. A model whose template names its own levels gets them under its own names: Qwen4's are `off`, `low`, `high` and `xhigh`, and for it `minimal` and `medium` are refused with the levels it has. For a model whose template cannot think, a level other than `none` is answered with 501: the engine does not invent reasoning.
 
 ## Conversation history
 
@@ -61,6 +61,72 @@ When the chat template in use renders tools itself (most current models' templat
 Every call is verified against its tool's schema before it is returned. Output that only looks like a call is returned as the assistant's text, unless `tool_choice` required a call, in which case it is an error.
 
 **Schemas.** A tool marked `"strict": true` must use a closed object schema with all properties required, and is refused otherwise. A tool that is not strict may use ordinary JSON Schema: an object without `additionalProperties`, `default`, a nullable `anyOf`, `pattern`, `format`, numeric and length bounds, `$ref`. What the engine cannot enforce while decoding is widened to the nearest thing it can, never narrowed, with one exception that follows common practice: an object that lists properties and says nothing about others accepts only the listed ones. The model is shown the schema as the client wrote it.
+
+## Memory plan without loading (new in `990f5c8`, December 5, 2026)
+
+`lexi-engine plan --json -m MODEL -c CTX --cache-type-k K --cache-type-v V --backend B --devices D` prints what the
+model would need with those settings, without loading it: weights, attention cache and working memory on each card,
+what stays in host memory, the largest context that fits, and `status` `fit`, `refused` (with the reason) or
+`unsupported` (no planner for this model and backend, named). Optional `--mmproj`, `--spec-type`, `--tensor-layout`
+and `--keep-free-mib` describe the rest of a launch. Today it plans Qwen4 and Gemma 4 on Vulkan. The Panel's memory
+calculator and Fit use it for Lexi Engine instances.
+
+**Planning beside a running instance.** The planner reads the free memory on each card from the driver, so memory a
+running instance already holds counts as taken. `--held-mib ORD=MIB[,ORD=MIB]` gives that memory back to the plan:
+for each listed card (by its Vulkan ordinal, which must be one of `--devices`) the plan counts that many MiB as free,
+never more than the card's total. The answer then carries `device_memory`, one row per card with `ordinal`,
+`total_bytes`, `held_mib`, `free_before_bytes` and `free_after_bytes`; without `--held-mib` the answer is unchanged.
+A zero, a repeated card or a card not in `--devices` is refused before the model file is opened. The Panel passes the
+memory its running Lexi Engine instance holds on each card, so the calculator answers for the instance's own
+settings while it runs.
+
+## Speculation with the model's own draft head
+
+`--spec-type draft-mtp` (or `mtp`) decodes with the draft head the model file carries, with no second model:
+`--spec-draft-n-max N` says how many tokens are drafted ahead per round. The text is the same as without drafting.
+Qwen4 on Vulkan drafts one or two tokens ahead. A speculation option a runtime does not support is refused at start
+by name. Never give a full-size model as `--spec-draft-model`: that option takes a separate small draft model.
+
+## Arithmetic on the CPU
+
+On the CPU the engine multiplies quantized weights (Q8_0, Q2_K to Q6_K, Q8_K and IQ4_XS) with the activations in
+32-bit floating point, against the exactly decoded weights. Every CPU lane works this way: Qwen3.x and dense Qwen3,
+the Qwen4 and Flash-Next trunk, Gemma 4 (with E4B and MedGemma), and the experts that Nemotron-H keeps in system
+memory. The graphics card lanes compute with the same 32-bit activations, so the CPU and the card read a prompt the
+same way. Checked on December 5, 2026 with Qwen4-35B-A3B (UD-Q4_K_M): for the chat turn "In one sentence, why does ice
+float on water?" the Vulkan lane and the CPU lane picked the same 12 tokens, and the gap between each of the eight
+leading candidates and the winner differed between the two lanes by 0.0001 to 0.0003.
+
+The integer path is there on request: with `LEXI_CPU_INT8_ACTIVATIONS=1` in the engine's environment, the CPU
+products round each block of 32 activations to signed bytes and use the integer kernels. That moves the scores a
+little (on a 442-token prompt by up to about 1.06 against the exact path). The older switches
+`LEXI_QWEN4EXP_EXACT_TRUNK=1` and `LEXI_GEMMA_CPU_REFERENCE=1` are still accepted and ask for what is already the
+default. The load line in the instance log names the arithmetic each lane uses.
+
+## Included, off by default
+
+These parts of the engine are included and stay off unless their switch, an environment variable set for the
+engine, is given. Rows marked *media* exist only in an engine built with media support.
+
+| Part | Switch |
+|---|---|
+| Decision backends for a fleet | `LEXI_FLEET_DECISIONS` |
+| LexiOS placement | `LEXI_LEXIOS_PLACEMENT` |
+| Experts read from an SSD | `LEXI_MOE_SSD` |
+| Picture input for Gemma 4 | `LEXI_GEMMA4_VISION=1` |
+| GPT-OSS on the processor | `LEXI_GPT_OSS_CPU` |
+| Mistral and Phi on the processor | `LEXI_WIR_MISTRAL_PHI_CPU` |
+| Diffusion language models | `LEXI_DLM` |
+| The thinking controller in the sampler | `LEXI_THINKING_CONTROLLER=1` |
+| Qwen4 prompt products in 16-bit floating point (faster prompts; the output is not bit for bit the same) | `LEXI_QWEN4EXP_PROMPT_MATRIX=1` |
+| Inkling 2's faster prompt attention kernel (not bit for bit the same) | `LEXI_INKLING_ATTN_FLASH=1` |
+| Diffusion image models (*media*) | `LEXI_DIFFUSION_DIT=1` |
+| Image editing (*media*) | `LEXI_IMAGE_EDIT` |
+| Video generation (*media*) | `LEXI_VIDEO_OUTPUT` |
+| Video input in chat (*media*) | `LEXI_VIDEO_INPUT=1` |
+| Sound input in chat (*media*) | `LEXI_AUDIO_UNDERSTAND=1` with `LEXI_AUDIO_PROJ` |
+| Speech codec (*media*) | `LEXI_TTS_CODEC` |
+| Voice sessions (*media*) | `LEXI_VOICE_SESSION` |
 
 ## Waiting for a busy slot
 

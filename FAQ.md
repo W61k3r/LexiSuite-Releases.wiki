@@ -8,13 +8,13 @@
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc4** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc5** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
 
 **What size stick do I need?**  **8 GB or larger**. An earlier development image was about **3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 
 **Can I use a graphical USB image writer?**  Yes. [balenaEtcher and Raspberry Pi Imager](Install-From-USB) accept the `.img.xz` file; a Linux `dd` pipeline is also documented with target and pipe-failure safeguards.
 
-**Does Secure Boot have to be disabled?**  Not if your firmware supports **appending** the development certificate to its allowed-signature `db`. Secure Boot tests passed in a VM, not yet on a physical Secure Boot PC. Read [Secure Boot](Secure-Boot) and preserve existing keys.
+**Does Secure Boot have to be disabled?**  Not if your firmware supports **appending** the development certificate to its allowed-signature `db`. Secure Boot tests passed in a virtual machine (`996260c`: December 1, 2026). Read [Secure Boot](Secure-Boot) and preserve existing keys.
 
 **Will it affect Windows or disk encryption?**  Changing the firmware `db` can trigger BitLocker recovery. Keep the recovery key before enrolling; the guide preserves installed Microsoft keys and does not write the Windows disk.
 
@@ -40,13 +40,17 @@
 
 **Is LexiEngine always faster than llama.cpp?**  **No.** On version `d484004` (November 28, 2026, against llama.cpp b12823 and, on Flash-Next, Strata 0.2.23): these are the rows where another engine was ahead: llama.cpp b12823 (CUDA) in generation on Qwythos 9B Q4_K_M, RTX 2060, story / mid / long prompts (49.6 / 49.7 / 48.3 against 47.2 / 46.4 / 40.5 tok/s); llama.cpp b12823 (CUDA) in prompt processing on Qwythos 9B Q4_K_M, RTX 2060, mid / long prompts (1,000.0 / 1,180.4 against 368.7 / 324.7 tok/s); llama.cpp b12823 (CUDA) in generation on Gemma 4 E4B Q4_K_M, RTX 2060, story / mid / long prompts (69.6 / 69.1 / 66.4 against 67.1 / 64.0 / 63.0 tok/s); llama.cpp b12823 (CUDA) in prompt processing on Gemma 4 E4B Q4_K_M, RTX 2060, mid / long prompts (2,471.1 / 2,835.2 against 1,153.5 / 1,230.3 tok/s); llama.cpp b12823 in generation on Nemotron 3.5 Bolt E4B without a draft model, RX 7900 XTX, code / story / mid / long prompts (108.5 / 107.9 / 105.7 / 103.4 against 103.5 / 103.9 / 101.7 / 98.8 tok/s); llama.cpp b12823 in generation on Nemotron 3.5 Bolt 74B-A9B, first request after loading, RX 7900 XTX, code / story / t1 / t2 prompts (9.7 / 15.8 / 15.9 / 16.0 against 2.4 / 4.5 / 5.5 / 12.9 tok/s). On Maxwell-V1-Flash (November 20–21, 2026) a third-party llama.cpp port that runs dense attention is faster than LexiEngine without drafts; on Inkling-2-Mini (November 27–28, 2026, llama.cpp b12722 and Strata 0.2.23): LexiEngine is ahead in every one of the 13 comparisons both engines finished, at every prompt length measured. Results depend on model, quantization, driver, speculation and context. See [Benchmarks](Benchmarks).
 
+**Which models does LexiEngine run?**  Families it has its own runtime for include Qwen4 (such as Qwen4-35B-A3B, see [LexiEngine: Qwen4](LexiEngine-Qwen4)), Qwen3.8 Flash-Next, Qwen3 and Qwen3.5/3.8, Gemma 4, DeepSeek 2, Inkling 2 ([LexiEngine: Inkling 2](LexiEngine-Inkling-2)) and Maxwell. Not every family runs on every backend: **Parameters** says which settings and backends the selected model takes, and a model the engine cannot run on the chosen backend is refused with the reason.
+
+**My client speaks the Responses or the Messages form, not chat completions. Can it use the Panel?**  Yes. Since version `990f5c8` (December 5, 2026) the Panel's gateway serves `/v1/responses` and `/v1/messages` beside `/v1/chat/completions`, at the same address and with the same key. See [OpenAI-compatible API](API-OpenAI-Compatible) and [Anthropic Messages API](API-Anthropic-Messages).
+
 **What do MTP, prefill, TTFT and decode mean?**  MTP is draft-head speculative token generation; **prefill** processes prompt tokens; **time to first token (TTFT)** measures initial response latency; **decode** speed is tokens produced after the first token. Compare identical settings.
 
 **Can it run with no internet access?**  Models and prompts can be served locally after installation. Downloads, external engines and remote/fleet integrations require their respective dependencies; offline model import is supported in the model-management interface/API. Do not assume automatic cloud access is required for local inference.
 
 **Can I switch between engines?**  Yes, the Panel supports managed engine choices and installation of an upstream llama.cpp build. A missing library or unsupported device should yield an explicit start failure. See [Builds and Engines](Panel-Builds-and-Engines).
 
-**Can LexiKernel run native GPU compute?**  Not yet. LexiKernel's own AMD RDNA3 driver starts a physical RX 7900 XTX (passed through to LexiKernel in a virtual machine) up to running a command buffer with an interrupt-delivered fence, but it has **not run a shader**, and native Vulkan is not yet available. GPU work under LexiKernel currently uses a Linux driver-domain guest.
+**How does LexiKernel run GPU work?**  Through a Linux driver-domain guest. LexiKernel's own GPU drivers are included behind switches, off by default: its AMD RDNA3 driver starts a physical RX 7900 XTX (passed through to LexiKernel in a virtual machine) and runs a command buffer with an interrupt-delivered fence, and in `996260c` it runs its self-test jobs and publishes a render node.
 
 **Why do some controls say unavailable?**  The Panel surfaces kernel or hardware restrictions explicitly. LexiKernel lacks some Linux services and current CPU/storage telemetry. Use the Linux entry for missing operations; an unavailable result is not success.
 

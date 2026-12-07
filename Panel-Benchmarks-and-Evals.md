@@ -4,6 +4,52 @@ Use the **Measurement lab** (`/rust/bench/lab`) to start measured benchmark runs
 
 Benchmark results are evidence, not a guarantee that a different workload will have the same performance. An idle host, known model artifact, exact execution backend, matching context and KV types, fixed seed, warmups, repeat counts, thermal and power conditions, and honest uncertainty are all part of a defensible comparison. Use **at least three repeats**, report the median and spread, include 95% confidence intervals when supported by the measurement owner, and explicitly report missing or inconclusive results. Never substitute zero for missing samples.
 
+## Bench on a Lexi Engine instance (new in `990f5c8`, December 5, 2026)
+
+The **Bench** tab measures Lexi Engine instances as it does llama.cpp ones: speed at several conversation depths
+(how much text the model has already read) with a margin of error, an A/B comparison of the saved settings with a
+candidate, and how many simultaneous conversations the instance serves within a time target. **Statistics** and the
+depth curve read the engine's own measurements for Lexi Engine instances. A figure the engine does not report is
+never shown as a number: **Statistics** lists it under **Figures this engine does not report** with the reason.
+
+Measured on version `ad31b74` with Qwen4-35B-A3B on a Radeon RX 7900 XTX: 99.5 tok/s written after a 45-token prompt and 89.8 tok/s after a 57,550-token prompt, 134.9 and 117.7 tok/s with the draft head, against 92.5 and 80.8 tok/s on llama.cpp b13023; the full table is on [LexiEngine: Qwen4-35B-A3B](LexiEngine-Qwen4) and [Benchmarks](Benchmarks).
+
+### Engine timings
+
+Lexi Engine times every request itself, on its own clock, in the same figures llama.cpp reports: how long it took to
+read the prompt (**prefill**), how long it took to write the answer (**decode**), the time to the first token, and the
+draft tokens offered and accepted. The figures come back in each answer's `timings`, in `/metrics` and `/slots`, and as
+one `lexi-engine: request-timings` line per finished request in the instance log. A streamed answer is counted in
+`/metrics` and `/slots` before the stream's closing `[DONE]` frame, so a reading taken the moment a stream ends
+already includes it.
+
+**Cached prompt tokens.** When a conversation continues, the engine takes the part of the prompt it has already read
+from its cache instead of reading it again. Those tokens are reported apart (`cache_n`), and the prefill speed counts
+only the prompt tokens actually processed, so a cache hit does not make prefill look faster than it is. Decode speed
+is the tokens written divided by the writing time alone, without the time spent reading the prompt.
+
+The Panel reads these engine timings everywhere it shows the speed of a Lexi Engine instance:
+
+- **Status** and **Statistics**: the recent requests with their prefill and decode speed, cached tokens and time to
+  the first token, and the decode, prefill, draft acceptance and context-depth distributions. A prefill rate counts
+  only prompts of more than 200 processed tokens. The last request's decode, prefill and acceptance figures are
+  rounded to two decimals, like the medians beside them.
+- **Statistics of a stopped instance**: when the instance is not running, **Statistics** reads the records of its last
+  run from the instance log, so the figures of that run stay visible after a stop.
+- **Depth curve**: the decode and prefill speed at each depth. A run states its basis; with an engine build that does
+  not time its phases the page says the figures are tokens written over the whole request time. The depths offered
+  by default fit within the instance's saved context: those of 8k, 32k, 128k and 240k that a run can reach, and the
+  deepest point the context allows in place of the rest (an 8,192-token context offers 1,792 and 7,424).
+- **Bench**: the decode speed and the prefill phase over the processed tokens; the time to the first token and the
+  turn time stay the ones the client sees. A run states whether its figures are engine timings, client timings, or
+  both.
+- **Workload**: each finished request from the instance log, with its cached tokens and time to the first token.
+- **Monitor**: decode and prefill speed from the engine's timed counters.
+- **GPU Tune** (on **Power and hardware**): the GPU benchmark and **Apply and test** run on a Lexi Engine instance as
+  well as on llama.cpp, through the engine's own text streams, and take its timings; the result line names Lexi Engine
+  and its cache setting.
+- **Optimize**: the speed of every trial (see [Panel Optimizer](Panel-Optimizer)).
+
 ## 1. Live benchmark runs, calibration and traffic
 
 Open **Benchmark runs** (`/rust/bench/runs`) to read the active bench job, saved run IDs, traffic noise and calibration measurements. The first owner snapshot is server-rendered. While the tab is visible, a small read-only module refreshes benchmark, traffic and calibration JSON about every six seconds; **Refresh owner snapshots** works without scripting. A refusal, missing instance or unmeasured sample remains an error or missing observation, never a fabricated speed number. Existing run records link to `GET /api/bench/run?id=...`; administrators can also enter a known run ID in **Read saved run in Panel**.
@@ -13,7 +59,7 @@ Administrators must check **I confirm the host is ready and authorize this actio
 - **Profile current settings**: measures without requesting a restart; optional **Sampled-acceptance runs** 0–20.
 - **Calibrate identical settings**: 2–24 blocks; **Restart between blocks** explicitly allows an interruption and must be used only with an idle instance.
 - **Compare saved settings with a candidate**: enter a separate `KEY=value` per line. This job requires an allowed server restart to switch settings and restore the saved configuration; it does not silently persist candidate settings.
-- **Measure concurrent request goodput**: provide unique stream counts (1–32), a context depth (512–262144 tokens, or a whole-number `k` suffix), maximum first-token delay and minimum decode tokens/s.
+- **Measure concurrent request goodput**: provide unique stream counts (1–32), a context depth (512–262144 tokens, or a whole-number `k` suffix), maximum first-token delay and minimum decode tokens/s. On an instance that serves one request at a time (`PARALLEL` 1), the stream count offered is 1, with the note "This instance serves one request at a time; more streams wait in line."
 
 **Translate an existing launch command** submits text only to the command-settings parser; it does not execute the supplied string. **Stop active benchmark** requests a safe stop. **Permanently delete run** requires an exact saved run ID and administrator confirmation. An incomplete run or a missing instance produces a real owner error. The backed routes are `GET /api/bench`, `GET /api/bench/traffic`, `GET /api/bench/calibration`, `GET /api/bench/run`, `POST /api/bench/start`, `POST /api/bench/stop`, `POST /api/bench/delete`, and `POST /api/params/from-cmdline`.
 

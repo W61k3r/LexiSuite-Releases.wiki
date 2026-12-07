@@ -167,6 +167,12 @@ Where the others are ahead, it is shown too:
 
 Every change, one line each: [all 4 of `ad31b74`](Changes-ad31b74) and [all 707 of `990f5c8`](Changes-990f5c8).
 
+**Download:**
+
+- `LexiSuite-ad31b74-secureboot-dev.img.xz`, 1.03 GB, SHA-256 `dd67eb69f59b29c03deabf8d5c8447e763838d8a4efd283eb9307405798c2fe9`: [download page](https://lexipanel.com/download/)
+- `LexiSuite-ad31b74-inkling-secureboot-dev.img.xz`, 19.0 GB, with Inkling-2-Mini and its image tower inside, SHA-256 `4c6441ca99dfa15c6d357e1ce3078d8a6450d2a206e900f22d122f5d65964826`: [Hugging Face](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA)
+- `LexiSuite-ad31b74-medgemma-secureboot-dev.img.xz`, 6.7 GB, with MedGemma 2 E4B and its image tower inside, SHA-256 `d16d1ea7f4140e9e31e49f7d14802282fb6d12dfb5a139f5b113610296775ab9`: [Hugging Face](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image). Its model was tested on the card with the image's own engine (52 test answers word for word those of the release run; colors and shapes of four test pictures named correctly). Not for clinical use; Google's Health AI Developer Foundations terms apply to the model.
+
 ### `990f5c8` · December 5, 2026
 
 **707 changes. Qwen4 models now read pictures on the graphics card, the chat-template and tokenizer code gets 21 fixes, the processor path computes exactly by default, and the Windows installer is complete with its helper programs and services.** The measurements of this version are running; until they are published, the speed tables on these pages are those of version `996260c` (12/1/2026) and say so.
