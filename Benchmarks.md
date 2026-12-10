@@ -2,9 +2,9 @@
 
 **LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the first Qwen4-35B figures of the current line, the list of version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## The current version (`0cb62e8`, December 10, 2026)
+## The current version (`4431349`, December 10, 2026)
 
-`0cb62e8` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-0cb62e8)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
+`4431349` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-4431349)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not.
 
 Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, served over the chat API: 256 tokens written after each prompt, temperature 0, thinking off. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running, the model read from NVMe. Each cell is the median of 3 runs; the draft head ran at depth 1 (at most one drafted token a round). llama.cpp b13132 is the official Vulkan release build (on this box since December 9, 2026), the newest release on the day of the run. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
 
@@ -20,7 +20,7 @@ Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a
 
 On `0cb62e8` LexiEngine writes at 146.1 to 158.9 tok/s (176.7 to 194.3 with the draft head) after prompts of 45 to 57,549 tokens and reads prompts at 2,426 to 2,452 tok/s. Against `ad31b74`, measured the same day on the same card: writing +661% to +711%, reading +224% to +246%. Against llama.cpp b13132, the same day, same file and card: LexiEngine is ahead in writing at 4 of 4 prompt lengths and in reading at 1 of 3. Where llama.cpp is ahead the table shows it in bold.
 
-The other models were not measured again on `0cb62e8`; their figures stay in the `ad31b74` section below with that version's name.
+The other models were not measured again on `4431349`; their figures stay in the `ad31b74` section below with that version's name.
 
 ## Older version: `ad31b74` (December 6, 2026)
 

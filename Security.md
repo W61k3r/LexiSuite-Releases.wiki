@@ -41,9 +41,9 @@ whether the break comes from quantum computers or from a practical shortcut towa
 - **No drift back.** The release gate refuses any new use of RSA or an elliptic curve alone, and the Panel reports
   every algorithm in force.
 
-## Limits on sign-in, setup and connections (version `0cb62e8`)
+## Limits on sign-in, setup and connections (version `4431349`)
 
-Read from the code of `0cb62e8`; these are the numbers the Panel enforces.
+Read from the code of `4431349`; these are the numbers the Panel enforces.
 
 | What | Limit |
 |---|---|

@@ -39,7 +39,7 @@ sent with each message. Example: keep **Off** for quick lookups and choose **Hig
 bug. Each model has its own levels (Qwen4 has Off, Low, High and Extra high); a level the model does not have is
 refused by the engine with the reason.
 
-## Chat follows the instance (new in `0cb62e8`)
+## Chat follows the instance (new in `4431349`)
 
 Chat holds on to the **instance** you picked, not to a model name. When the instance's model or engine changes, the conversation goes on with what that instance serves now.
 
