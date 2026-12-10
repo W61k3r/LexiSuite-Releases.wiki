@@ -4,9 +4,21 @@
 
 ## The current version (`0cb62e8`, December 10, 2026)
 
-`0cb62e8` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-0cb62e8)). Measured so far, in development runs for this line on one Radeon RX 7900 XTX (the figures published with the interim build `6eb9366` on December 9): about 2,420 tokens a second reading a prompt, at 14,000 and at 57,000 tokens; about 121 tokens a second writing; about 139 with the model's own draft head. The full benchmark run has not been made on `0cb62e8`, and these figures were not measured again on it.
+`0cb62e8` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-0cb62e8)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
 
-A full table for `0cb62e8` will be added when the benchmark run is made.
+Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, served over the chat API: 256 tokens written after each prompt, temperature 0, thinking off. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running, the model read from NVMe. Each cell is the median of 3 runs; the draft head ran at depth 1 (at most one drafted token a round). llama.cpp b13132 is the official Vulkan release build (on this box since December 9, 2026), the newest release on the day of the run. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
+
+| What | LexiEngine `0cb62e8` | with the draft head | LexiEngine `ad31b74`, same day | llama.cpp b13132 |
+|---|---:|---:|---:|---:|
+| Writes after a 45-token prompt | 158.9 tok/s | **194.3 tok/s** | 19.6 tok/s | 98.0 tok/s |
+| Writes after a 3,659-token prompt | 152.4 tok/s | **185.3 tok/s** | 19.3 tok/s | 96.5 tok/s |
+| Writes after a 14,339-token prompt | 151.1 tok/s | **185.5 tok/s** | 19.3 tok/s | 93.9 tok/s |
+| Writes after a 57,549-token prompt | 146.1 tok/s | **176.7 tok/s** | 19.2 tok/s | 85.0 tok/s |
+| Reads a 3,659-token prompt | 2,450 tok/s | 2,414 tok/s | 757 tok/s | **2,533 tok/s** |
+| Reads a 14,339-token prompt | 2,452 tok/s | 2,472 tok/s | 724 tok/s | **2,603 tok/s** |
+| Reads a 57,549-token prompt | 2,426 tok/s | **2,441 tok/s** | 701 tok/s | 1,812 tok/s |
+
+On `0cb62e8` LexiEngine writes at 146.1 to 158.9 tok/s (176.7 to 194.3 with the draft head) after prompts of 45 to 57,549 tokens and reads prompts at 2,426 to 2,452 tok/s. Against `ad31b74`, measured the same day on the same card: writing +661% to +711%, reading +224% to +246%. Against llama.cpp b13132, the same day, same file and card: LexiEngine is ahead in writing at 4 of 4 prompt lengths and in reading at 1 of 3. Where llama.cpp is ahead the table shows it in bold.
 
 The other models were not measured again on `0cb62e8`; their figures stay in the `ad31b74` section below with that version's name.
 

@@ -26,7 +26,7 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
   - The Panel serves **HTTPS by itself** on the Linux entry and on installed disks. The console shows the certificate's fingerprint to compare with the browser's warning, and clear text is answered only for the machine itself.
   - Qwen4's **draft head now writes the same text as plain decoding**.
   - The Panel has a **System monitor** (processors, memory, GPUs, drives, network, sensors and processes on one page), and **Chat follows the instance** when its model or engine changes.
-  - The way **Qwen4 runs on the graphics card** was reworked, from prompt reading to the draft head. First figures, from development runs for this line (December 9, 2026; not measured again on `0cb62e8`): about 2,420 tok/s reading a prompt, about 121 tok/s writing and about 139 tok/s with the draft head (see [Benchmarks](Benchmarks)).
+  - The way **Qwen4 runs on the graphics card** was reworked, from prompt reading to the draft head. Measured on `0cb62e8` (December 10, 2026, one Radeon RX 7900 XTX): 2,426 to 2,452 tok/s reading a prompt, 146.1 to 158.9 tok/s writing and 176.7 to 194.3 tok/s with the draft head (see [Benchmarks](Benchmarks)).
   - The quantizer gains **`qremake`**, which rebuilds a Qwen4 checkpoint at a chosen size from measurements, with calibration that can stop and resume.
   - **Launch recommendations** come from the Panel API.
   - [LexiAgent](LexiAgent) gains **file inspection tools**: five tools and the command `lexi-agent re`, with 22 format readers that read archives, disk images, packages, databases, captures and logs without running anything. They are an optional part, off as installed.
