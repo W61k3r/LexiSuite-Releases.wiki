@@ -26,11 +26,15 @@ The large text names the stage and the reason. Smaller yellow lines underneath, 
 | Symptom | Likely cause / what to check | Safe recovery |
 |---|---|---|
 | No setup code on the machine's screen | Enrollment is already complete, or the data volume is not mounted. | Sign in with the administrator account; if the screen reports the data volume missing, see [Diagnostics](Panel-Diagnostics). |
-| Setup form requires a code not known to the browser user | Every remote enrollment needs the code shown on the machine's own screen (`Lp1-xxxx-xxxx-xxxx-xxxx`). | Read it from the screen or obtain it from the device operator; type it in either case, with or without dashes. Five wrong codes lock that address out for a while. Do not share it in support logs. |
+| Setup form requires a code not known to the browser user | Every remote enrollment needs the code shown on the machine's own screen (six words after `Setup code:`; on a Panel installed on an existing system, the temporary setup password `Lp1-xxxx-xxxx-xxxx-xxxx`). | Read it from the screen or obtain it from the device operator; type it in either case. A code is valid for 30 minutes, then the screen shows a new one. Five wrong codes lock that address out for a while. Do not share it in support logs. |
+| Sign-in or the setup form says to wait | The fifth failed sign-in from one address within 15 minutes starts a wait that doubles with each further failure, up to 15 minutes; the fifth wrong setup code makes that address wait a minute or more. Only the address that failed waits (for IPv6, a whole /64 network waits after 64 failures). | Wait for the time shown, then use the right credentials. Another machine is not affected. A lost administrator password is reset from the machine's console. |
 | Keys do nothing at the local console | A keyboard that is not a standard USB (boot-protocol) keyboard, or `lexios.usb_hid=0` on the boot line. | Try another USB keyboard or port; use the Panel from another machine. Type a letter, then Enter. |
 | Setup reports password validation failure | Root/admin confirmation mismatch or administrator password fails length/complexity. | Use the exact form labels: root 12+ characters; admin 12+ with uppercase, lowercase and a digit; match confirmation values. |
 | Setup page is visible to an unexpected visitor | Unenrolled Panel reachable from a shared network. | Isolate the device, have the legitimate operator complete enrollment before reconnecting, and assess whether another account was already created. |
 | Browser cannot open the Panel | Wrong displayed address, network isolation, firewall or incomplete enrollment. | Read the **console's address and setup state**; appliance Panel uses **port 8090**. Developer installs have different defaults. |
+| Browser warns that the Panel's certificate is not trusted | The Panel on the Linux entry serves HTTPS with a certificate it made itself. | Compare the certificate's SHA-256 fingerprint in the browser with the one on the console; continue only if they match. |
+| `http://` address jumps to `https://` | Clear text from another machine is answered only with a redirect to `https://`; clear text is served to the machine itself only. | Use the `https://` address the console shows. |
+| The console's fingerprint changed | The machine got an IPv4 address the Panel's own certificate did not name, so the Panel made a new one. | Compare the new fingerprint before you accept it; a certificate you supplied with `LEXI_TLS_CERT` and `LEXI_TLS_KEY` is never replaced. |
 | Native page says **unavailable with a reason** | Feature depends on Linux services or an unsupported LexiKernel capability. | Keep the reported reason and switch to Linux if the operation is required. Do not mistake the refusal for a successful action. |
 | Browser freezes just after LexiKernel console | Open, not re-tested: intermittent LexiKernel browser-boot freeze (1 of 5 boots in the last recorded series, November 7, 2026). | Record boot kernel and logs, retry via Linux for functional work, report reproducible diagnostics; there is no confirmed root-cause fix yet. |
 | A Panel operation fails but no detailed toast appears | API, permission or service failure recorded in the failed-request log. | Collect **Diagnostics → debug kit** and **Logs**, scrub for secrets before transfer; do not assume an unreported mutation succeeded. |
@@ -58,7 +62,7 @@ Record **image identity** (the `<id>` in the image file name), boot choice, obse
 
 | Control | Effect / caution |
 |---|---|
-| **Boot menu: 2 LexiOS on Linux 7.4** | Uses the Linux 7.4-rc5 runtime where experimental-kernel services are missing. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Uses the Linux 7.4-rc6 runtime where experimental-kernel services are missing. |
 | **Diagnostics / Debug kit** | Collects bounded failure evidence; review contents before sharing. |
 | **Access / Roles** | Lets authorized administrators grant the minimum required permissions. |
 | **Models → Verify** | Reports integrity status; a failed hash comparison requires a trustworthy source artifact. |

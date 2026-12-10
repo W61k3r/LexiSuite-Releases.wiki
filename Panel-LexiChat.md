@@ -39,6 +39,17 @@ sent with each message. Example: keep **Off** for quick lookups and choose **Hig
 bug. Each model has its own levels (Qwen4 has Off, Low, High and Extra high); a level the model does not have is
 refused by the engine with the reason.
 
+## Chat follows the instance (new in `0cb62e8`)
+
+Chat holds on to the **instance** you picked, not to a model name. When the instance's model or engine changes, the conversation goes on with what that instance serves now.
+
+- The line under the header names the target: instance, engine, model and context size, with **loading model…** or **stopped** when that is its state.
+- A model is resolved when a message is sent: the remembered model while the instance still serves it, otherwise the instance's only model. For an instance that serves several models, none of them remembered, the message is refused until you choose one.
+- An instance whose model is still loading is listed as loading, not as failed. The list refreshes by itself every five seconds while something is loading, when the window gets the focus, and when an instance starts, stops or changes model; the page does not need a reload.
+- **Open chat** on an instance card opens Chat with that instance, also while its model is still loading.
+- When the instance serves another model than the conversation used, Chat offers **Continue with** that model as a button. Choosing another model in **Chat settings** is saved also when the thinking level is **Engine default**.
+- Continuing a half-written answer still needs the exact model that began it.
+
 ## Native navigation, streaming and no-script operation
 
 The Chat page uses the same Panel header, navigation, language controls and appearance selection as the other native pages. The conversation list appears beside the message history; the composer, running-model picker and Chat settings are in the chat workspace. The selected model is not started automatically.

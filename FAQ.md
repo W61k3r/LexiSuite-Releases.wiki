@@ -8,7 +8,7 @@
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc5** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc6** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
 
 **What size stick do I need?**  **8 GB or larger**. An earlier development image was about **3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 
@@ -26,7 +26,9 @@
 
 **Where do I open LexiPanel?**  Use the **actual address printed on the local boot status console**. The USB appliance serves it on **port 8090**. Developer build listener defaults differ.
 
-**Is a one-time setup code mandatory?**  **Yes, from any other machine.** The machine's own screen shows a code (`Lp1-` and four groups of four); the first-boot form asks for it, in either letter case, with or without the dashes. Only a browser on the machine itself may enroll without it. Enroll promptly on a trusted LAN. See [First Boot](First-Boot).
+**Why does the browser warn about the Panel's certificate?**  On the Linux entry and on an installed disk, the Panel serves HTTPS with a certificate it made itself, so no public authority vouches for it. The console prints its SHA-256 fingerprint. Compare it with the fingerprint in the browser's certificate details, and continue only if they match. When the machine has an IPv4 address its certificate does not name, the Panel makes a new certificate at its next start, and the console shows the new fingerprint. To use your own certificate, start the Panel with `LEXI_TLS_CERT` and `LEXI_TLS_KEY` (both together); the Panel never replaces a certificate you supply.
+
+**Is a one-time setup code mandatory?**  **Yes, from any other machine.** The machine's own screen shows a code of six words after `Setup code:`; the first-boot form asks for it, in either letter case, with any spacing. A code is valid for 30 minutes, after which the screen shows a new one. (A Panel installed on a computer you already use has a temporary setup password instead, `Lp1-` and four groups of four, shown by its installer.) Only a browser on the machine itself may enroll without it. Enroll promptly on a trusted LAN. See [First Boot](First-Boot).
 
 **Do I need separate root and administrator passwords?**  The current **Secure enrollment** form requests both. The root password has a **12+ character** minimum and the administrator password requires **12+ characters, upper/lowercase and a digit**.
 

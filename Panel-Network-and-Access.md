@@ -34,6 +34,26 @@ Host addressing and the network status use the Panel's system helper. Until an a
 page says so and names the one command to run in a terminal, `sudo /usr/local/bin/lexipanel-installer grant --level
 admin`; the same text is on [Storage](Panel-Storage-Backup-Updates).
 
+## HTTPS on port 8090 (new in `0cb62e8`)
+
+On the **2 LexiOS on Linux 7.4** boot entry and on a disk installed from the image, the Panel serves **HTTPS by itself** on port 8090. A TLS 1.3 front end holds the public socket and passes each connection to the Panel inside the machine:
+
+| Who connects | What happens |
+|---|---|
+| A browser or client over TLS | The TLS handshake completes, and the request reaches the Panel. Every answer carries `Strict-Transport-Security: max-age=86400` (one day). |
+| A clear-text request from the machine itself | It is answered as before (health checks, the console, local tools). |
+| A clear-text request from another host | It gets a redirect to `https://` and is closed. Nothing of it reaches the Panel. |
+
+**Check the certificate once.** The Panel makes its own certificate, so the browser warns on the first visit. The machine's console shows the address (`LexiPanel setup: https://<address>:8090/setup` before enrollment, `LexiPanel: https://<address>:8090/` after it). Below the address it prints the line `Certificate SHA-256 (compare with the browser's warning):` and the fingerprint in two rows of colon-separated pairs. Accept the certificate only if the browser shows the same fingerprint.
+
+**A new address, a new certificate.** When the machine has an IPv4 address that the Panel's own certificate does not name, the Panel makes a new certificate at its next start. The new certificate still names the addresses the old one named, so a machine that moves between networks settles on one certificate. The console shows the new fingerprint.
+
+**Your own certificate.** Start the Panel with `LEXI_TLS_CERT` and `LEXI_TLS_KEY`, both set, both paths. A certificate you supply is never replaced. Setting only one of the two is refused. If the certificate file holds intermediate certificates after the leaf, the Panel presents the whole chain in the file's order (since `0cb62e8`; before, only the leaf was sent).
+
+**Limits before sign-in (since `0cb62e8`).** One address may hold at most 16 connections that have not finished their TLS handshake or sent a complete request, and one IPv6 /64 network at most 128; connections from the machine itself are not counted. Failed sign-ins are counted per address (the fifth within 15 minutes starts a wait that doubles up to 15 minutes) and, for IPv6, also per /64 network (from the 64th failure). The numbers are on [Security](Security).
+
+**Other machines and entries.** A Panel started by hand serves TLS when `LEXI_TLS=1` is set or a certificate and key are given. Without TLS, a Panel listening on another address than the machine itself refuses to start in clear text unless multi-user sign-in is on and `LEXI_ALLOW_PLAINTEXT_LAN=1` is set. Use that only on an isolated network. The **1 LexiKernel** entry of this version starts the Panel with `LEXI_ALLOW_PLAINTEXT_LAN=1`, in clear text on the local network.
+
 ## Native account and security settings
 
 On `/rust/access`, **Access roles** shows the current authentication mode and signed-in role. The **Users** card provides **Create account**, **Save account changes**, and **Delete account**, with type and instance permissions validated by the existing account owner. Only the local root account may manage protected administrators; a regular administrator cannot override that restriction. The **API keys** card offers **Create key**, **Create scoped key**, and **Revoke** through native forms. Revoke and delete require explicit confirmation. The key is shown only in the immediate creation result.

@@ -4,7 +4,7 @@
 
 ## 1. Download the newest image
 
-The newest image, `ad31b74` (December 6, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. Two all-in-one images of this version have a model already in their model folder, so the stick serves a model with no download: one with Inkling-2-Mini and its image tower (19.0 GB to download, 24.7 GB when written, so a 32 GB stick or larger) at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA), where the model files are also published by themselves, and one with MedGemma 2 E4B and its image tower (6.7 GB to download, 11.7 GB when written, so a 16 GB stick or larger) at [Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, `0cb62e8` (December 10, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries the image as well. No all-in-one image is made for `0cb62e8`. Two all-in-one images of the earlier version `ad31b74` have a model already in their model folder, so the stick serves a model with no download: one with Inkling-2-Mini and its image tower (19.0 GB to download, 24.7 GB when written, so a 32 GB stick or larger) at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA), where the model files are also published by themselves, and one with MedGemma 2 E4B and its image tower (6.7 GB to download, 11.7 GB when written, so a 16 GB stick or larger) at [Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|
@@ -30,7 +30,7 @@ The script checks the image against its checksum, lists only USB disks, refuses 
 
 Restart the PC, open its boot-device menu (often F12, F11 or Esc) and choose the USB stick.
 
-- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and every image since, `ad31b74` included, uses the same one; a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
+- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and every image since uses the same one (`0cb62e8` included); a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
 - **Secure Boot off:** the stick boots as it is. A development image asks before starting LexiKernel unverified.
 
 The boot menu offers two systems. Start with **2 LexiOS on Linux 7.4**: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. [Kernels](Kernels) compares them.
@@ -39,7 +39,7 @@ On the first boot the data partition grows to fill the stick.
 
 ## 4. Open the Panel and create the administrator
 
-The machine's own screen shows a status page with the **Panel address** (port **8090**) and, when one is required, a **setup code** (`Lp1-` and four groups of four; type it in either case, with or without the dashes). Open that address from a browser on the same network, enter the setup code if the page asks for one, and set the administrator and root passwords. Do this straight away and on a network you trust: until it is done, the setup page is open. More on [First Boot](First-Boot).
+The machine's own screen shows a status page with the **Panel address** (`https://` and port **8090** on the Linux entry), the **certificate fingerprint** to compare with the browser's warning and, when one is required, a **setup code** (six words after `Setup code:`; type them in either case; a code is valid for 30 minutes, then the screen shows a new one). Open that address from a browser on the same network, enter the setup code if the page asks for one, and set the administrator and root passwords. Do this straight away and on a network you trust: until it is done, the setup page is open. More on [First Boot](First-Boot).
 
 ## 5. Add a model and chat
 

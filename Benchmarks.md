@@ -1,10 +1,18 @@
 # Benchmarks: LexiEngine against llama.cpp, and how to reproduce it
 
-**LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the list of the current version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
+**LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the first Qwen4-35B figures of the current line, the list of version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## Measured on the current version (`ad31b74`, December 6, 2026)
+## The current version (`0cb62e8`, December 10, 2026)
 
-The current version is `ad31b74` (December 6, 2026). Everything in this section was measured on it, or on code it shares unchanged with `990f5c8`, as each table says. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running. Each engine read the same model file. **Bold** marks the faster engine in each row.
+`0cb62e8` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-0cb62e8)). Measured so far, in development runs for this line on one Radeon RX 7900 XTX (the figures published with the interim build `6eb9366` on December 9): about 2,420 tokens a second reading a prompt, at 14,000 and at 57,000 tokens; about 121 tokens a second writing; about 139 with the model's own draft head. The full benchmark run has not been made on `0cb62e8`, and these figures were not measured again on it.
+
+A full table for `0cb62e8` will be added when the benchmark run is made.
+
+The other models were not measured again on `0cb62e8`; their figures stay in the `ad31b74` section below with that version's name.
+
+## Older version: `ad31b74` (December 6, 2026)
+
+Everything in this section was measured on version `ad31b74` (December 6, 2026), or on code it shares unchanged with `990f5c8`, as each table says. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running. Each engine read the same model file. **Bold** marks the faster engine in each row.
 
 ### Qwen4-35B-A3B against llama.cpp b13023
 

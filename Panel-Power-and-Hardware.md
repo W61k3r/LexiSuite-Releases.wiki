@@ -4,6 +4,20 @@ Use **Power and hardware** (`/rust/power-hardware`) to review power profiles, li
 
 The Power and hardware page displays **Current evidence** (CPU/temperature sample, GPU limit and device status, power profiles and drift, tuning and completed runs), **Guided task** forms for administrators, **Controls, effects and registered routes**, and **More hardware controls**. Sensor values come from recorded samples: missing values are not zero and detected devices are not automatically supported for execution. A cap is a sustained power limit, not protection against a momentary current spike.
 
+## System monitor (new in `0cb62e8`)
+
+**System → System monitor** (`/rust/system/monitor`) is the first entry of the System menu and shows what the machine is doing now. It only reads; it has no control that changes the machine or ends a process.
+
+- **Tiles**: processors, memory, each GPU, drives, network and the hottest temperature sensor. Each has the value now, a line of detail and a chart of the last two minutes. The page refreshes every two seconds (processes every three); a pause control stops the refresh, and a status line says when a refresh failed. With scripts off the page is complete and is refreshed by reloading.
+- **Processors and memory**: each logical CPU with its use and clock, load, tasks and uptime; memory in use, cache, available, swap and commit.
+- **GPUs**: each card by PCI address with use, memory, clocks, power and its cap, fan, temperatures, voltage and PCIe link. AMD cards are read from the driver's own files, NVIDIA cards through the sampler when NVML is on.
+- **Drives and network**: read, write and busy rates of each whole drive with the filesystems on it; each link with its rates, totals and errors. Totals count physical drives and links only. Drive health and network filesystems are not measured.
+- **Sensors**: every temperature, fan, voltage, power and current channel the machine reports. A temperature turns amber within 15 degrees of its sensor's own limit and red within 5 (80 and 90 degrees when the sensor states no limit), in colour and in words.
+- **Processes**: the busiest 30, with **Show all**; sortable by every column, with a filter. A process that belongs to a model instance carries the instance's name. Command lines are collected and shown for administrators only.
+- **Readers**: which readers are on or off, and how to turn an off reader on.
+
+The same data is available as `GET /api/system/monitor` and `GET /api/system/processes`. The **Power and hardware** page no longer prints the sampler's raw series: it says how many readings the sampler takes, opens the System monitor, and offers **Download raw readings (JSON)**. The **Hardware** page keeps its live readings in closed groups.
+
 ## The Hardware page
 
 **Hardware** lists only what the machine reports: a reading the machine does not give is not a row of its own but is

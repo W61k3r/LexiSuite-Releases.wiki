@@ -4,10 +4,10 @@
 
 ## What appears after selecting a kernel
 
-1. From the USB boot menu select **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The Linux entry in the current image is **7.4-rc5**.
+1. From the USB boot menu select **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The Linux entry in the current image is **7.4-rc6**.
 2. The first boot expands the `LEXIDATA` data partition and filesystem to fill the stick (verified for both kernels).
-3. Read the **local status console**. It reports the signing/Secure Boot state, the **setup code** and the **Panel address**. In the USB appliance the Panel listens on **port 8090**; the actual network address is displayed locally. Do not guess an address.
-4. Use another browser on the **trusted local network** to open that displayed address. Before enrollment, the browser shows a standalone **First-boot setup** page with the **Secure enrollment** form, not the normal authenticated dashboard.
+3. Read the **local status console**. It reports the signing/Secure Boot state, the **setup code** and the **Panel address**. In the USB appliance the Panel listens on **port 8090**; the actual network address is displayed locally. Do not guess an address. On the **2 LexiOS on Linux 7.4** entry the address starts with `https://`, and below it the console prints `Certificate SHA-256 (compare with the browser's warning):` followed by the fingerprint in two rows of colon-separated pairs.
+4. Use another browser on the **trusted local network** to open that displayed address. The Panel made its own certificate, so the browser warns once: open the certificate details, check that its SHA-256 fingerprint matches the console, and only then continue. A plain `http://` request from another machine is redirected to `https://`; clear text is answered only for the machine itself. On the **1 LexiKernel** entry the Panel still uses plain `http://` on the local network. Before enrollment, the browser shows a standalone **First-boot setup** page with the **Secure enrollment** form, not the normal authenticated dashboard.
 
 ## The local console keyboard
 
@@ -26,7 +26,7 @@ The status console reads the machine's own USB keyboard. Type a letter and press
 ## Create the administrator
 
 1. Review the **hardware security summary** above the form, including any critical or unknown status; stop to investigate unexplained failures.
-2. In **Temporary setup password or console code**, enter the **setup code** shown on the machine's own screen: `Lp1-` and four groups of four characters, for example `Lp1-89f9-7763-6dd5-9030`. Type it in either letter case, with or without the `Lp1-` and the dashes. The code unlocks this form only and is discarded after enrollment. Five wrong codes from one address lock that address out, with the wait doubling after each further miss.
+2. In **Temporary setup password or console code**, enter the **setup code** shown on the machine's own screen after `Setup code:`: six words, for example `valet field opposite clouds divided word`. Type it in either letter case, with single or several spaces between the words. A code is valid for 30 minutes; after that the screen shows a new one. The code unlocks this form only and is discarded after enrollment. (A Panel installed on a computer you already use takes its temporary setup password here instead: `Lp1-` and four groups of four characters, typed in either case, with or without the `Lp1-` and the dashes.) The fifth wrong code from one address makes that address wait a minute, and the wait doubles with each further miss, up to 15 minutes. Wrong codes typed from other addresses do not make you wait.
 3. Enter **Root password (12+ characters)** and **Confirm root password**.
 4. Review **Administrator username** (the installed default is supplied in the form), choose **Administrator password (12+ characters; uppercase, lowercase, digit)**, and confirm it.
 5. Optionally set **LexiOS hostname (optional)** according to your local naming policy.
@@ -49,7 +49,7 @@ If you do not have the code, do not try values: read it from the machine's scree
 
 | Control (label as shown) | What it does / consequence |
 |---|---|
-| **Temporary setup password or console code** | The setup code from the machine's screen (`Lp1-xxxx-xxxx-xxxx-xxxx`); proves you can see the machine. Required from any other machine. |
+| **Temporary setup password or console code** | The setup code from the machine's screen (six words), or on a Panel installed on an existing system its temporary setup password (`Lp1-xxxx-xxxx-xxxx-xxxx`); proves you can see the machine. Required from any other machine. |
 | **Root password (12+ characters)** | Sets the privileged system credential used for major system work. |
 | **Confirm root password** | Must match the root password; prevents an accidental unrepeatable value. |
 | **Administrator username** | Names the first Panel administrator. |

@@ -1,6 +1,6 @@
 # Install LexiSuite on macOS
 
-> **Status, 12/6/2026 (image `ad31b74`): not on this image.** The `macos/` folder of the `ad31b74` image holds only a short note. The installer compiles for macOS, but the Linux release build machine cannot yet link macOS programs (that needs the system library descriptions Apple's developer tools supply), and it has never run on a Mac. This page describes how it is designed to work.
+> **Status, 12/10/2026 (image `0cb62e8`): not on this image.** The `macos/` folder of the `0cb62e8` image holds only a short note. The installer compiles for macOS, but the Linux release build machine cannot yet link macOS programs (that needs the system library descriptions Apple's developer tools supply), and it has never run on a Mac. This page describes how it is designed to work.
 
 The native installer is distributed on the **LEXISUITE** FAT32 partition of the
 USB image. macOS 13 and later is the target on Apple silicon and Intel Macs.

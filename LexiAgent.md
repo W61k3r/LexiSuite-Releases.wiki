@@ -59,12 +59,58 @@ Options go before the command: `--folder PATH`, `--json`, `--mode plan|ask|edit|
 `--effort LEVEL`, `--outbound-hosts HOSTS`, and `--enable NAME` / `--disable NAME` for the optional parts that
 `lexi-agent --help` lists. `doctor` names every failed check and says what Git still lacks.
 
+## Inspecting files (new in `0cb62e8`, off as installed)
+
+LexiAgent can say what a file is and read inside it without running it. This is the optional part
+`reverse-engineering`. It is off as installed: turn it on in the owner's `features.json`, or with
+`--enable reverse-engineering` for one run. `lexi-agent doctor` shows whether it is on and which readers the build
+carries.
+
+| Tool | What it does |
+|---|---|
+| `re_identify` | Lists the formats the readers recognize in one workspace file. |
+| `re_read` | Parses one file without extracting anything and returns a short summary and an analysis id. |
+| `re_page` | Pages through the evidence of an analysis, filtered by kind or subject, up to 200 items a page. |
+| `re_member` | Reads up to 16 KiB of one member of an archive, as text or hex; nothing is written. |
+| `re_walk` | Parses a file and the recognized archives nested in it, under one shared budget. |
+
+The same five are available to you as `lexi-agent re identify|read|page|member|walk`. There a call that would need a
+question is refused, not asked.
+
+**What it reads (22 readers):** zip; tar, cpio and ar; gzip, zlib and bzip2; xz; zstd and LZ4; SquashFS and cramfs;
+ISO 9660 and UDF; partition tables with FAT, exFAT and ext2/3/4; deb and rpm packages; CAB, 7z and
+MSI; xar; browser and editor extensions (CRX, XPI, VSIX, NuGet); SQLite databases; network captures; certificates and
+keys (a key is reported by kind and size, never its value); firmware hex files; journal, event and audit logs; text
+and configuration files; a signature scan for anything else.
+
+**How it is kept safe.** The readers are offline and read-only. They never execute what they read and never open a
+path named inside a file. Files are opened through the same gate as `read_file`: workspace files only, credential
+files refused, and a path that cannot be read gets one answer whatever the reason. Every read has a budget (bytes
+read, bytes produced, members, depth, time); a read stopped by its budget returns what it has and says it is not
+complete. Credentials found inside a file are reported by kind and length only.
+
+**Limits in `0cb62e8`.**
+
+- Compressed content inside SquashFS, xar, journal logs, CAB and 7z, and the compressed payload of deb and rpm
+  packages, is not decoded yet: the structure is listed, and the content answers that its decoder is not supplied
+  or not attached.
+- Container images are recognised but cannot be inspected yet: a read answers that the adapters are not configured.
+  A container image packed as tar is identified as tar unless the format is named.
+- An xz stream that uses a branch-conversion filter is refused by name as not supported yet. Plain xz streams are read.
+- Comparing two folders on the host is not offered.
+
 ## From the Panel
 
 **System > Software > LexiAgent** finds the program installed beside the Panel, starts a supervised session against a
 running model instance you choose, shows its questions, answers them and stops it. An answer needs an administrator
 and same-origin proof; the Panel hands the model server's key to the agent on standard input. The agent pairs with the
 Panel over the suite's own two-signature TLS and signs its update requests.
+
+Since `0cb62e8` the page also shows the file inspection tools as the program reports them: a **File inspection** row
+in the checks table and a **File inspection tools** panel with the state of the `reverse-engineering` switch (and,
+when it is off, the file in which to turn it on), the five tools with what each does and what it reads, and the 22
+formats. The panel only reads; it changes nothing. Its own text is translated; what `lexi-agent` reports stays as
+the program wrote it.
 
 ## Not yet in the program
 

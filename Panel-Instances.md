@@ -152,7 +152,7 @@ Open **Parameters** at `/rust/parameters` for the saved values, parameter descri
 
 To translate an existing launch command, use **Translate a launch command** → **Launch command line** → **Preview command parameters**. The preview calls `POST /api/params/from-cmdline` and displays proposed values and unrecognized flags. It **does not save** the suggestions, select a model or start service. Review them manually in **Parameters**, then explicitly save if appropriate. Operator and administrator roles may request this non-mutating preview; only administrators can save parameter changes. Command text is limited to 20,000 characters and malformed quoting is refused.
 
-**API key** is intentionally a blank password field when editing. Leaving it blank preserves the existing key; choosing **Remove saved API key** clears it. Do not choose both a replacement and removal. The read-only table reports only whether a key is configured; it never displays its value. Model-profile results and parameter save notices also suppress the key. Saving a named profile omits the API key entirely, so credentials stay managed with the selected instance. Readers may inspect ordinary saved values but cannot submit changes; administrators alone see the write controls.
+**API key** is intentionally a blank password field when editing. The Panel hands the key to a native Lexi Engine in a private file named after the key, never on the command line, so previewing or planning a launch with a new key does not disturb an engine that is running with the old one (since `0cb62e8`). Leaving it blank preserves the existing key; choosing **Remove saved API key** clears it. Do not choose both a replacement and removal. The read-only table reports only whether a key is configured; it never displays its value. Model-profile results and parameter save notices also suppress the key. Saving a named profile omits the API key entirely, so credentials stay managed with the selected instance. Readers may inspect ordinary saved values but cannot submit changes; administrators alone see the write controls.
 
 ## Templates: select, extract, save and download
 
@@ -173,6 +173,17 @@ llama.cpp's slot save and restore, is not shown (the server marks it `offered: f
 (**canary**) asks a fixed prompt at temperature 0 and requires the same answer as before the restart.
 
 A hold reduces the chance of new requests arriving mid-restart; a bounded drain gives in-flight requests time to finish. Neither step guarantees uninterrupted connections: long requests, client timeouts, failed readiness checks and unavailable replacements can still cause errors. A compatible cache handoff is optional, never assumed. The **Drain and restart without abruptly dropping requests** guide at `/rust/instances/guides/instances.drain-restart` provides the same confirmation, start and history checks.
+
+## Launch recommendations (new in `0cb62e8`, API only)
+
+When you create a new Lexi Engine instance through the Panel API, the Panel can recommend its launch settings from the model file and the machine. Add `"launch_recommendation"` to the body of `POST /api/instance/create`:
+
+- `"preview"` creates nothing and answers `{"recommendation": …}`.
+- `"apply"` creates the instance with the recommended settings and returns the recommendation in the instance record. If the recommendation cannot be applied, the Panel refuses and gives the reasons.
+
+The recommendation names the context, the cache type, the number of slots and the expert placement (`residency` `auto`, with how many experts sit on the device, in RAM and on disk). It also gives the streaming slots, the device memory held in reserve and the RAM kept free. Its `reasons` say why, and `apply_available` says whether it can be applied. Its `benchmark` field gives the measured run behind the figures: prompt tokens, writing speed and the version it was measured on. The table it comes from covers five model files: Qwen4-35B-A3B UD-Q4_K_M, Qwen3.8 Flash-Next UD-IQ4_XS, MedGemma 2 E4B Q4_K_M, MedGemma 2 26B-A4B Q4_K_M and Inkling-2-Mini NVFP4exp-Q8. Its measurements are from version `ad31b74`.
+
+Recommendations are only for a fresh Lexi Engine instance: an instance copied from another, or one for another engine, is refused. This version has no form for it in the Panel yet.
 
 ## Memory placement and engram offload
 

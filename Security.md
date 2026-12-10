@@ -41,13 +41,28 @@ whether the break comes from quantum computers or from a practical shortcut towa
 - **No drift back.** The release gate refuses any new use of RSA or an elliptic curve alone, and the Panel reports
   every algorithm in force.
 
+## Limits on sign-in, setup and connections (version `0cb62e8`)
+
+Read from the code of `0cb62e8`; these are the numbers the Panel enforces.
+
+| What | Limit |
+|---|---|
+| **Failed sign-ins, per address** | The fifth failure from one address within 15 minutes starts a wait of one second; each further failure doubles it, up to 15 minutes. An IPv4 address, also one written as an IPv4-mapped address, is counted by itself. |
+| **Failed sign-ins, per IPv6 network** | Each failure is also counted for the address's /64 network, whose wait starts at the 64th failure. One host guessing wrong does not lock out its neighbours; a guesser rotating addresses inside one network still meets a limit. |
+| **Wrong setup codes** | The fifth wrong code from one address makes that address wait one minute; further wrong codes lengthen the wait, up to 15 minutes. A shared count over all addresses starts at 50 wrong codes and slows only addresses that have themselves entered a wrong code, so a person typing the code from the machine's screen for the first time is always checked. |
+| **Connections that have not sent a request** | The Panel and the engine's HTTP server admit a connection before reading anything from it. One address may hold at most 16 connections that have not yet sent a complete request head (behind TLS: not yet finished their handshake), one IPv6 /64 network at most 128, half of the pool of 256. A connection over its share is closed at once. Connections from the machine itself are not counted. |
+| **Notification web hooks** | Never delivered to a link-local address (cloud metadata services live there), an unspecified, multicast or broadcast address, or a name that does not resolve. This machine and the local network stay allowed. |
+| **Engine key** | The Panel hands a native engine its key in a private file, never on the command line. The file is named after its key, so a launch plan, dry run or preview with another key writes another file and leaves a running engine's key file as it is. |
+
+These limits slow guessing and keep one sender from occupying the service. They do not replace a firewall or a trusted network.
+
 ## Local, authenticated operation: safe sequence
 
 1. Verify the archive SHA-256 and choose the right USB target; see [Install from USB](Install-From-USB).
 2. If using Secure Boot, append only the development certificate and verify the existing firmware trust entries remain; see [Secure Boot](Secure-Boot). A disk-encryption recovery key may be needed.
 3. Connect the machine only to a **trusted, controlled network** during enrollment. Enrollment from another machine requires the **setup code shown on the machine's own screen** ([First Boot](First-Boot)); whoever can read that screen can create the administrator account. Complete enrollment promptly; do not publish the page to a shared or untrusted network.
 4. Choose separate strong root and Panel administrator credentials. Sign in, review **Access** roles, token scopes and expiry; revoke unused tokens and avoid using the admin terminal for routine model tasks.
-5. Review network and firewall exposure. The USB appliance serves the Panel at **port 8090** on the available network; a developer build has different listener defaults. Do not copy development listen settings onto an internet-facing machine.
+5. Review network and firewall exposure. The USB appliance serves the Panel at **port 8090** on the available network: over HTTPS (TLS 1.3, with `Strict-Transport-Security` for one day) on the Linux entry and on an installed disk, with clear text answered only for the machine itself; in clear text on the **1 LexiKernel** entry. Compare the certificate fingerprint on the console with the browser's before the first login. A developer build has different listener defaults. Do not copy development listen settings onto an internet-facing machine.
 6. Prefer verified model sources and hash checks; turn on verified-only admission and consider load-time rehashing when tamper assurance outweighs startup cost.
 7. Before an update, test backup/recovery and inspect signing and rollback evidence. Do not bypass a signature or kernel-refusal message to get a device running.
 
@@ -74,7 +89,7 @@ On version `3a376f8`, **321 of 389** crate roots forbid `unsafe` and another **9
 |---|---|
 | **Secure Boot `db` → Append** | Trusts this development image's owner certificate while retaining existing authorized certificates. |
 | **First boot → Complete first-boot setup** | Creates initial privileged accounts; unconfigured access is time-sensitive. |
-| **First boot → setup code** | Required from any other machine; read it from the machine's own screen. Five wrong codes from one address lock that address out. |
+| **First boot → setup code** | Required from any other machine; read it from the machine's own screen. The fifth wrong code from one address makes that address wait (a minute at first, up to 15 minutes); wrong codes from other addresses do not block a first try. |
 | **Access → users / roles / API tokens** | Limits who may operate routes and how long scoped credentials stay valid. |
 | **Models → verified-only / hash at load** | Rejects unverified model admission when enabled, with extra load-time hashing cost if requested. |
 | **Network → firewall preview/apply/confirm/revert** | Reviews network changes and can roll back unconfirmed operations; avoid locking out remote access. |
