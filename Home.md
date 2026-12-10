@@ -6,7 +6,7 @@
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
-It is not a front end for someone else's engine and not a wrapper around llama.cpp. The engine, its GPU kernels, the Panel and the agent are original Rust code, 2,569,682 lines in 6,063 files in one codebase (version `4431349`, research code under `experimental/` not counted), developed daily by its author as their own primary AI platform.
+**As of December 10, 2026, its author has put 1,000 hours of direct work into this project.** It is not a front end for someone else's engine and not a wrapper around llama.cpp. The engine, its GPU kernels, the Panel and the agent are original Rust code, 2,569,682 lines in 6,063 files in one codebase (version `4431349`, research code under `experimental/` not counted), developed daily by its author as their own primary AI platform.
 
 **It also runs the engines and front ends you already use.** From the same GUI the Panel downloads, builds, starts, benchmarks and tunes llama.cpp, vLLM, Camelid, audio.cpp, stable-diffusion.cpp and ComfyUI next to LexiEngine, checks an instance for Hermes agents, gives Open WebUI and other chat front ends one gateway address for every running instance, and attaches to Ollama, LM Studio, KoboldCpp and any OpenAI-compatible server. See [Builds and engines](Panel-Builds-and-Engines) and [Compatible endpoints](Reference-Compatible-Endpoints). What comes from outside the project is listed in [Third-party credits](Third-Party-Credits).
 
@@ -26,7 +26,7 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
   - The Panel serves **HTTPS by itself** on the Linux entry and on installed disks. The console shows the certificate's fingerprint to compare with the browser's warning, and clear text is answered only for the machine itself.
   - Qwen4's **draft head now writes the same text as plain decoding**.
   - The Panel has a **System monitor** (processors, memory, GPUs, drives, network, sensors and processes on one page), and **Chat follows the instance** when its model or engine changes.
-  - The way **Qwen4 runs on the graphics card** was reworked, from prompt reading to the draft head. Measured on `0cb62e8` (December 10, 2026, one Radeon RX 7900 XTX): 2,426 to 2,452 tok/s reading a prompt, 146.1 to 158.9 tok/s writing and 176.7 to 194.3 tok/s with the draft head (see [Benchmarks](Benchmarks)).
+  - The way **Qwen4 runs on the graphics card** was reworked, from prompt reading to the draft head. Measured on `4431349` (December 10, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B: 145.8 to 158.7 tok/s writing against 85.0 to 98.0 on llama.cpp b13132, and 174.4 to 193.4 against 100.2 to 109.1 with drafting on both; 2,423 to 2,457 tok/s reading a prompt (see [Benchmarks](Benchmarks)).
   - The quantizer gains **`qremake`**, which rebuilds a Qwen4 checkpoint at a chosen size from measurements, with calibration that can stop and resume.
   - **Launch recommendations** come from the Panel API.
   - [LexiAgent](LexiAgent) gains **file inspection tools**: five tools and the command `lexi-agent re`, with 22 format readers that read archives, disk images, packages, databases, captures and logs without running anything. They are an optional part, off as installed.
