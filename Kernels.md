@@ -7,7 +7,7 @@
 | Boot menu | Description | Recommended use |
 |---|---|---|
 | **1 LexiKernel** | Rust kernel with Linux-ABI compatibility, strict IOMMU requirements and partial device/telemetry coverage. | Testing, qualification and experiments on supported hardware. |
-| **2 LexiOS on Linux 7.4** | LexiOS userland over the **7.4-rc6** Linux entry of the current USB image. | First installation, broader hardware coverage and GPU workloads. |
+| **2 LexiOS on Linux 7.4** | LexiOS userland over the **7.4-rc5** Linux entry of the current USB image. | First installation, broader hardware coverage and GPU workloads. |
 
 Earlier testing images used **Linux 7.3**. Do not infer the kernel version from an older README or install instructions; the image build matters. An existing Linux host running the engine is not the same as running the USB appliance.
 
@@ -31,7 +31,7 @@ Earlier testing images used **Linux 7.3**. Do not infer the kernel version from 
 | Choice / control | Consequence |
 |---|---|
 | **1 LexiKernel** | Attempts experimental kernel boot and refuses unsafe/unsupported IOMMU state. |
-| **2 LexiOS on Linux 7.4** | Boots the image's Linux 7.4-rc6 environment, with wider driver coverage. |
+| **2 LexiOS on Linux 7.4** | Boots the image's Linux 7.4-rc5 environment, with wider driver coverage. |
 | **Secure Boot: Enabled** | Requires the appropriate development certificate in firmware `db` for this image. |
 | **Panel capability: unavailable with a reason** | Signals no supported kernel-side implementation; do not retry as an unauthorized mutation. |
 

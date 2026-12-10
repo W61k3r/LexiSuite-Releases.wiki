@@ -4,7 +4,7 @@
 
 ## The current version (`4431349`, December 10, 2026)
 
-`4431349` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-4431349)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not.
+`4431349` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-4431349)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not. Measured again on `4431349` the same day, the Qwen4-35B-A3B figures are unchanged: 158.7 and 145.8 tokens a second writing, 193.4 and 174.4 with the draft head, 2,423 to 2,457 reading. Qwen3.8 Flash-Next (94 GB, on the same 24 GB card, 262,144-token context) was measured on `4431349` on December 10, 2026: the first token came 26.2, 43.0 and 80.9 seconds after prompts of 16k, 32k and 64k tokens (`ad31b74` on December 6: 36.3, 70.1 and 136.4 seconds), and it read those prompts at 610, 744 and 791 tokens a second (441, 456 and 469).
 
 Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, served over the chat API: 256 tokens written after each prompt, temperature 0, thinking off. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running, the model read from NVMe. Each cell is the median of 3 runs; the draft head ran at depth 1 (at most one drafted token a round). llama.cpp b13132 is the official Vulkan release build (on this box since December 9, 2026), the newest release on the day of the run. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
 
@@ -19,6 +19,20 @@ Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a
 | Reads a 57,549-token prompt | 2,426 tok/s | **2,441 tok/s** | 701 tok/s | 1,812 tok/s |
 
 On `0cb62e8` LexiEngine writes at 146.1 to 158.9 tok/s (176.7 to 194.3 with the draft head) after prompts of 45 to 57,549 tokens and reads prompts at 2,426 to 2,452 tok/s. Against `ad31b74`, measured the same day on the same card: writing +661% to +711%, reading +224% to +246%. Against llama.cpp b13132, the same day, same file and card: LexiEngine is ahead in writing at 4 of 4 prompt lengths and in reading at 1 of 3. Where llama.cpp is ahead the table shows it in bold.
+
+### Qwen3.8 Flash-Next (94 GB) on one 24 GB card, version `4431349`
+
+Measured on December 10, 2026 on version `4431349`: Qwen3.8 Flash-Next UD-IQ4_XS at a 262,144-token context with the 4-bit key/value cache, served over the chat API, 32 tokens written after each prompt, one run each, the same card and machine as the table above, nothing else running. The model is four times the card's memory; the engine keeps the experts it needs on the card and reads the rest from the drive. The right-hand columns are version `ad31b74`, measured on December 6, 2026 the same way.
+
+| Prompt tokens | Time to the first token | Prompt rate | Writes after it | `ad31b74`: first token | `ad31b74`: prompt rate | `ad31b74`: writes |
+|---:|---:|---:|---:|---:|---:|---:|
+| 15,998 | 26.2 s | 610 tok/s | 7.7 tok/s | 36.3 s | 441 tok/s | 7.8 tok/s |
+| 31,997 | 43.0 s | 744 tok/s | 20.5 tok/s | 70.1 s | 456 tok/s | 19.4 tok/s |
+| 63,988 | 80.9 s | 791 tok/s | 15.1 tok/s | 136.4 s | 469 tok/s | 14.6 tok/s |
+
+Prompts of 128k and 256k tokens and the comparison with llama.cpp have not been measured on this version yet.
+
+Flash-Next was also served on the engine binary taken from the published image itself on December 10, 2026, with the same settings: four of four requests were answered correctly (an arithmetic question, a Rust function of 424 tokens, a three-turn conversation, and a tool call returned as a structured call), with no error in the server's log. The first build of this image, `0cb62e8`, could not answer with this model; see the release notes.
 
 The other models were not measured again on `4431349`; their figures stay in the `ad31b74` section below with that version's name.
 

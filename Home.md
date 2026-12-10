@@ -30,7 +30,6 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
   - The quantizer gains **`qremake`**, which rebuilds a Qwen4 checkpoint at a chosen size from measurements, with calibration that can stop and resume.
   - **Launch recommendations** come from the Panel API.
   - [LexiAgent](LexiAgent) gains **file inspection tools**: five tools and the command `lexi-agent re`, with 22 format readers that read archives, disk images, packages, databases, captures and logs without running anything. They are an optional part, off as installed.
-  - The Linux entry moves to **Linux 7.4-rc6**.
   - **178 security changes**; 256 independent reviews of the code were read for this version, and 182 changes came from them.
 
   [Release notes](Release-Notes), [every change](Changes-4431349).
@@ -98,7 +97,7 @@ This is a **development/testing image**, not a generally available or production
 - **LexiEngine and the Panel on Linux** are the daily-use path. On December 10, 2026, every test program in the tree ran on `4431349`, workspace by workspace: LexiEngine 7,936 tests passed, the Panel 6,392, and LexiOS with LexiKernel 8,895. The merge gates passed on `4431349` on December 10, 2026. The first Qwen4 figures of this line are on [Benchmarks](Benchmarks); the full benchmark run has not been made for this version. The comparison against llama.cpp b13023 and Strata 0.2.28 was last run on `ad31b74` (December 5–6, 2026), and the full comparison list on `d484004` (November 28, 2026). Both stay under their dates.
 - **The Panel answers over HTTPS** on the Linux entry and on an installed disk. The **1 LexiKernel** entry still serves it in clear text on the local network.
 - **No physical machine has booted or installed version `4431349`.** The image of `4431349` passed its boot checks in a virtual machine on December 10, 2026 (9 of 9).
-- **Secure Boot**: On December 10, 2026 the image of `4431349` passed six starts with Secure Boot on (LexiKernel and the Linux entry) and three refusals (no enrolled certificate, a tampered kernel, a tampered rollback update) in a virtual machine. A boot verified by a physical PC's firmware has not been done yet.
+- **Secure Boot**: On December 10, 2026 the image of `4431349` passed its nine Secure Boot qualification checks in a virtual machine: five starts (four of LexiKernel, one of the Linux entry), a check that the loader created its rollback variable, and three refusals (no enrolled certificate, a tampered kernel, a tampered rollback update). A boot verified by a physical PC's firmware has not been done yet.
 - **Install to an internal disk** is in the image since `45f8ce5` (November 29, 2026). It passed its 18-step run in a virtual machine on the plain image of `ad31b74` on December 6, 2026: install through the Panel, then a start from the installed disk alone. That run has not been repeated on `4431349`. It has not been done on a physical machine. An installed disk starts LexiOS on Linux only and has no updater configuration yet. See [Install to disk](Install-To-Disk).
 - **Tensor parallel** (new in `2922c5c`, experimental, off by default) splits the experts of Inkling 2 and Qwen3.8 Flash-Next across several ranks. It was tested for correctness with several ranks on one card and across two different cards; it has not been benchmarked on a machine with two fast cards, and on one card it is slower than one rank. See [Inkling 2](LexiEngine-Inkling-2).
 - **Inkling 2's new prompt attention kernel** (default since `2922c5c`) is not bit for bit the old one: same top token on 98.8% of 510 positions. `LEXI_INKLING_ATTN_FLASH=0` selects the old kernel.
@@ -115,7 +114,7 @@ The plain USB image contains **no models** and needs at least an **8 GB** USB de
 | Control or choice | What it does |
 |---|---|
 | **Boot menu: 1 LexiKernel** | Starts the experimental kernel; requires supported IOMMU, USB and networking. |
-| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc6 entry; use it for broader hardware support. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc5 entry; use it for broader hardware support. |
 | **First-boot setup → Complete first-boot setup** | Creates the administrator account and records setup; do this before exposing the appliance to an untrusted network. |
 | **Models / Instances** | Imports models and configures a running inference service; the image itself ships no model weights. |
 
