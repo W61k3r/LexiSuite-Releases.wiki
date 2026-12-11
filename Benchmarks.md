@@ -65,6 +65,20 @@ Flash-Next was also served on the engine binary taken from the published image i
 
 The other models were not measured again on `4431349`; their figures stay in the `ad31b74` section below with that version's name.
 
+### Accuracy against llama.cpp b13132, version `4431349`
+
+**LexiEngine `4431349` recalled every planted fact from prompts of 57,204 to 467,827 tokens, and every tool call it made in 24 agent coding sessions was valid.** The same model file, card and requests on both engines: Qwen4-35B-A3B UD-IQ4_XS on one Radeon RX 7900 XTX, temperature 0, thinking off, measured on December 10 and 11, 2026.
+
+| Check | LexiEngine `4431349` | llama.cpp b13132 |
+|---|---:|---:|
+| Ten facts recalled from a 57,204-token prompt | 10 of 10 | 10 of 10 |
+| Ten facts recalled from a 130,591-token prompt | 10 of 10 | 10 of 10 |
+| Ten facts recalled from a 234,993-token prompt | 10 of 10 | 10 of 10 |
+| Ten facts recalled from a 467,827-token prompt | 10 of 10 | |
+| Tool calls valid against their schemas, in 24 agent coding sessions (4 tools, up to 12 turns) | 120 of 120 | 115 of 115 |
+
+Recall rows: ten notes are spread through the prompt and all ten are asked for at the end. 262,144-token context (524,288 for the 467,827-token prompt, which ran on LexiEngine), with a 4-bit cache of the same size on both engines: rotated (q4_0h) on LexiEngine, q4_0 on llama.cpp, which has no rotated type. Tool-call row: 65,536-token context, q4_1 cache on both engines. One run a row.
+
 ## Older version: `ad31b74` (December 6, 2026)
 
 Everything in this section was measured on version `ad31b74` (December 6, 2026), or on code it shares unchanged with `990f5c8`, as each table says. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running. Each engine read the same model file. **Bold** marks the faster engine in each row.
