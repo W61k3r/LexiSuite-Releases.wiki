@@ -4,7 +4,7 @@ LexiEngine runs Qwen4-35B-A3B, a mixture-of-experts model: it holds 35 billion w
 of them for each token, so it answers quickly on one graphics card. This page says what the model can do on
 LexiEngine, how to set it up in the Panel, and which settings it takes.
 
-New in version `990f5c8` (December 5, 2026). Version `f13f84e` (December 12, 2026) reworks how the model runs on Vulkan ([Benchmarks](Benchmarks)) and adds recovery adapters; with the draft head it solved the same 23 of 24 agent coding tasks as without it, every tool call valid. The speeds quoted on this page were measured on version `ad31b74` (December 6, 2026).
+New in version `990f5c8` (December 5, 2026). Version `f13f84e` (December 12, 2026) reworks how the model runs on Vulkan ([Benchmarks](Benchmarks)) and adds recovery adapters; with the draft head it writes the same text as without it, every tool call valid. The speeds quoted on this page were measured on version `ad31b74` (December 6, 2026).
 
 ## What it can do
 
