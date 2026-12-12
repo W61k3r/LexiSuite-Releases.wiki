@@ -27,7 +27,7 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
   - **Tool calls and the chat, Messages and Responses APIs** hold up through long agent sessions.
   - The engine picks its **graphics-card kernels by what the card can do**.
   - The Linux boot entry is **Linux 7.4-rc6**.
-  - Speed: Measured on `4431349` (December 10, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B against llama.cpp b13132: after a 250,348-token prompt, with a 4-bit cache of the same size on both engines (rotated q4_0h on LexiEngine, q4_0 on llama.cpp), the first token in 130 s against 429 s and 122.9 tok/s writing against 67.9; after short prompts 145.8 to 158.7 tok/s against 85.0 to 98.0, and 174.4 to 193.4 against 100.2 to 110.9 with drafting on both (see [Benchmarks](Benchmarks)).
+  - Speed: Measured on `f13f84e` (December 12, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B: after a 250,348-token prompt, with the rotated 4-bit cache, the first token in 129 s and 125.3 tok/s writing (llama.cpp b13132 with q4_0 on December 10: 429 s and 67.9); after short prompts 147.0 to 162.4 tok/s, and 178.6 to 199.1 with the draft head (llama.cpp b13132: 85.0 to 98.0, and 100.2 to 110.9 with its draft mode; see [Benchmarks](Benchmarks)).
 
   [Release notes](Release-Notes), [every change](Changes-f13f84e).
 
@@ -116,7 +116,7 @@ This is a **development/testing image**, not a generally available or production
 - **LexiKernel's own GPU drivers** are in bring-up: the RDNA3 driver starts a physical RX 7900 XTX up to a command buffer that completes with an interrupt (November 11, 2026), and the Turing driver runs a copy job on a physical RTX 2060 (November 12, 2026, bring-up builds only). GPU work under LexiKernel uses a Linux driver-domain guest. In `996260c` the native AMD, NVIDIA (GSP and nouveau interface) and Intel drivers and the DRM core are in the kernel behind switches; the Radeon driver runs its self-test jobs on a physical RX 7900 XTX passed through to a virtual machine and publishes a render node (November 30, 2026); Mesa has not opened it yet, and the NVIDIA and Intel drivers have not run on a card.
 - **LexiKernel is experimental.** For daily work, installation and GPU workloads, use the **2 LexiOS on Linux 7.4** entry; [Kernels](Kernels) says what each entry offers.
 
-The plain USB image contains **no models** and needs at least an **8 GB** USB device; writing it erases that device. All-in-one images with a model inside: Qwen4-35B-A3B (this version, a 64 GB stick), MedGemma 2 E4B (version `4431349`, a 16 GB stick) and Inkling-2-Mini (version `ad31b74`, a 32 GB stick); see [Getting Started](Getting-Started). For installation and release changes, consult [Release Notes](Release-Notes); for the license terms (free for public, private, personal and educational use; US$100 per instance per year for commercial use), read [License](License).
+The plain USB image contains **no models** and needs at least an **8 GB** USB device; writing it erases that device. All-in-one images with a model inside: Qwen4-35B-A3B (this version, a 64 GB stick), MedGemma 2 26B-A4B (this version, a 32 GB stick), Inkling-2-Mini (this version, a 32 GB stick) and MedGemma 2 E4B (this version, a 16 GB stick); see [Getting Started](Getting-Started). For installation and release changes, consult [Release Notes](Release-Notes); for the license terms (free for public, private, personal and educational use; US$100 per instance per year for commercial use), read [License](License).
 
 ## Reference controls
 

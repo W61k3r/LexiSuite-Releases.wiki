@@ -21,6 +21,43 @@
 
 Recall rows: 262,144-token context (524,288 for the 467,827-token prompt) with the rotated 4-bit cache (q4_0h). Agent and structured rows: 65,536-token context, q4_1 cache.
 
+**Speed on `f13f84e`.** Measured on December 12, 2026 on the engine as shipped in the image, with the same scripts, prompts, settings and model files (read from NVMe) as the `4431349` tables below; one Radeon RX 7900 XTX capped at 291 W, nothing else running. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, 256 tokens written after each prompt, medians of 3 runs; the draft head runs at depth 1. The llama.cpp b13132 column is from December 10, 2026 (same file, card and settings; tables below).
+
+| Writes after a prompt of | LexiEngine `f13f84e` | with the draft head | LexiEngine `4431349` | with the draft head | llama.cpp b13132 |
+|---|---:|---:|---:|---:|---:|
+| 45 tokens | 162.4 tok/s | **199.1 tok/s** | 158.7 tok/s | 193.4 tok/s | 98.0 tok/s |
+| 3,659 tokens | 154.7 tok/s | **189.5 tok/s** | 152.2 tok/s | 185.2 tok/s | 96.5 tok/s |
+| 14,339 tokens | 152.2 tok/s | **188.9 tok/s** | 151.2 tok/s | 182.1 tok/s | 93.9 tok/s |
+| 57,549 tokens | 147.0 tok/s | **178.6 tok/s** | 145.8 tok/s | 174.4 tok/s | 85.0 tok/s |
+
+It reads prompts of 3,659, 14,339 and 57,549 tokens at 2,452, 2,462 and 2,432 tok/s (2,435, 2,490 and 2,448 with the draft head).
+
+**Long context on `f13f84e`.** The same day, 262,144-token context (524,288 for the last row), 256 tokens written, one run a cell, with the rotated 4-bit cache (q4_0h) and with q4_1:
+
+| Prompt tokens | Cache | First token: `f13f84e` | `4431349` | Reads: `f13f84e` | `4431349` | Writes: `f13f84e` | `4431349` | Writes, drafting: `f13f84e` | `4431349` |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 129,877 | q4_0h | **63.8 s** | 64.2 s | **2,052 tok/s** | 2,040 tok/s | **136.9 tok/s** | 133.2 tok/s | **169.1 tok/s** | 167.8 tok/s |
+| 250,348 | q4_0h | **129.1 s** | 130.1 s | **1,947 tok/s** | 1,934 tok/s | **125.3 tok/s** | 122.9 tok/s | 146.1 tok/s | **149.4 tok/s** |
+| 503,973 | q4_0h | 291.5 s | **287.6 s** | 1,760 tok/s | **1,766 tok/s** | **102.4 tok/s** | 102.0 tok/s | 115.4 tok/s | |
+| 129,877 | q4_1 | **60.3 s** | 60.9 s | **2,169 tok/s** | 2,152 tok/s | **137.4 tok/s** | 133.5 tok/s | **167.1 tok/s** | 164.4 tok/s |
+| 250,348 | q4_1 | **123.1 s** | 124.0 s | **2,044 tok/s** | 2,028 tok/s | **126.5 tok/s** | 116.6 tok/s | **145.6 tok/s** | 142.6 tok/s |
+| 503,973 | q4_1 | **294.9 s** | 296.5 s | **1,739 tok/s** | 1,731 tok/s | **102.5 tok/s** | 99.7 tok/s | **117.9 tok/s** | 116.8 tok/s |
+
+**Qwen3.8 Flash-Next (94 GB) on the same 24 GB card, `f13f84e`.** UD-IQ4_XS at a 262,144-token context with the 4-bit cache, 32 tokens written after each prompt, two runs each on December 12, 2026 (`4431349`: one run, December 10):
+
+| Prompt tokens | First token: `f13f84e` | `4431349` | Prompt rate: `f13f84e` | `4431349` | Writes: `f13f84e` | `4431349` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 15,998 | 27.5 / 27.2 s | 26.2 s | 582 / 588 tok/s | 610 tok/s | 7.3 / 7.3 tok/s | 7.7 tok/s |
+| 31,997 | 45.0 / 43.6 s | 43.0 s | 711 / 734 tok/s | 744 tok/s | 19.1 / 19.0 tok/s | 20.5 tok/s |
+| 63,988 | 87.7 / 81.7 s | 80.9 s | 730 / 783 tok/s | 791 tok/s | 14.3 / 14.3 tok/s | 15.1 tok/s |
+
+**MedGemma 2 E4B on `f13f84e`.** Q4_K_M, 65,536-token context, the model file the all-in-one image carries, read from NVMe; the better of two runs, as in the `ad31b74` row below (December 6, 2026):
+
+| What | LexiEngine `f13f84e` | LexiEngine `ad31b74` |
+|---|---:|---:|
+| Writes after a 31 / 3,554 / 13,970 / 56,123-token prompt | **152.1 / 143.0 / 127.2 / 87.2 tok/s** | 148.8 / 140.9 / 125.1 / 86.4 tok/s |
+| Reads a 3,554 / 13,970 / 56,123-token prompt | **6,109 / 5,049 / 3,047 tok/s** | 5,834 / 4,798 / 2,942 tok/s |
+
 ## Measured on version `4431349` (December 10, 2026)
 
 `4431349` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-4431349)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not. Measured again on `4431349` the same day, the Qwen4-35B-A3B figures are within 2% of those of `0cb62e8`: 158.7 and 145.8 tokens a second writing, 193.4 and 174.4 with the draft head, 2,423 to 2,457 reading. Qwen3.8 Flash-Next (94 GB, on the same 24 GB card, 262,144-token context) was measured on `4431349` on December 10, 2026: the first token came 26.2, 43.0 and 80.9 seconds after prompts of 16k, 32k and 64k tokens (`ad31b74`, measured on another day, December 6: 36.3, 70.1 and 136.4 seconds), and it read those prompts at 610, 744 and 791 tokens a second (441, 456 and 469). With drafting on both engines at depth 1 on `4431349`, LexiEngine wrote 174.4 to 193.4 tokens a second and llama.cpp b13132, with its own draft mode, 100.2 to 110.9. At long context on `4431349`, with a 4-bit cache of the same size on both engines (rotated q4_0h on LexiEngine, q4_0 on llama.cpp) and one run a cell: after a 250,348-token prompt LexiEngine gave the first token in 130.1 seconds and wrote 122.9 tokens a second, llama.cpp b13132 429.0 seconds and 67.9; after 129,877 tokens, 64.2 seconds and 133.2 against 164.6 and 78.4; after 503,973 tokens at a 524,288-token context LexiEngine gave the first token in 287.6 seconds and wrote 102.0 tokens a second.
