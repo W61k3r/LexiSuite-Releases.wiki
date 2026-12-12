@@ -4,7 +4,7 @@
 
 ## The current version (`f13f84e`, December 12, 2026)
 
-**Drafting.** Measured on December 12, 2026 on the engine as shipped in `f13f84e`, with Qwen4-35B-A3B UD-IQ4_XS: 24 agent coding sessions (4 tools, up to 12 turns, 65,536-token context), once plain and once with the model's own draft head one token ahead. Both ways 23 of 24 tasks were solved and every tool call was valid against its schema (121 of 121 plain, 120 of 120 drafting); 21 of the 24 sessions were word for word the same on every turn.
+**Drafting.** Measured on December 12, 2026 on the engine as shipped in `f13f84e`, with Qwen4-35B-A3B UD-IQ4_XS: 24 agent coding sessions (4 tools, up to 12 turns, 65,536-token context), once plain and once with the model's own draft head one token ahead. Both ways 23 of 24 tasks were solved and every tool call was valid against its schema (121 of 121 plain, 120 of 120 drafting).
 
 **Accuracy on `f13f84e`.** Measured on December 12, 2026 on the engine as shipped in the image, with the same model file, card, requests and settings as the `4431349` run below (Qwen4-35B-A3B UD-IQ4_XS, one Radeon RX 7900 XTX):
 
