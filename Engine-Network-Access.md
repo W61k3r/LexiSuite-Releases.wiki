@@ -6,7 +6,7 @@ LexiEngine is loopback-only by default. A public TCP bind is refused with the sa
 invalid request: cleartext engine HTTP may bind only loopback; use a TLS reverse proxy for remote access
 ```
 
-A remote client has two explicit transport choices. The choices apply to the native single-model serving entry point (including its composed image and media routes). They do not enable public access for the separate multi-model router or the experimental SDAR CPU entry point.
+A remote client has two explicit transport choices. The choices apply to the native single-model serving entry point (including its composed image and media routes).
 
 ## TLS in the engine
 
@@ -21,7 +21,7 @@ Use an HTTPS base URL in the client. Trust the issuing CA or explicitly trust th
 
 The TLS key file must be regular, must not be a symlink, and must be owner-readable and inaccessible to other users on Unix systems. The server validates both files and their matching key **before binding**. Invalid or incomplete credentials refuse startup; one TLS flag without the other is an error. TLS traffic terminates in the engine using the first-party TLS state machine, then passes to the engine's existing bounded HTTP/1.1 router via a loopback-only internal transport. Clients must use HTTPS on the configured listener, not HTTP.
 
-**Current restriction:** the implemented server-side handshake supports **TLS 1.3 only**. It rejects TLS 1.1 and TLS 1.2 handshakes, including TLS 1.2 clients that omit extended master secret. A secure TLS 1.2 server handshake with mandatory extended master secret is not yet implemented; do not advertise TLS 1.2 server compatibility. Client-side TLS 1.2 support in the shared TLS crate is a separate feature.
+**Current restriction:** the implemented server-side handshake supports **TLS 1.3 only**. It rejects TLS 1.1 and TLS 1.2 handshakes, including TLS 1.2 clients that omit extended master secret. Client-side TLS 1.2 support in the shared TLS crate is a separate feature.
 
 ## Authenticated cleartext LAN
 

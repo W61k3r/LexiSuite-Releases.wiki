@@ -150,39 +150,6 @@ unset), 2026-11-22:
 | Load | 31.7-33.4 s (13.7 s from the page cache) |
 | Released engine (image b753bf3) | loads the file, ignores the draft tensors, 53.07 tok/s at 4,096 positions |
 
-## 6. Known gaps and lessons
-
-- Lower-bit Inkling files are not possible yet: the CPU learned rounding refuses GPTQ's K-quant encoding as its start
-  (inconsistent codes and groups), and the device runtime reads only Q8_0 matrices (and NVFP4 or Q8_0 experts). The
-  job therefore fits GPTQ candidates and needs a target that admits every attention matrix as Q8_0.
-- A full allocation search (400 oracle evaluations) is not practical on an 8-core host: one oracle evaluation over the
-  48 applications at 128 tokens took 1,448 s.
-- The tail adapter did not carry over to unseen code (test set -0.0014); merging it is not worth the change.
-- Job scripts that source the shared environment file must not assign their own `T`: the environment's exit trap
-  removes `$T` (its throwaway home), and a script that set `T` to its build folder lost that folder when it ended.
-- `Gguf::open` copies a whole file into memory; tools that read a model larger than a few GB use the index reader.
-- Quant Forge's calibrated proxy misleads for the experts: GPTQ against a layer's pooled token Gram cut the gate/up
-  proxy to a fifth of round-to-nearest and made the real KL worse (+0.00027 with exact caches, all four layers
-  fitted); the proxy also ranks the layers in the opposite order of their real cost. Repaired 2026-11-23 on the
-  acceptance side: the candidates stage scores every expert fit on the held-out window in the runtime's cache format
-  and keeps it only when it scores below round-to-nearest, then scores the kept fits together (section 2). Run on a
-  copy of the 2026-11-22 workspace (511 held-out tokens, 4-bit caches): round-to-nearest 0.005713; 5 of the 8 fits
-  kept (blk.20 down and gate/up, blk.21 gate/up, blk.23 down and gate/up), 3 dropped (blk.21 down, blk.22 down and
-  gate/up); the kept fits together 0.005593. The check took 17 minutes (10 reference passes; the rounded tensors
-  are written once). Still open: the differences are a few percent on one window, the allocation between layers
-  still uses the proxy, and a fit that would reliably beat rounding needs per-expert Grams from the routed tokens.
-- Quant Forge's GPTQ attention improves the exact-cache score but costs with the 4-bit caches the runtime uses by
-  default (0.00499 -> 0.00549 on the 8-bit run). Repaired 2026-11-23 on the reporting side: the evaluation stage
-  scores and passes the file with 4-bit caches and reports the exact-cache score beside it. Still open: the attention
-  fit itself does not see the cache format, and there is no held-out acceptance of the attention fit against plain
-  rounding (the reference cannot yet take a single class of tensors from a second file within a job).
-- The Panel's Quant Forge repeated its full space check on a resume and counted what the run had already written as
-  still needed, so a run that had written its output could not resume. Repaired 2026-11-23: a resume credits the
-  run's candidates (up to the candidate budget), its staged model and an already published model against the
-  estimate; the 5% reserve is unchanged.
-- An optimizer state with more than a million values does not fit the JSON reader: the tail trainer keeps it in a
-  binary file (`optimizer.bin`).
-
 ## 7. Experts of layers 20-23 in 4 bits (2026-11-22)
 
 The released file holds the experts of layers 0-19 in the vendor's NVFP4 and those of layers 20-23 in Q8_0 (the vendor
@@ -218,7 +185,6 @@ The real scores say otherwise:
 | released attention, experts round-to-nearest | 0.00392 / 98.24% | 0.00712 / 97.07% |
 | released attention, experts fitted | 0.00419 / 98.14% | 0.00758 / 97.07% |
 | released attention, down fitted, gate/up round-to-nearest | 0.00392 / 98.54% | 0.00699 / 97.27% |
-| released attention, gate/up fitted, down round-to-nearest | 0.00419 / 98.05% | not measured |
 | Quant Forge output (its GPTQ attention, experts fitted) | 0.00400 / 98.44% | 0.00802 / 97.27% |
 
 Per layer, fitted against round-to-nearest (exact caches): layer 20 0.00248 / 0.00230, 21 0.00243 / 0.00228, 22

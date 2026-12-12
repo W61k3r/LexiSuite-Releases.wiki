@@ -125,5 +125,4 @@ Each help marker (`?`) shows the following exact registry tooltip. Classic-only 
 | **Guided task: Generate an image** (`media.guide-image`) | Walk through live model checking, submission, status, outputs, and cancellation. | `/rust/media/guides/image` |
 | **Guided task: Transcribe and speak a reply** (`media.guide-speech`) | Walk through audio input, transcript review, and speech generation. | `/rust/media/guides/speech` |
 
-
 See [Panel Models](Panel-Models) for model file management, [Panel Instances](Panel-Instances) for starting and restarting instances, and [Panel Diagnostics](Panel-Diagnostics) for execution failures. All media results depend on the running executor and the actual model's license and resource requirements.

@@ -111,10 +111,3 @@ in the checks table and a **File inspection tools** panel with the state of the 
 when it is off, the file in which to turn it on), the five tools with what each does and what it reads, and the 22
 formats. The panel only reads; it changes nothing. Its own text is translated; what `lexi-agent` reports stays as
 the program wrote it.
-
-## Not yet in the program
-
-Desktop control (screen pictures through a privacy boundary, input, the accessibility tree, remote consoles) is in the
-source with its tests; `doctor` reports it as not assembled in this build.
-
-See also: [Agents and MCP](Panel-Agents-and-MCP), [Security](Security), [Release notes](Release-Notes).

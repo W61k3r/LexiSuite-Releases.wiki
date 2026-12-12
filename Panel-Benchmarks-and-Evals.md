@@ -180,7 +180,6 @@ Every native Bench control uses its registered tooltip. The table below is drawn
 | Engine job history | Shows real command status, bounded output and artifacts; a restarted worker may leave an interrupted record. |
 | Cancel engine job | Requests termination of the selected running command; finished results and diagnostic output remain available. |
 | Engine bench | Measures a local model at chosen depths with at least three repeated runs and JSON results. |
-| Topology inventory | Runs the engine's hardware topology inspection and shows its JSON findings. |
 | Lexification plan | Inspects model placement candidates for a selected device without changing the model. |
 | Engine quantization | Writes a new quantized artifact in the Panel job folder; the original source file stays unchanged. |
 | Capture activations | Requests an authenticated, loopback-only activation capture and writes a private job artifact. |

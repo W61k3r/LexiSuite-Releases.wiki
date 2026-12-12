@@ -1,13 +1,13 @@
 # Panel Decisions
 
-Use **Decisions** to prepare typed questions, inspect calibrated decision probabilities, and review experimental launch strategies. The served Engine exposes `/v1/decide` for compatible loaded backends, while the Panel uses its own registered `/v1/decisions` profile owner; these endpoints are distinct and the Panel does not fabricate a proxy. All controls run through the same authenticated Panel route owners as API requests; the pages do not create a second decision engine or independent approval system.
+Use **Decisions** to prepare typed questions, inspect calibrated decision probabilities, and review launch strategies. The served Engine exposes `/v1/decide` for compatible loaded backends, while the Panel uses its own registered `/v1/decisions` profile owner; these endpoints are distinct and the Panel does not fabricate a proxy. All controls run through the same authenticated Panel route owners as API requests; the pages do not create a second decision engine or independent approval system.
 
 ## Where to work
 
 1. Open **Decisions** at `/rust/decisions` to create a profile, fit or prepare a private artifact, validate it against held-out examples, then activate only a validated artifact. A profile binds the question type, options, managed instance, minimum level and action threshold. Use **Run a typed decision** after activation.
-2. Open **Decision D3** at `/rust/inference/d3` to train a captured-feature head. **Train new unqualified candidate**, **Re-evaluate stored candidate**, and **Select a qualified-by-policy experimental candidate** are separate actions. Selection requires the exact artifact SHA-256, a current Engine revision and typing `PROMOTE`. **Infer with the live selected artifact** uses CPU-reference inference only. **Revoke Engine D3 selection** uses `REVOKE`.
+2. Open **Decision D3** at `/rust/inference/d3` to train a captured-feature head. **Train new unqualified candidate**, **Re-evaluate stored candidate**, and **Select a qualified-by-policy candidate** are separate actions. Selection requires the exact artifact SHA-256, a current Engine revision and typing `PROMOTE`. **Infer with the live selected artifact** uses CPU-reference inference only. **Revoke Engine D3 selection** uses `REVOKE`.
 3. Open **Decision-mode service** at `/rust/decisions/service`. Start with **Inspect decision capabilities**, **Inspect model compatibility**, and **List calibration profiles**. **Fit a calibration profile** requires labeled records with stable, disjoint training and holdout example IDs. **Record full-text comparison** gathers real evidence from a matching served instance. **Evaluate deployment quality** persists a profile-bound pass or failure. **Read the quality gate** checks it. Only then use a named profile ID for calibrated yes/no, pick-one, routing or score requests.
-4. Open **Experimental launch strategies** at `/rust/decisions/strategies`. **Check training job feasibility** reports readiness but queues no job. **Propose a measured strategy** needs paired real per-case quality and speed evidence, plus exact runtime bindings. **Approve verified strategy** requires a different administrator and independent signed receipt verification. **Activate approved strategy** requires explicit confirmation and a connected launch owner. End the experiment with **Deactivate active strategy** and use **Inspect active strategy** to verify.
+4. Open **launch strategies** at `/rust/decisions/strategies`. **Check training job feasibility** reports readiness but queues no job. **Propose a measured strategy** needs paired real per-case quality and speed evidence, plus exact runtime bindings. **Approve verified strategy** requires a different administrator and independent signed receipt verification. **Activate approved strategy** requires explicit confirmation and a connected launch owner. End the experiment with **Deactivate active strategy** and use **Inspect active strategy** to verify.
 5. Open **Diffusion studio** at `/rust/dlm` for read-only opted-in canvas events, starting presets, staging policy and paired comparisons. Loading presets or staging a policy does not run an engine.
 
 The guided sequences are **Train, verify, select and use a D3 yes/no head**, **Calibrate decision mode and check the quality gate**, and **Review, approve, activate and deactivate a strategy**. Each consequential action still passes the real owner's permission and evidence checks. Some stages require manual data entry or a second administrator; no guide manufactures a capture, approval or successful quality gate.
@@ -77,7 +77,6 @@ Each help marker uses the following exact text. A marker alongside a form explai
 | Inspect artifact ranking | Compare hard quality floors and ranked candidates without applying a transition. |
 | Inspect D3 status | Read durable candidate status and revision before changing a selected head. |
 | Train and select D3 head | Fit captured features, re-evaluate independent holdout quality, then explicitly select a candidate. |
-| Run D3 inference | Use the selected live-bound head for experimental CPU-reference inference, not device qualification. |
 | Revoke D3 selection | Clear the selected head after explicit confirmation; retained candidates remain private. |
 | Inspect diffusion studio | Read opted-in run evidence and staged policy; opening the studio never starts a run. |
 | Probe profile capabilities | Read supported decision levels and binding options for a managed instance. |
@@ -98,15 +97,15 @@ Each help marker uses the following exact text. A marker alongside a form explai
 | Fit a calibration profile | Fit on labeled observations and test on separate held-out observations; this does not enable automatic decisions. |
 | Record full-text comparison | Compare a calibrated answer against full-text generation and preserve evidence. |
 | Evaluate deployment quality | Persist a profile-bound quality decision; failed gates must not be bypassed. |
-| Inspect strategy availability | Review experimental strategy status without enabling a launch. |
+| Inspect strategy availability | Review strategy status without enabling a launch. |
 | Inspect proposal and approval | Approval is only usable when checked against the independent receipt owner. |
 | Inspect active strategy | Verify live launch-owner state, not a saved proposal flag. |
 | Inspect independent receipts | See whether a privileged receipt verifier is connected. |
-| Check training job feasibility | Report whether an experimental training or conversion job can be admitted; checking does not queue it. |
+| Check training job feasibility | Report whether an training or conversion job can be admitted; checking does not queue it. |
 | Propose a measured strategy | Submit measured paired evidence and exact model and hardware bindings; a proposal never changes launch settings. |
 | Approve verified strategy | A different administrator must approve independently signed evidence for the current proposal. |
-| Activate approved strategy | Apply a verified experimental strategy through the live launch owner after explicit confirmation. |
-| Deactivate active strategy | Revoke active experimental launch authorization after explicit confirmation. |
+| Activate approved strategy | Apply a verified strategy through the live launch owner after explicit confirmation. |
+| Deactivate active strategy | Revoke active launch authorization after explicit confirmation. |
 | Request review cancellation | Ask the independent reviewer to stop; cancellation is cooperative. |
 | Request activation cancellation | Ask the launch owner to stop pending activation; verify its live status afterward. |
 

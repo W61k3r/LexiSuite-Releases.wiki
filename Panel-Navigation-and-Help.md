@@ -86,7 +86,6 @@ The read-only feature catalog is `GET /api/ux/features`, with `features` and `ar
 | Notification channels (`overview.notification-channels`) | Creates, tests, and deletes alert delivery channels; testing may send a real message. | `/rust/notifications` | — | — |
 | Notification policy (`overview.notification-policy`) | Adjusts delivery quiet hours and rate limits for configured alert channels. | `/rust/notifications` | — | — |
 | Notification rules (`overview.notification-rules`) | Maps event kinds and severities to enabled delivery channels. | `/rust/notifications` | — | — |
-| Delivery history (`overview.notification-audit`) | Shows the latest recorded delivery outcomes without revealing stored credentials. | `/rust/notifications` | — | — |
 | Overview navigation (`overview.nav-overview`) | Returns to the node summary and suggested next action. | `/rust/overview` | — | — |
 | Chat navigation (`overview.nav-chat`) | Opens the conversation workspace; a healthy running instance is required. | `/rust/chat` | — | — |
 | Models navigation (`overview.nav-models`) | Opens local model files, their status, and available model actions. | `/rust/models` | — | `#models` |

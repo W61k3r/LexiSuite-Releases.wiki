@@ -14,7 +14,6 @@
 | LexiKernel refuses boot because IOMMU is absent | Intel VT-d / AMD-Vi not enabled or not functional. | Enable the supported IOMMU mode in firmware, or boot the **Linux 7.4** entry. Do not bypass DMA isolation. |
 | LexiKernel boots but cannot get network link | Unsupported NIC or revision, unplugged cable, or driver initialization mismatch. | Verify link and model/revision against [Hardware](Hardware). Boot Linux entry for a wider set of drivers; include NIC details in a report. |
 | No available Panel address on console | Network did not configure, service did not start, or boot incomplete. | Read local boot/status messages, verify physical link and DHCP, and use [Diagnostics](Panel-Diagnostics) if accessible. Do not invent an address or assume another port. |
-| USB data partition seems smaller than the stick | First-boot expansion is incomplete or usage reporting is unavailable (especially under LexiKernel). | Allow first boot to complete. Compare capacity using the Linux entry; missing LexiKernel storage metrics are a **known gap**. Do not repartition live evidence media impulsively. |
 | Secure Boot status displays development signing | Expected development signing, **not** a production certificate. | Read [Security](Security); do not present development-signed media as production-qualified. |
 
 ### "LEXIKERNEL STOPPED" on a blue page
@@ -62,7 +61,6 @@ Record **image identity** (the `<id>` in the image file name), boot choice, obse
 
 | Control | Effect / caution |
 |---|---|
-| **Boot menu: 2 LexiOS on Linux 7.4** | Uses the Linux 7.4-rc6 runtime where experimental-kernel services are missing. |
 | **Diagnostics / Debug kit** | Collects bounded failure evidence; review contents before sharing. |
 | **Access / Roles** | Lets authorized administrators grant the minimum required permissions. |
 | **Models → Verify** | Reports integrity status; a failed hash comparison requires a trustworthy source artifact. |

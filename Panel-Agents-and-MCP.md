@@ -28,7 +28,7 @@ sandbox, as it would in a terminal.
 
 1. Go to **Status and permissions** at `/rust/agents`. Check **Agent status** and the current **Agent permissions** table.
 2. Open **MCP tool catalog** at `/rust/agents/tools`. Expand any entry under **Available tools** to read its argument schema, server-classified effect and operation. The catalog is retrieved through `GET /api/mcp/tools`.
-3. Administrators can select **Tool**, provide **Arguments (JSON object)** and check **I understand and confirm this guarded action**, then press **Try guarded tool**. The server calls `POST /api/mcp/call` with the existing authenticated, audited tool owner. A call can run, be refused or require a separate approval depending on current policy.
+3. Administrators can select **Tool**, provide **Arguments (JSON object)** and check **I understand and confirm this guarded action**, then press **Try guarded tool**. A call can run, be refused or require a separate approval depending on current policy.
 4. Visit **Agent approvals** at `/rust/guard`. Read **Waiting for you**, **Recent decisions** and **How it works**. For a pending request, explicitly check **Confirm this decision** before **Approve** or **Deny**. Only a signed-in administrator making a same-origin browser request can decide. An approved client repeats the *same call with the same arguments* before its approval expires; it is not automatically replayed by the Panel.
 5. Use **Save permission** on `/rust/agents` to change a single operation to `allow`, `ask` or `deny`. Confirm the action and review the affected operation scope.
 
@@ -63,7 +63,6 @@ The question-mark help markers beside controls show these exact descriptions.
 | Pending approvals | Shows guarded calls waiting for an administrator and when each approval expires. |
 | Approve | Approves one exact pending call once; only a signed-in administrator on this page can approve. |
 | Deny | Refuses the selected pending call without running it; requires browser confirmation. |
-| Recent decisions | Shows recorded approvals and refusals from the guard's audited decision history. |
 
 ## Routes and boundaries
 
@@ -78,4 +77,4 @@ The question-mark help markers beside controls show these exact descriptions.
 | `POST /api/mcp` | Machine-to-machine protocol only, not a browser form |
 | `GET /api/guard` | Agent approvals, recent decision history and guard mode |
 
-All state-changing actions are audited by their existing owners. Guard mode, pending calls and the operation table are available at **Agent approvals**; the mode and approval window displayed there are read from the active state, not inferred from the browser. For access and credentials see [Panel Network and Access](Panel-Network-and-Access), and for navigation see [Panel Navigation and Help](Panel-Navigation-and-Help).
+Guard mode, pending calls and the operation table are available at **Agent approvals**; the mode and approval window displayed there are read from the active state, not inferred from the browser. For access and credentials see [Panel Network and Access](Panel-Network-and-Access), and for navigation see [Panel Navigation and Help](Panel-Navigation-and-Help).

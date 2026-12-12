@@ -84,7 +84,7 @@ Open **Models** at `/rust/models`. Select **Guided model workflows** (`/rust/mod
 2. Open **Verification** (`/rust/models/verification`). Choose **Only verified models** under **Change verified-only mode**, check the confirmation and choose **Save model verification policy**. Files without trusted provenance will be hidden from model listings.
 3. Under **Verify and admit a model**, enter its **Relative GGUF path**, independently obtained **Expected SHA-256 (64 hex)** and **Exact file size (bytes)**, then confirm and choose **Verify full file and admit**.
 4. The admission owner validates the regular GGUF, exact size and entire SHA-256. A mismatch fails without registering it. Inspect the returned `registered: true` and the **Library** entry before using it.
-5. To allow unverified listings again, select **All models** and save. This changes visibility, not provenance.
+5. To allow unverified listings again, select **All models** and save.
 
 ### Import from a separately mounted disk, without internet
 

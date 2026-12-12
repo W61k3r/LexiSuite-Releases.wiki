@@ -60,7 +60,6 @@ weights, cache and working memory on each card, and the largest context that fit
 | `REASONING_EFFORT` | Default thinking level when a request names none | empty (the template's default), `xhigh`, `high`, `low`, `off` |
 | `TEMP`, `TOP_P`, `TOP_K` | Default sampling | empty: the engine default; the model profile fills in the file's own values |
 | `PARALLEL` | Conversations served at once | `1` on Vulkan |
-| `TENSOR_PARALLEL` | Split the experts across several cards (experimental, included, off by default) | `0` (off) or 1 to 16 ranks |
 
 Not used by Qwen4 on Vulkan, and shown under **Not used by this model** with the reason: LoRA adapters
 (`LORA_ADAPTER`, `LORA_SCALE`), typed decisions (`LE_DECISIONS` and its settings), `THREADS`, a separate draft model

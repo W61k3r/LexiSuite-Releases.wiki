@@ -97,7 +97,6 @@ The first part says in plain words what changed, by product, each line marked **
 - **Fix.** HTTP server: request bodies are charged as their bytes arrive, with a per-client share.
 - **Fix.** Engine: a legacy credential file with an invalid inference_key is refused, not read as keyless.
 - **Fix.** Tokenizer: WordPiece tries only pieces as long as the vocabulary allows.
-- **Fix.** Chat templates: a non-ASCII character in a loop header no longer panics the parser.
 - **Fix.** Model downloads: a redirect from https to plain http is refused.
 - **Fix.** HTTP client: a request body is never resent to another origin on a 307 or 308.
 - **Fix.** Soak gate: the request error rate is compared exactly, not floored to whole basis points.
@@ -245,18 +244,15 @@ The first part says in plain words what changed, by product, each line marked **
 - **Fix.** Agent permissions: accept the folder owner's policy file, and name the fix.
 - **Fix.** Windows archive reader: a folder is refused by the handle's own type test.
 - **Fix.** Releases: read at most 4 MiB of a GitHub release list.
-- **Fix.** Auth: the key issuance audit row names the caller who issued it.
 - **Fix.** Factory: the folder walk does not follow folder links and is bounded.
 - **Fix.** Planner: the legacy device listing ends after 60 seconds.
 - **Fix.** Refusals: a stop with no running check changes nothing; a second start is refused.
 - **Fix.** Agent permissions: trust the folder owner's file only when the Panel runs as that owner.
-- **Fix.** Audit: refusals without an account become one summary row per sender and minute.
 - **Fix.** Panel: a gateway request keeps its authorization while the engine works.
 - **Fix.** Fit: limit the operator's own calibration files.
 - **Fix.** Vault: say when sealing old results is only partly done.
 - **Fix.** Network profiles: one edit of the store at a time.
 - **Fix.** Audio uploads: clear parts a stopped Panel left behind.
-- **Fix.** Branding: a change that cannot be audited is not kept.
 - **Fix.** Branding: keep only the images the brand uses.
 - **Fix.** Depth curve: stop when the card does not cool in time.
 - **Fix.** Vault: the older record writer keeps to the header limit of its reader.
@@ -276,7 +272,6 @@ The first part says in plain words what changed, by product, each line marked **
 - **Fix.** Planner: preview reads of the UI defaults file and the template are bounded.
 - **Fix.** Planner: GGUF metadata keeps only the fields it reads.
 - **Fix.** Factory: a folder walk cut by its limits is not taken as the whole folder.
-- **Fix.** Debug scrubber: a failed address scan is not repeated from inside its run.
 - **Fix.** Guided tasks: a typed secret is not sent back in the page and tokens and keys count as secrets.
 - **Fix.** Chat store: a saved model choice holds every model id the live listing accepts.
 - **Fix.** Chat store: temporary chats of one account share the saved store's 4 MiB budget.
@@ -637,7 +632,6 @@ Newest first within each product, with the day of the change. A line that says "
 - Soak gate: the request error rate is compared exactly, not floored to whole basis points (12/10)
 - HTTP client: a request body is never resent to another origin on a 307 or 308 (12/10)
 - Model downloads: a redirect from https to plain http is refused (12/10)
-- Chat templates: a non-ASCII character in a loop header no longer panics the parser (12/10)
 - Tokenizer: WordPiece tries only pieces as long as the vocabulary allows (12/10)
 - Engine: a legacy credential file with an invalid inference_key is refused, not read as keyless (12/10)
 - HTTP server: request bodies are charged as their bytes arrive, with a per-client share (12/10)
@@ -663,7 +657,6 @@ Newest first within each product, with the day of the change. A line that says "
 - VM guests on the lexi-vmm user network reach the host and its networks again (12/11)
 - Crash messages are taken from any LAN sender again, as in Image 28 (12/11)
 - Guided tasks: a typed secret is not sent back in the page and tokens and keys count as secrets (12/11)
-- Debug scrubber: a failed address scan is not repeated from inside its run (12/11)
 - Factory: a folder walk cut by its limits is not taken as the whole folder (12/11)
 - Planner: GGUF metadata keeps only the fields it reads (12/11)
 - Planner: preview reads of the UI defaults file and the template are bounded (12/11)
@@ -687,7 +680,6 @@ Newest first within each product, with the day of the change. A line that says "
 - Vault: the older record writer keeps to the header limit of its reader (12/11)
 - Depth curve: stop when the card does not cool in time (12/11)
 - Branding: keep only the images the brand uses (12/11)
-- Branding: a change that cannot be audited is not kept (12/11)
 - Audio uploads: clear parts a stopped Panel left behind (12/11)
 - Network profiles: one edit of the store at a time (12/11)
 - Vault: say when sealing old results is only partly done (12/11)
@@ -703,7 +695,6 @@ Newest first within each product, with the day of the change. A line that says "
 - The New chat and Folder buttons are in the language packs (12/11)
 - Chat keeps one model when the short name is the marked alias (12/11)
 - crash evidence: take netconsole lines only from fleet machines, and listen only when there are some (12/11)
-- audit: refusals without an account become one summary row per sender and minute (12/11)
 - Language menus give the English name first, then the language's own name (12/10)
 - agent permissions: trust the folder owner's file only when the Panel runs as that owner (12/10)
 - refusals: a stop with no running check changes nothing; a second start is refused (12/10)
@@ -713,7 +704,6 @@ Newest first within each product, with the day of the change. A line that says "
 - Chat follows a split model after a model or engine switch (12/10)
 - planner: the legacy device listing ends after 60 seconds (12/10)
 - factory: the folder walk does not follow folder links and is bounded (12/10)
-- auth: the key issuance audit row names the caller who issued it (12/10)
 - releases: read at most 4 MiB of a GitHub release list (12/10)
 - Windows archive reader: a folder is refused by the handle's own type test (12/10)
 - file downloads: test the plain streaming zip header's modes too (12/10)

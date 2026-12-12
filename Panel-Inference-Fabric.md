@@ -70,7 +70,6 @@ Every operation has its own form under **Inference Fabric** with editable JSON i
 
 The **Request (JSON)** editor accepts up to 256 KiB. **Run planner** executes read-only computations. **Confirm and run** is administrator-only for worker registration, heartbeat, removal, cache changes, dispatch and sparsification. **Live streaming test** requires separate consent and a running endpoint. **Sparsify a weights file** writes a new file and refuses to overwrite the source or an existing destination.
 
-
 ### Editor fields, buttons and guided task tooltips
 
 Every editable field and run or confirmation control displays a `?` help marker beside its label. The following entries are also registered, with the exact tooltip displayed by the native page.

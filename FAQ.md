@@ -4,11 +4,11 @@
 
 ## Installation and operating systems
 
-**Is LexiSuite one application or an operating system?**  It is a family: LexiOS is the appliance, LexiKernel the optional experimental kernel, LexiEngine the inference runtime, and LexiPanel the browser control plane. You may run components on a development host without installing the USB appliance.
+**Is LexiSuite one application or an operating system?**  It is a family: LexiOS is the appliance, LexiKernel the optional kernel, LexiEngine the inference runtime, and LexiPanel the browser control plane. You may run components on a development host without installing the USB appliance.
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc6** boot entry and LexiKernel. Earlier documentation describes `LexiSuite-testing.img.xz` on **Linux 7.3**. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc6** boot entry and LexiKernel. Do not mix artifacts or checksums.
 
 **What size stick do I need?**  **8 GB or larger**. An earlier development image was about **3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 
@@ -18,7 +18,7 @@
 
 **Will it affect Windows or disk encryption?**  Changing the firmware `db` can trigger BitLocker recovery. Keep the recovery key before enrolling; the guide preserves installed Microsoft keys and does not write the Windows disk.
 
-**Which kernel should I choose?**  **2 LexiOS on Linux 7.4** for broader current hardware and GPU support. **1 LexiKernel** for supported experimental hardware with a functional IOMMU; see [Kernels](Kernels) and [Hardware](Hardware).
+**Which kernel should I choose?**  **2 LexiOS on Linux 7.4** for broader current hardware and GPU support. **1 LexiKernel** for supported hardware with a functional IOMMU; see [Kernels](Kernels) and [Hardware](Hardware).
 
 **Does LexiKernel need an IOMMU?**  **Yes**: active Intel VT-d or AMD-Vi. A missing IOMMU is an intentional boot refusal.
 

@@ -11,7 +11,7 @@ The Power and hardware page displays **Current evidence** (CPU/temperature sampl
 - **Tiles**: processors, memory, each GPU, drives, network and the hottest temperature sensor. Each has the value now, a line of detail and a chart of the last two minutes. The page refreshes every two seconds (processes every three); a pause control stops the refresh, and a status line says when a refresh failed. With scripts off the page is complete and is refreshed by reloading.
 - **Processors and memory**: each logical CPU with its use and clock, load, tasks and uptime; memory in use, cache, available, swap and commit.
 - **GPUs**: each card by PCI address with use, memory, clocks, power and its cap, fan, temperatures, voltage and PCIe link. AMD cards are read from the driver's own files, NVIDIA cards through the sampler when NVML is on.
-- **Drives and network**: read, write and busy rates of each whole drive with the filesystems on it; each link with its rates, totals and errors. Totals count physical drives and links only. Drive health and network filesystems are not measured.
+- **Drives and network**: read, write and busy rates of each whole drive with the filesystems on it; each link with its rates, totals and errors. Totals count physical drives and links only.
 - **Sensors**: every temperature, fan, voltage, power and current channel the machine reports. A temperature turns amber within 15 degrees of its sensor's own limit and red within 5 (80 and 90 degrees when the sensor states no limit), in colour and in words.
 - **Processes**: the busiest 30, with **Show all**; sortable by every column, with a filter. A process that belongs to a model instance carries the instance's name. Command lines are collected and shown for administrators only.
 - **Readers**: which readers are on or off, and how to turn an off reader on.
@@ -85,7 +85,6 @@ The help markers beside each native control use these exact explanations. No com
 | Capture or save profile (`power.profile-save`) | Capture live settings or save selected settings so changes can be inspected and reused. | `POST /api/power/profile/capture`, `POST /api/power/profile/save` |
 | Delete profile (`power.profile-remove`) | Delete a custom profile, not a built-in preset; confirm any boot policy separately. | `POST /api/power/profile/delete` |
 | Automatic drift reapply (`power.auto-reapply`) | Ask the panel to reapply a boot profile after drift; repeated changes can increase power use. | `POST /api/power/settings` |
-| Power budget and UPS (`power.budget`) | Estimate sustained and peak loads against power supplies and UPS ratings; estimates are not measured spikes. | `GET /api/power/budget`, `POST /api/power/settings` |
 | Boot stability and annotations (`power.stability`) | Review journal evidence and mark manual stops before interpreting crashes or unclean boots. | `GET /api/power/stability`, `POST /api/power/annotate` |
 | Hardware watchdog (`power.watchdog`) | Review watchdog status; an enabled policy is not evidence that a physical watchdog is armed. | `GET /api/power/watchdog`, `POST /api/power/watchdog` |
 | Recheck hardware helper (`power.helper`) | Refresh helper availability before altering privileged power settings; no device changes are made. | `POST /api/power/recheck` |

@@ -30,7 +30,7 @@ Use the **API workbench** at `/rust/api` to locate registered operations, select
 
 ## Guided tasks
 
-**Connect existing client** (`api.existing-client`) checks `GET /api/gateway/connect`, `GET /api/openapi.json`, `GET /v1/models`, then links back to the workbench for manual client setup. It does not claim that an empty inventory means inference works.
+**Connect existing client** (`api.existing-client`) checks `GET /api/gateway/connect`, `GET /api/openapi.json`, `GET /v1/models`, then links back to the workbench for manual client setup.
 
 **Typed decision from script** (`api.typed-decision`) obtains the profile list from `GET /api/decisions`, requests a **Profile ID** and **Decision state**, then sends the typed payload to `POST /v1/decisions`. It reports the real refusal if no validated active profile exists. These guides are administrator-only. They do not mutate configuration; the manual setup step is not automatically marked complete, so no undo is needed.
 

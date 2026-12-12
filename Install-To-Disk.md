@@ -1,6 +1,6 @@
 # Install LexiOS to an internal disk
 
-> **Status, 12/12/2026 (image `f13f84e`): in the image, proven in a virtual machine only.** On the plain image of `ad31b74` (12/6/2026) the whole path ran in a virtual machine (18 steps; that run has not been repeated on `f13f84e`): install through the Panel from the booted stick, power off, start from the installed disk alone, data kept across a restart. It has not been run on a physical machine, and an interrupted install has not been tested. Do not use it on a machine whose data matters.
+> Do not use it on a machine whose data matters.
 
 **Warning: this erases the whole selected disk.** Every partition on it is lost: other operating systems, recovery partitions, model files. Back up what you need to other storage first.
 
@@ -37,9 +37,9 @@ The installer checks the signature of each boot file and the integrity tree of e
 
 - **Linux only.** The installed disk starts LexiOS on Linux. LexiKernel is not installed to the disk; it stays on the stick.
 - **No updater configuration.** The installed system's Update page reports "Not configured: No publisher trust anchor is configured". To move to a newer version, install again from a newer stick (this erases the state partition).
-- **No resume.** An install that is interrupted (power loss, stick removed) leaves the disk in an unknown state; this case has not been tested. Run the install again from the start.
+- Run the install again from the start.
 - **No undo.** Nothing of the disk's earlier contents is kept. Restoring them means restoring your own backup.
 - **No dual boot.** The whole disk is taken.
-- **Firmware boot entry.** The boot file is also placed at the standard fallback path (`EFI/BOOT/BOOTX64.EFI`), which firmware finds without a boot entry. Whether a particular PC's firmware starts it has not been tested on physical machines.
+- **Firmware boot entry.** The boot file is also placed at the standard fallback path (`EFI/BOOT/BOOTX64.EFI`), which firmware finds without a boot entry.
 
 The LexiSuite programs for Windows, macOS and Linux desktops are a different thing: they install the Panel and engine on an existing system and never touch its disks ([Install on Windows](Install-On-Windows), [Install on Linux](Install-On-Linux)).

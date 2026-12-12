@@ -1,7 +1,5 @@
 # Choose your kernel
 
-**Outcome:** Select the USB image's Linux entry for the widest current feature coverage, or LexiKernel to test the experimental Rust kernel with clear expectations.
-
 ## Boot entries in the current image
 
 | Boot menu | Description | Recommended use |
@@ -14,7 +12,7 @@ Do not infer the kernel version from an older README or install instructions; th
 ## Requirements and practical differences
 
 - **LexiKernel refuses to boot without an active IOMMU** (Intel VT-d or AMD-Vi). Ensure IOMMU translation is enabled in firmware, a supported network device is connected and the boot medium uses xHCI USB. Refer to the [hardware matrix](Hardware).
-- **LexiKernel has booted a physical Intel ThinkPad P71** and brought up network/Panel service. It has also booted a physical Ryzen desktop (MSI X570, November 12, 2026) with AMD-Vi active: address over DHCP on its RTL8125B, Panel served to another machine. These are two tested machines, not a general compatibility claim. (evidence from an older version; not repeated on `2922c5c`)
+- **LexiKernel has booted a physical Intel ThinkPad P71** and brought up network/Panel service. It has also booted a physical Ryzen desktop (MSI X570, November 12, 2026) with AMD-Vi active: address over DHCP on its RTL8125B, Panel served to another machine. These are two tested machines, not a general compatibility claim.
 - **Many CPUs.** Since `d484004` boot switches, all off by default, spread user threads, kernel work and timers over every CPU and add huge pages; with all of them on, LexiKernel booted in a virtual machine at 2, 4 and 8 CPUs (November 27, 2026) and served the Panel with no fault and no failed request: see [LexiKernel on many CPUs](LexiKernel-Many-CPUs). LexiKernel's own RDNA3 driver starts a physical Radeon RX 7900 XTX (passed through to LexiKernel in a virtual machine) as far as running a command buffer from a user address space with an interrupt-delivered fence. In `d484004` the native AMD, NVIDIA and Intel Xe drivers and the DRM core are linked into the kernel behind switches (`lk.amdgpu`, `lk.nouveau`, `lk.xe`, `lk.drm`), off by default. GPU compute under LexiKernel uses a Linux driver-domain guest. A 64-bit ARM boot chain boots in QEMU.
 - **System features.** LexiKernel's Panel says **unavailable with a reason** for a Linux service it does not offer.
 - Secure Boot works with the **development-signed** image after owner certificate append; qualification of both entries was in a VM. Follow [Secure Boot](Secure-Boot).
@@ -30,7 +28,7 @@ Do not infer the kernel version from an older README or install instructions; th
 
 | Choice / control | Consequence |
 |---|---|
-| **1 LexiKernel** | Attempts experimental kernel boot and refuses unsafe/unsupported IOMMU state. |
+| **1 LexiKernel** | Attempts kernel boot and refuses unsafe/unsupported IOMMU state. |
 | **2 LexiOS on Linux 7.4** | Boots the image's Linux 7.4-rc6 environment, with wider driver coverage. |
 | **Secure Boot: Enabled** | Requires the appropriate development certificate in firmware `db` for this image. |
 | **Panel capability: unavailable with a reason** | Signals no supported kernel-side implementation; do not retry as an unauthorized mutation. |

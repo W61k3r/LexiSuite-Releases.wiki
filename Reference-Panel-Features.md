@@ -74,14 +74,13 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Stop answer validation | Requests that an active validation run stop; completed checks remain recorded. | /rust/optimize |
 | Optimizer run details | Shows recorded trials for a selected run; measurements do not by themselves apply a candidate. | /rust/optimize |
 | Optimizer task suite | Shows the evaluation tasks and weights that define an optimization measurement. | /rust/optimize |
-| Workload observations | Shows recent real-request observations, findings and measurement history without changing the instance. | /rust/workload |
 | Stop workload experiment | Stops an active auto-fit measurement and requests restoration of saved launch settings. | /rust/workload |
 | adaptive-p decay | How fast adaptive-p reacts. This can change response quality, determinism, or latency. | /rust/parameters |
-| adaptive-p target | adaptive-p: aims at a token probability and adapts; experimental upstream. This can change response quality, determinism, or latency. | /rust/parameters |
+| adaptive-p target | adaptive-p: aims at a token probability and adapts; upstream. This can change response quality, determinism, or latency. | /rust/parameters |
 | Model alias | The model name clients see and send. Changes may interrupt connections or require a restart. | /rust/parameters |
 | API key | Required by clients when set; the raw port has no other login. Changes may interrupt connections or require a restart. | /rust/parameters |
 | Compute backend | Sets compute backend for this instance. Changing the runtime may require a restart and alter speed or compatibility. | /rust/parameters |
-| Backend sampling | Experimental upstream: samples on the GPU. Measure; a bad path can fail requests. Higher throughput settings may use more memory or harm latency. | /rust/parameters |
+| Backend sampling | upstream: samples on the GPU. Measure; a bad path can fail requests. Higher throughput settings may use more memory or harm latency. | /rust/parameters |
 | Logical batch (-b) | Sets logical batch (-b) for this instance. Higher throughput settings may use more memory or harm latency. | /rust/parameters |
 | Cache idle slots | Keeps idle conversations' caches so they resume without re-reading. More memory use can reduce capacity; changes take effect after restart. | /rust/parameters |
 | Prompt caching | Sets prompt caching for this instance. More memory use can reduce capacity; changes take effect after restart. | /rust/parameters |
@@ -235,7 +234,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | typical_p | Locally typical sampling; off by default. This can change response quality, determinism, or latency. | /rust/parameters |
 | Physical batch (-ub) | Sets physical batch (-ub) for this instance. Higher throughput settings may use more memory or harm latency. | /rust/parameters |
 | Web UI defaults file | The built-in web UI's starting settings. Changes may interrupt connections or require a restart. | /rust/parameters |
-| Web UI MCP proxy | Relays the web UI's tool traffic; experimental upstream. Changes may interrupt connections or require a restart. | /rust/parameters |
+| Web UI MCP proxy | Relays the web UI's tool traffic; upstream. Changes may interrupt connections or require a restart. | /rust/parameters |
 | Enable vision | Off frees VRAM but the model can no longer read images. Changes can affect memory use, output quality, speed, or availability. | /rust/parameters |
 | Built-in web UI | Sets built-in web ui for this instance. Changes may interrupt connections or require a restart. | /rust/parameters |
 | XTC probability | Drops the top choices for variety, at the cost of accuracy; off by default. This can change response quality, determinism, or latency. | /rust/parameters |
@@ -288,7 +287,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Optimization goal | Chooses coding or agentic evaluation; a mismatched goal can optimize the wrong behavior. | /rust/optimize |
 | Optimization budget | Controls the search effort; larger budgets take longer and can cause repeated restarts. | /rust/optimize |
 | Optimizer phases | Selects launch, cache, sampling or specification trials; extra phases require more testing time. | /rust/optimize |
-| Quality tolerance | Limits acceptable quality regression; stricter limits reject more candidates and take longer. | /rust/optimize |
 | Thermal safeguards | Pauses or aborts trials at chosen temperatures; conservative limits can extend testing time. | /rust/optimize |
 | Start optimization | Runs measured candidate trials; this can restart inference repeatedly and delay normal requests. | /rust/optimize |
 | Stop optimization | Stops further trials and restores saved settings; the current measurement may need to finish. | /rust/optimize |
@@ -532,7 +530,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Engine job history | Shows real command status, bounded output and artifacts; a restarted worker may leave an interrupted record. | /rust/bench/tools |
 | Cancel engine job | Requests termination of the selected running command; finished results and diagnostic output remain available. | /rust/bench/tools |
 | Engine bench | Measures a local model at chosen depths with at least three repeated runs and JSON results. | /rust/bench/tools |
-| Topology inventory | Runs the engine's hardware topology inspection and shows its JSON findings. | /rust/bench/tools |
 | Lexification plan | Inspects model placement candidates for a selected device without changing the model. | /rust/bench/tools |
 | Engine quantization | Writes a new quantized artifact in the Panel job folder; the original source file stays unchanged. | /rust/bench/tools |
 | Capture activations | Requests an authenticated, loopback-only activation capture and writes a private job artifact. | /rust/bench/tools |
@@ -618,7 +615,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Inspect artifact ranking | Compare hard quality floors and ranked candidates without applying a transition. | /rust/decisions |
 | Inspect D3 status | Read durable candidate status and revision before changing a selected head. | /rust/inference/d3 |
 | Train and select D3 head | Fit captured features, re-evaluate independent holdout quality, then explicitly select a candidate. | /rust/inference/d3 |
-| Run D3 inference | Use the selected live-bound head for experimental CPU-reference inference, not device qualification. | /rust/inference/d3 |
 | Revoke D3 selection | Clear the selected head after explicit confirmation; retained candidates remain private. | /rust/inference/d3 |
 | Inspect diffusion studio | Read opted-in run evidence and staged policy; opening the studio never starts a run. | /rust/dlm |
 | Probe profile capabilities | Read supported decision levels and binding options for a managed instance. | /rust/decisions |
@@ -639,15 +635,15 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Fit a calibration profile | Fit on labeled observations and test on separate held-out observations; this does not enable automatic decisions. | /rust/decisions/service |
 | Record full-text comparison | Compare a calibrated answer against full-text generation and preserve evidence. | /rust/decisions/service |
 | Evaluate deployment quality | Persist a profile-bound quality decision; failed gates must not be bypassed. | /rust/decisions/service |
-| Inspect strategy availability | Review experimental strategy status without enabling a launch. | /rust/decisions/strategies |
+| Inspect strategy availability | Review strategy status without enabling a launch. | /rust/decisions/strategies |
 | Inspect proposal and approval | Approval is only usable when checked against the independent receipt owner. | /rust/decisions/strategies |
 | Inspect active strategy | Verify live launch-owner state, not a saved proposal flag. | /rust/decisions/strategies |
 | Inspect independent receipts | See whether a privileged receipt verifier is connected. | /rust/decisions/strategies |
-| Check training job feasibility | Report whether an experimental training or conversion job can be admitted; checking does not queue it. | /rust/decisions/strategies |
+| Check training job feasibility | Report whether an training or conversion job can be admitted; checking does not queue it. | /rust/decisions/strategies |
 | Propose a measured strategy | Submit measured paired evidence and exact model and hardware bindings; a proposal never changes launch settings. | /rust/decisions/strategies |
 | Approve verified strategy | A different administrator must approve independently signed evidence for the current proposal. | /rust/decisions/strategies |
-| Activate approved strategy | Apply a verified experimental strategy through the live launch owner after explicit confirmation. | /rust/decisions/strategies |
-| Deactivate active strategy | Revoke active experimental launch authorization after explicit confirmation. | /rust/decisions/strategies |
+| Activate approved strategy | Apply a verified strategy through the live launch owner after explicit confirmation. | /rust/decisions/strategies |
+| Deactivate active strategy | Revoke active launch authorization after explicit confirmation. | /rust/decisions/strategies |
 | Request review cancellation | Ask the independent reviewer to stop; cancellation is cooperative. | /rust/decisions/strategies |
 | Request activation cancellation | Ask the launch owner to stop pending activation; verify its live status afterward. | /rust/decisions/strategies |
 
@@ -689,10 +685,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Roll back saved settings | Restore saved settings from before candidate application; restart the instance separately. | /rust/lexification |
 | Per-node Lexification status | Show each member's own topology, receipt and active configuration without copying settings between nodes. | /rust/fleet |
 | Run Lexification there | Request a signed, permitted search on one member after verifying its reported topology identity. | /rust/fleet |
-| Convert to ternary | Experimental: converts a model to 1.6-bit ternary weights. Factual recall degrades; not yet qualified on a full model. | /rust/training/ternary |
-| Continue training (ternary) | Experimental: resumable memory-light ternary training. Whole-model and GPU training are not complete yet. | /rust/training/ternary |
-| Export ternary GGUF | Experimental: exports a finished ternary job as a verified GGUF file. No other model flow changes. | /rust/training/ternary |
-| Serve ternary GGUF | Experimental: serves a verified ternary GGUF on a chosen LexiEngine instance. GPU ternary kernels are not yet qualified. | /rust/training/ternary |
 | Guided training tasks | Follow guarded steps for training, evaluation, deployment and local parameter search. | /rust/training/guides |
 
 ## Inference fabric
@@ -972,7 +964,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Capture or save profile | Capture live settings or save selected settings so changes can be inspected and reused. | /rust/power-hardware |
 | Delete profile | Delete a custom profile, not a built-in preset; confirm any boot policy separately. | /rust/power-hardware |
 | Automatic drift reapply | Ask the panel to reapply a boot profile after drift; repeated changes can increase power use. | /rust/power-hardware |
-| Power budget and UPS | Estimate sustained and peak loads against power supplies and UPS ratings; estimates are not measured spikes. | /rust/power-hardware |
 | Boot stability and annotations | Review journal evidence and mark manual stops before interpreting crashes or unclean boots. | /rust/power-hardware |
 | Hardware watchdog | Review watchdog status; an enabled policy is not evidence that a physical watchdog is armed. | /rust/power-hardware |
 | Recheck hardware helper | Refresh helper availability before altering privileged power settings; no device changes are made. | /rust/power-hardware |
@@ -1055,7 +1046,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Fleet role and membership | Choose a standalone, primary or member role; joining a member uses a one-time code. | /rust/fleet |
 | Add a box | Create a short-lived, single-use enrollment code on the primary for a new member. | /rust/fleet |
 | Report now | Request an immediate member report; the result reports delivery or failure. | /rust/fleet |
-| Remote action policy | Opt in to named remote actions and instance IDs; all remote actions are signed and audited. | /rust/fleet |
 | Signed remote action | Queue an allowed action on an enrolled member, subject to that member's policy and safety checks. | /rust/fleet |
 | Cancel queued action | Cancel a remote action before it has completed; an action already running may not be reversible. | /rust/fleet |
 | Drain and restart hold | Hold new work while a member drains active requests before a planned restart. | /rust/fleet |
@@ -1212,7 +1202,6 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Pending approvals | Shows guarded calls waiting for an administrator and when each approval expires. | /rust/guard |
 | Approve | Approves one exact pending call once; only a signed-in administrator on this page can approve. | /rust/guard |
 | Deny | Refuses the selected pending call without running it; requires browser confirmation. | /rust/guard |
-| Recent decisions | Shows recorded approvals and refusals from the guard's audited decision history. | /rust/guard |
 
 ## macOS platform
 

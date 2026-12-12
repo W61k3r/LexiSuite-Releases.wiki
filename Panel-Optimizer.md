@@ -79,7 +79,6 @@ While validation runs, **Stop validation** requests `POST /api/optimize/validati
 
 ## Auto-fit from real workloads
 
-1. On **Workload** inspect the traffic envelope, findings and current auto-fit configuration.
 2. Review proposed changes and their observed evidence. Run an experiment only when you can tolerate measured trial requests and any allowed service disruption.
 3. Explicitly approve an eligible proposal; inspect the applied settings and verification result. Use the available rollback if observed behavior worsens.
 
@@ -92,7 +91,7 @@ Automatic selection is not a substitute for observed fit or actual device admiss
 
 ## Workload observations and safely reversible proposals
 
-On **Workload** (`/rust/workload`), the snapshot includes request distribution, observed concurrency, context depth, hours, findings, proposed fits and run history from `GET /api/workload`. Refresh to see new data. Administrators may save **Workload settings** and **Rollback** an applied workload change; operators and administrators may start an **Auto-fit experiment**, **Stop** an experiment, and **Apply** or **Dismiss** a measured proposal. These forms use `/api/workload/settings`, `/api/workload/experiment`, `/api/workload/stop`, `/api/workload/proposal/apply`, `/api/workload/proposal/dismiss`, and `/api/workload/rollback`, respectively; confirmation is required where the action changes live or saved state. An acknowledgment is not proof that a background experiment or rollback has finished; inspect its recorded outcome. Readers see data without mutation controls.
+Refresh to see new data. Administrators may save **Workload settings** and **Rollback** an applied workload change; operators and administrators may start an **Auto-fit experiment**, **Stop** an experiment, and **Apply** or **Dismiss** a measured proposal. These forms use `/api/workload/settings`, `/api/workload/experiment`, `/api/workload/stop`, `/api/workload/proposal/apply`, `/api/workload/proposal/dismiss`, and `/api/workload/rollback`, respectively; confirmation is required where the action changes live or saved state. An acknowledgment is not proof that a background experiment or rollback has finished; inspect its recorded outcome. Readers see data without mutation controls.
 
 ## Optimize and workload control reference
 
@@ -107,7 +106,6 @@ On **Workload** (`/rust/workload`), the snapshot includes request distribution, 
 | **Optimization goal** (`instances.optimizer-goal`) | Chooses coding or agentic evaluation; a mismatched goal can optimize the wrong behavior. | `/rust/optimize` | `POST /api/optimize/start` | — |
 | **Optimization budget** (`instances.optimizer-budget`) | Controls the search effort; larger budgets take longer and can cause repeated restarts. | `/rust/optimize` | `POST /api/optimize/start` | — |
 | **Optimizer phases** (`instances.optimizer-phases`) | Selects launch, cache, sampling or specification trials; extra phases require more testing time. | `/rust/optimize` | `POST /api/optimize/start` | — |
-| **Quality tolerance** (`instances.optimizer-quality`) | Limits acceptable quality regression; stricter limits reject more candidates and take longer. | `/rust/optimize` | `POST /api/optimize/start` | — |
 | **Thermal safeguards** (`instances.optimizer-thermal`) | Pauses or aborts trials at chosen temperatures; conservative limits can extend testing time. | `/rust/optimize` | `POST /api/optimize/start` | — |
 | **Start optimization** (`instances.optimizer-start`) | Runs measured candidate trials; this can restart inference repeatedly and delay normal requests. | `/rust/optimize` | `POST /api/optimize/start` | — |
 | **Stop optimization** (`instances.optimizer-stop`) | Stops further trials and restores saved settings; the current measurement may need to finish. | `/rust/optimize` | `POST /api/optimize/stop` | — |

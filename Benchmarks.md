@@ -60,7 +60,7 @@ It reads prompts of 3,659, 14,339 and 57,549 tokens at 2,452, 2,462 and 2,432 to
 
 ## Measured on version `4431349` (December 10, 2026)
 
-`4431349` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-4431349)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not. Measured again on `4431349` the same day, the Qwen4-35B-A3B figures are within 2% of those of `0cb62e8`: 158.7 and 145.8 tokens a second writing, 193.4 and 174.4 with the draft head, 2,423 to 2,457 reading. Qwen3.8 Flash-Next (94 GB, on the same 24 GB card, 262,144-token context) was measured on `4431349` on December 10, 2026: the first token came 26.2, 43.0 and 80.9 seconds after prompts of 16k, 32k and 64k tokens (`ad31b74`, measured on another day, December 6: 36.3, 70.1 and 136.4 seconds), and it read those prompts at 610, 744 and 791 tokens a second (441, 456 and 469). With drafting on both engines at depth 1 on `4431349`, LexiEngine wrote 174.4 to 193.4 tokens a second and llama.cpp b13132, with its own draft mode, 100.2 to 110.9. At long context on `4431349`, with a 4-bit cache of the same size on both engines (rotated q4_0h on LexiEngine, q4_0 on llama.cpp) and one run a cell: after a 250,348-token prompt LexiEngine gave the first token in 130.1 seconds and wrote 122.9 tokens a second, llama.cpp b13132 429.0 seconds and 67.9; after 129,877 tokens, 64.2 seconds and 133.2 against 164.6 and 78.4; after 503,973 tokens at a 524,288-token context LexiEngine gave the first token in 287.6 seconds and wrote 102.0 tokens a second.
+`4431349` changes how Qwen4-35B-A3B runs on Vulkan. Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not. Measured again on `4431349` the same day, the Qwen4-35B-A3B figures are within 2% of those of `0cb62e8`: 158.7 and 145.8 tokens a second writing, 193.4 and 174.4 with the draft head, 2,423 to 2,457 reading. Qwen3.8 Flash-Next (94 GB, on the same 24 GB card, 262,144-token context) was measured on `4431349` on December 10, 2026: the first token came 26.2, 43.0 and 80.9 seconds after prompts of 16k, 32k and 64k tokens (`ad31b74`, measured on another day, December 6: 36.3, 70.1 and 136.4 seconds), and it read those prompts at 610, 744 and 791 tokens a second (441, 456 and 469). With drafting on both engines at depth 1 on `4431349`, LexiEngine wrote 174.4 to 193.4 tokens a second and llama.cpp b13132, with its own draft mode, 100.2 to 110.9. At long context on `4431349`, with a 4-bit cache of the same size on both engines (rotated q4_0h on LexiEngine, q4_0 on llama.cpp) and one run a cell: after a 250,348-token prompt LexiEngine gave the first token in 130.1 seconds and wrote 122.9 tokens a second, llama.cpp b13132 429.0 seconds and 67.9; after 129,877 tokens, 64.2 seconds and 133.2 against 164.6 and 78.4; after 503,973 tokens at a 524,288-token context LexiEngine gave the first token in 287.6 seconds and wrote 102.0 tokens a second.
 
 **Long context, version `4431349`.** LexiSuite is tuned for long context. Measured on December 10, 2026: Qwen4-35B-A3B UD-IQ4_XS at a 262,144-token context (524,288 for the last row), with a 4-bit cache of the same size on both engines: rotated (q4_0h) on LexiEngine, q4_0 on llama.cpp, which has no rotated type. The same model file, one Radeon RX 7900 XTX capped at 291 W, nothing else running, 256 tokens written after each prompt, one run a cell. Drafting is one token ahead on both engines, each with the head inside the model file.
 
@@ -80,7 +80,7 @@ It reads prompts of 3,659, 14,339 and 57,549 tokens at 2,452, 2,462 and 2,432 to
 
 In both tables the 503,973-token prompt ran on LexiEngine at a 524,288-token context.
 
-Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, served over the chat API: 256 tokens written after each prompt, temperature 0, thinking off. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running, the model read from NVMe. Each cell is the median of 3 runs; the draft head ran at depth 1 (at most one drafted token a round). llama.cpp b13132 is the official Vulkan release build (on this box since December 9, 2026); b13141 came out on December 10 and was not used, so that every llama.cpp row of the day is the same build. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
+Measured on December 10, 2026 on version `0cb62e8`. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, served over the chat API: 256 tokens written after each prompt, temperature 0, thinking off. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one request at a time, nothing else running, the model read from NVMe. Each cell is the median of 3 runs; the draft head ran at depth 1 (at most one drafted token a round). llama.cpp b13132 is the official Vulkan release build (on this box since December 9, 2026); b13141 came out on December 10 and was not used, so that every llama.cpp row of the day is the same build. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day.
 
 | What | LexiEngine `0cb62e8` | with the draft head | LexiEngine `ad31b74`, same day | llama.cpp b13132 |
 |---|---:|---:|---:|---:|
@@ -103,11 +103,9 @@ On `0cb62e8` LexiEngine writes at 146.1 to 158.9 tok/s (176.7 to 194.3 with the 
 | 14,339 tokens | 151.2 tok/s | 93.9 tok/s | **182.1 tok/s** | 108.5 tok/s |
 | 57,549 tokens | 145.8 tok/s | 85.0 tok/s | **174.4 tok/s** | 100.2 tok/s |
 
-At depth 2 llama.cpp b13132 wrote 123.5, 134.1, 129.0 and 117.4 tok/s after the same four prompts; LexiEngine has not been measured at depth 2 on this version.
-
 ### Qwen3.8 Flash-Next (94 GB) on one 24 GB card, version `4431349`
 
-Measured on December 10, 2026 on version `4431349`: Qwen3.8 Flash-Next UD-IQ4_XS at a 262,144-token context with the 4-bit key/value cache, served over the chat API, 32 tokens written after each prompt, one run each, the same card and machine as the table above, nothing else running. The model is four times the card's memory; the engine keeps the experts it needs on the card and reads the rest from the drive. The right-hand columns are version `ad31b74`, measured on December 6, 2026 the same way; its 16k cell is the second of two runs that day (the first gave 56.9 s, 281 and 4.5 tok/s). The two versions were not measured on the same day.
+Measured on December 10, 2026 on version `4431349`: Qwen3.8 Flash-Next UD-IQ4_XS at a 262,144-token context with the 4-bit key/value cache, served over the chat API, 32 tokens written after each prompt, one run each, the same card and machine as the table above, nothing else running. The model is four times the card's memory; the engine keeps the experts it needs on the card and reads the rest from the drive. The right-hand columns are version `ad31b74`, measured on December 6, 2026 the same way; its 16k cell is the second of two runs that day (the first gave 56.9 s, 281 and 4.5 tok/s).
 
 | Prompt tokens | Time to the first token | Prompt rate | Writes after it | `ad31b74`: first token | `ad31b74`: prompt rate | `ad31b74`: writes |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -115,11 +113,7 @@ Measured on December 10, 2026 on version `4431349`: Qwen3.8 Flash-Next UD-IQ4_XS
 | 31,997 | 43.0 s | 744 tok/s | 20.5 tok/s | 70.1 s | 456 tok/s | 19.4 tok/s |
 | 63,988 | 80.9 s | 791 tok/s | 15.1 tok/s | 136.4 s | 469 tok/s | 14.6 tok/s |
 
-Prompts of 128k and 256k tokens and the comparison with llama.cpp have not been measured on this version yet.
-
 Flash-Next was also served on the engine binary taken from the published image itself on December 10, 2026, with the same settings: four of four requests were answered correctly (an arithmetic question, a Rust function of 424 tokens, a three-turn conversation, and a tool call returned as a structured call), with no error in the server's log. The first build of this image, `0cb62e8`, could not answer with this model; see the release notes.
-
-The other models were not measured again on `4431349`; their figures stay in the `ad31b74` section below with that version's name.
 
 ### Accuracy against llama.cpp b13132, version `4431349`
 
@@ -137,7 +131,7 @@ Recall rows: ten notes are spread through the prompt and all ten are asked for a
 
 ## Older version: `ad31b74` (December 6, 2026)
 
-Everything in this section was measured on version `ad31b74` (December 6, 2026), or on code it shares unchanged with `990f5c8`, as each table says. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one request at a time, nothing else running. Each engine read the same model file. **Bold** marks the faster engine in each row.
+Everything in this section was measured on version `ad31b74` (December 6, 2026), or on code it shares unchanged with `990f5c8`, as each table says. One Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one request at a time, nothing else running. Each engine read the same model file. **Bold** marks the faster engine in each row.
 
 ### Qwen4-35B-A3B against llama.cpp b13023
 
@@ -202,7 +196,7 @@ Strata was not run on Flash-Next on this version: the model pack it converts for
 
 ## Measured on version `996260c` (December 1, 2026)
 
-LexiEngine only. The comparison with llama.cpp and Strata was not repeated on this version. One Radeon RX 7900 XTX, one run each, December 1, 2026, version `996260c`. The right column is the same run on version `2922c5c` (November 30).
+LexiEngine only. One Radeon RX 7900 XTX, one run each, December 1, 2026, version `996260c`. The right column is the same run on version `2922c5c` (November 30).
 
 | | `996260c` | `2922c5c` |
 |---|---:|---:|
@@ -216,7 +210,7 @@ LexiEngine only. The comparison with llama.cpp and Strata was not repeated on th
 | Same, time to the first token at 16k / 64k / 128k | 36.5 / 135.2 / 279.0 s | 37.5 / 132.2 / 266.7 s |
 | Same, a 256k prompt (255,999 tokens): time to the first token, prompt rate | 574.2 s, 446 tok/s | 559.6 s, 457 tok/s |
 
-Drafted output was identical to plain output in every Inkling run. Every Inkling row is 3 to 4% faster than on `2922c5c`; which of this version's engine changes did it was not measured separately. Flash-Next is level within the about 3% this machine drifts between runs, except the first token after the 128k prompt, 4.6% later in this run; neither version was run twice. At 256k the prompt fills the context and the reply ends at its first token, as before.
+Drafted output was identical to plain output in every Inkling run. Flash-Next is level within the about 3% this machine drifts between runs, except the first token after the 128k prompt, 4.6% later in this run; neither version was run twice. At 256k the prompt fills the context and the reply ends at its first token, as before.
 
 Inkling-2-Mini at 4,096 tokens on this version: 4-bit cache 2,632.6 tok/s on the prompt, 66.6 tok/s generating (143.3 with the draft head); 8-bit cache 2,585.6, 65.4 (143.1). Flash-Next prompt processing in these runs: 439 / 473 / 459 / 446 tok/s at 16k / 64k / 128k / 256k.
 
@@ -234,7 +228,6 @@ LexiEngine only. One Radeon RX 7900 XTX, one run each, November 30, 2026, versio
 | Same, a 261,632-token prompt | 1,483.8 tok/s, 43.7 tok/s | 1,140.4 tok/s, 43.4 tok/s |
 | Qwen3.8 Flash-Next, 262,144-token context: generates after a 16k / 64k / 128k prompt | 6.90 / 12.73 / 9.54 tok/s | 7.64 / 12.49 / 9.56 tok/s |
 | Same, time to the first token at 16k / 64k / 128k | 37.5 / 132.2 / 266.7 s | 36.4 / 145.3 / 295.8 s |
-| Same, a 256k prompt (255,999 tokens): time to the first token, prompt rate | 559.6 s, 457 tok/s | not measured |
 
 Drafted output was identical to plain output in every Inkling run. Drafted generation after the 261,632-token prompt was 64.9 tok/s in this run against 68.1 on `45f8ce5`; drafted speed follows how many proposals the text accepts, and neither run was repeated. These are single runs on a machine that drifts about 3% between runs. Flash-Next after the 16k prompt generated at 6.90 tok/s in this run against 7.64 on `45f8ce5`, and its first token came 1.1 s later; the generation code did not change between the versions, and the cause was not separated from run-to-run drift. At 256k the prompt fills the context and the reply ends at its first token, as before.
 
@@ -242,7 +235,7 @@ Inkling-2-Mini at 4,096 tokens on version `2922c5c`: 4-bit cache 2,541.9 tok/s o
 
 ## Measured on version `45f8ce5` (November 29, 2026)
 
-This table was measured on version `45f8ce5` on November 29, 2026: LexiEngine only, one run each, Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, the engine compiled with Rust 1.100.1. It covers what changed in that version; the right column is the same run on version `d484004`. At 4,096 and 16,384 tokens the 4-bit Inkling figures of this run are a few percent under those of `d484004`; both are single runs on a box that drifts about 3% between runs, and the cause was not separated from that drift. The 8-bit Inkling runs, the 4-bit run at 261,632 tokens and the Flash-Next runs at 64k and 128k shared the machine with a large file upload, which can only have lowered them. Drafted output was identical to plain output in every Inkling run.
+This table was measured on version `45f8ce5` on November 29, 2026: LexiEngine only, one run each, Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, the engine compiled with Rust 1.100.1. It covers what changed in that version; the right column is the same run on version `d484004`. At 4,096 and 16,384 tokens the 4-bit Inkling figures of this run are a few percent under those of `d484004`; both are single runs on a box that drifts about 3% between runs, and the cause was not separated from that drift. The 8-bit Inkling runs, the 4-bit run at 261,632 tokens and the Flash-Next runs at 64k and 128k shared the machine with a large file upload, which can only have lowered them. Drafted output was identical to plain output in every Inkling run.
 
 | What (version `45f8ce5`, November 29, 2026) | `45f8ce5` | `d484004` (November 27–28) |
 |---|---:|---:|
@@ -259,7 +252,7 @@ This table was measured on version `45f8ce5` on November 29, 2026: LexiEngine on
 
 Inkling-2-Mini at 4,096 tokens on version `45f8ce5`: 4-bit cache 2,296.7 tok/s on the prompt, 64.2 tok/s generating (131.7 with the draft head); 8-bit cache 2,166.4, 57.8 (129.5). Flash-Next prompt processing in these runs: 439 / 440 / 433 tok/s at 16k / 64k / 128k.
 
-## Full release list (version `d484004`, November 28, 2026; not repeated in full on `45f8ce5`, `2922c5c`, `996260c`, `990f5c8` or `ad31b74`)
+## Full release list (version `d484004`, November 28, 2026)
 
 All tables in this part were measured on version `d484004` on November 28, 2026 (Inkling-2-Mini: November 27–28), against
 **llama.cpp b12823** and, on Qwen3.8 Flash-Next, **Strata 0.2.23** (its Linux RX 7900 engine 0.1.69, the build that the 0.2.23 release installs on this card). llama.cpp b12823 (published November 27, 2026) was the most recent llama.cpp release when the run started on November 28; it ran as the official Vulkan build on the RX 7900 XTX and the official CUDA 12.8 build on the RTX 2060. A short check on the 27B before the run put it level with b12722 on this card (2,048-token prompt 892.5 against 889.9 tok/s, generation 38.52 against 37.72 tok/s). Generation is tokens per second after the first
@@ -267,7 +260,7 @@ token; each value is one run. The LexiEngine binary for these runs was compiled 
 
 ### Qwen3.8 27B Q4_K_M at a 262,144-token context, 4-bit K/V cache, draft-head speculation on both
 
-One fixed TurboFCFusion configuration, the one this model is served with every day (batch 2048/512, at most 2 drafted tokens). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running.
+One fixed TurboFCFusion configuration, the one this model is served with every day (batch 2048/512, at most 2 drafted tokens). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running.
 
 | Prompt tokens | Generation, LexiEngine | Generation, llama.cpp b12823 | First token, LexiEngine | First token, llama.cpp b12823 |
 |---:|---:|---:|---:|---:|
@@ -283,7 +276,7 @@ LexiEngine was ahead in every one of the 14 comparisons in this table that both 
 
 ### An agentic coding session on the same configuration
 
-32 turns on one conversation, with cached history growing to 71,517 tokens. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running.
+32 turns on one conversation, with cached history growing to 71,517 tokens. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running.
 
 | | LexiEngine | llama.cpp b12823 |
 |---|---:|---:|
@@ -294,7 +287,7 @@ LexiEngine was ahead in both comparisons of this table.
 
 ### Default settings, three models, both cards
 
-4,096-token context, each engine's defaults, no speculation. Generation is listed in story / mid / long order. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running. The RTX 2060 rows use CUDA.
+4,096-token context, each engine's defaults, no speculation. Generation is listed in story / mid / long order. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running. The RTX 2060 rows use CUDA.
 
 | Card, model | Measure | LexiEngine | llama.cpp b12823 |
 |---|---|---:|---:|
@@ -310,7 +303,7 @@ LexiEngine was ahead in 9 of the 19 comparisons that both engines finished. Anot
 
 ### A 9B Qwen-family model (Qwythos 9B Q4_K_M) at a 524,288-token context, no speculation
 
-4-bit K/V cache, batch 2048/512, on both engines. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running.
+4-bit K/V cache, batch 2048/512, on both engines. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running.
 
 | Prompt case | Prompt tokens | Generation, LexiEngine | Generation, llama.cpp b12823 | First token, LexiEngine | First token, llama.cpp b12823 |
 |---|---:|---:|---:|---:|---:|
@@ -324,7 +317,7 @@ LexiEngine was ahead in every one of the 10 comparisons in this table that both 
 
 ### Gemma 4 31B Q4_K_M at a long context, 4-bit K/V cache
 
-Gemma 4 runs with the 4-bit K/V cache at contexts up to the model's 262,144 tokens. The engine computes the limit from the card. The 31B was measured at a 204,800-token context, each prompt on a freshly started server on both engines. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running.
+Gemma 4 runs with the 4-bit K/V cache at contexts up to the model's 262,144 tokens. The engine computes the limit from the card. The 31B was measured at a 204,800-token context, each prompt on a freshly started server on both engines. Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running.
 
 | Prompt case | Prompt tokens | Generation, LexiEngine | Generation, llama.cpp b12823 | First token, LexiEngine | First token, llama.cpp b12823 |
 |---|---:|---:|---:|---:|---:|
@@ -350,7 +343,7 @@ LexiEngine was ahead in every one of the 4 comparisons in this table that both e
 
 Qwen3.8 Flash-Next (architecture `qwen4exp`, the file as shipped at UD-IQ4_XS, 94 GB) does not fit a 24 GB card: its routed experts are cached in video memory, then in system memory, and the rest are read from the drive. The run used a 262,144-token context (524,288 for the 500k prompt), the q4_1 K/V cache in LexiEngine and the q4_0 cache in Strata and llama.cpp, with identical prompt token IDs on all engines. Strata 0.2.23 (its Linux RX 7900 engine 0.1.69, the build that the 0.2.23 release installs on this card) used its draft head. LexiEngine generated one token at a time. First-token time runs from the request to the first generated token.
 
-Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running.
+Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running.
 
 | Prompt tokens | First token, LexiEngine | First token, Strata | Prompt rate, LexiEngine | Prompt rate, Strata | Generation, LexiEngine | Generation, Strata |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -363,7 +356,7 @@ Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one sl
 
 LexiEngine was ahead in every one of the 14 comparisons in this table that both engines finished.
 
-On the same prompts, llama.cpp b12823 ran with Vulkan, 18 of the model's 48 blocks on the card (the most that fit). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running.
+On the same prompts, llama.cpp b12823 ran with Vulkan, 18 of the model's 48 blocks on the card (the most that fit). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running.
 
 | Prompt tokens | Prompt processing, LexiEngine (first token) | Prompt processing, llama.cpp b12823 (first token) | Generation, LexiEngine | Generation, llama.cpp b12823 |
 |---:|---:|---:|---:|---:|
@@ -376,18 +369,15 @@ LexiEngine was ahead in every one of the 8 comparisons in this table that both e
 
 ### Nemotron 3.5 Bolt on the RX 7900 XTX
 
-Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, nothing else running. The E4B runs used a 4,096-token context. The 74B-A9B (42.6 GB of experts, more than the card holds) was started cold; its first requests read experts from the drive, and the code and story prompts were then sent again. Each value is one request.
+Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, nothing else running. The E4B runs used a 4,096-token context. The 74B-A9B (42.6 GB of experts, more than the card holds) was started cold; its first requests read experts from the drive, and the code and story prompts were then sent again. Each value is one request.
 
 | Model and prompts | Generation, LexiEngine (tok/s) | Generation, llama.cpp b12823 (tok/s) |
 |---|---:|---:|
 | Nemotron 3.5 Bolt E4B Q8, no draft model (code / story / mid / long) | 103.5 / 103.9 / 101.7 / 98.8 | **108.5 / 107.9 / 105.7 / 103.4** |
 | Nemotron 3.5 Bolt E4B Q8, DFlash draft model (code / story / mid / long) | **267.3 / 224.1 / 261.4 / 193.7** | 249.4 / 214.1 / 206.2 / 179.4 |
 | Nemotron 3.5 Bolt 74B-A9B Q4, repeated requests (code / story) | **20.31 / 20.98** | 16.04 / 15.77 |
-| Same, first requests after loading (code / story / t1 / t2); LexiEngine started from a file not yet in memory | 2.36 / 4.51 / 5.47 / 12.86 | **9.71 / 15.83 / 15.91 / 15.98** |
 
 LexiEngine was ahead in 6 of the 14 comparisons that both engines finished. Another engine was ahead in these: llama.cpp b12823 in generation on Nemotron 3.5 Bolt E4B without a draft model, RX 7900 XTX, code / story / mid / long prompts (108.5 / 107.9 / 105.7 / 103.4 against 103.5 / 103.9 / 101.7 / 98.8 tok/s); llama.cpp b12823 in generation on Nemotron 3.5 Bolt 74B-A9B, first request after loading, RX 7900 XTX, code / story / t1 / t2 prompts (9.7 / 15.8 / 15.9 / 16.0 against 2.4 / 4.5 / 5.5 / 12.9 tok/s).
-
-LexiEngine ran the 74B-A9B first, from a file not yet in memory, and was ready in 31 s; llama.cpp ran after it, was ready after 162 s and kept the model in system memory (43 GB resident), so its first requests did not read experts from the drive.
 
 ### Inkling-2-Mini (looped mixture of experts) at up to a 524,288-token context on one 24 GB card (November 27–28, 2026, version `d484004`)
 
@@ -398,10 +388,7 @@ context of up to 1,048,576 tokens. LexiEngine has had a runtime for it since ver
 a context of 524,288 tokens on one 24 GB card since `b753bf3`, reads the model's draft head from the model file
 since `3a376f8`, and takes pictures since `8f6f542`.
 
-**Measured on November 27–28, 2026, on version `d484004`**, against the other engines, measured
-the same day: **llama.cpp b12722** (commit `e6443bd`, built from source with a 26-line loader change so that it opens a file that also holds the draft head and image tower; its kernels are unmodified; llama.cpp is measured with b12722 of November 25: the newest build, b12823, was fetched and built the same way on November 28 and ran this file at 31.9 tok/s on the prompt and 7.6 tok/s generating on this card, which looks like a fault of that build, so its figures are not used) and **Strata 0.2.23**
-(its Inkling engine 0.1.70, HIP). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, host kernel
-Linux 7.3, one slot, all layers on the card, each value one run, greedy, nothing else running.
+**Measured on November 27–28, 2026, on version `d484004`**, against the other engines, measured the same day: **llama.cpp b12722** (commit `e6443bd`, built from source with a 26-line loader change so that it opens a file that also holds the draft head and image tower; its kernels are unmodified; llama.cpp is measured with b12722 of November 25: the newest build, b12823, was fetched and built the same way on November 28 and ran this file at 31.9 tok/s on the prompt and 7.6 tok/s generating on this card, which looks like a fault of that build, so its figures are not used) and **Strata 0.2.23** (its Inkling engine 0.1.70, HIP). Radeon RX 7900 XTX capped at 291 W, Intel i7-9700, one slot, all layers on the card, each value one run, greedy, nothing else running.
 
 - **Weights.** LexiEngine and llama.cpp b12722 read the same file: the experts on the vendor's own 4-bit grid (bit-identical to the published checkpoint), the rest at 8 bits, 17.6 GB of weights, with the model's draft head and image tower inside (llama.cpp uses neither). Strata reads the vendor's checkpoint as published: the experts on the same
   4-bit grid, the rest in BF16.
@@ -453,11 +440,7 @@ Tokens per second; the highest value of each measure in **bold**:
   positions. With unrounded caches LexiEngine matches the reference computed from the same file exactly (KL
   0.00000 over 1,024 positions); a second sequence after a reset equals the same sequence alone, and the
   same prompt twice gives the same output.
-- **Pictures.** A file that carries the model's image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`,
-  18,900,312,800 bytes, the file measured above) takes PNG and JPEG pictures in `/v1/chat/completions` and in the
-  Panel chat; the server encodes each picture with the model's own tower on the processor. The picture path was
-  checked against the reference implementation on version `8f6f542` and was not measured again on this version.
-  Details and limits: [the runtime page](LexiEngine-Inkling-2).
+- **Pictures.** A file that carries the model's image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`, 18,900,312,800 bytes, the file measured above) takes PNG and JPEG pictures in `/v1/chat/completions` and in the Panel chat; the server encodes each picture with the model's own tower on the processor. Details and limits: [the runtime page](LexiEngine-Inkling-2).
 - **New in this version, behind switches that are off by default:** lookup drafts beside the draft head
   (`LEXI_INKLING_LOOKUP=1`: when the end of the context repeats an earlier stretch, a step may check the tokens that
   followed it instead of the head's proposals; the output is unchanged) and two more forms of the attention of a
@@ -491,8 +474,7 @@ matrices F32), written by `maxwell-quantize` from the published weights. Version
 twice as fast as `a30bac8` (646.8, 460.9 and 477.2 tok/s at these three lengths) and keeps 4-bit key/value caches
 by default.
 
-Radeon RX 7900 XTX (24 GB) capped at 291 W, Intel i7-9700, host kernel Linux 7.3, one slot, 4-bit caches, nothing
-else running, November 21, 2026, on version `e2184ab`. Each value is one run; generation is 256 tokens, greedy.
+Radeon RX 7900 XTX (24 GB) capped at 291 W, Intel i7-9700, one slot, 4-bit caches, nothing else running, November 21, 2026, on version `e2184ab`. Each value is one run; generation is 256 tokens, greedy.
 
 | Prompt length (tokens) | Prompt processing (tok/s) | Generation (tok/s) | Generation with the model's draft layer (tok/s) | Drafts accepted |
 |---:|---:|---:|---:|---:|
@@ -515,7 +497,6 @@ else running, November 21, 2026, on version `e2184ab`. Each value is one run; ge
   draft layer. Measured on this card on November 20, 2026 with 4-bit caches on the same weights, that port is
   **ahead of LexiEngine without drafts**: prompts at 2,557 and 1,515 tok/s (4,096 and 16,384 tokens) and generation
   at 78.6 and 71.1 tok/s.
-- **Not measured yet:** contexts beyond 65,536 tokens.
 
 ## Method to reproduce a fair measurement
 

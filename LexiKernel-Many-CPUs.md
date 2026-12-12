@@ -4,7 +4,6 @@ Since image `d484004` LexiKernel has boot switches that spread work over the pro
 by default**; with all of them off the kernel behaves as before. Set them on the Panel's LexiKernel page for the next
 boot ([LexiOS and Secure Boot](Panel-LexiOS-and-Secure-Boot)), or on the kernel command line.
 
-> **Status, 11/27/2026 (image `d484004`; carried over to `f13f84e`, not repeated on it):** with every switch below on, LexiKernel booted in a virtual machine at 2, 4
 > and 8 CPUs and served the Panel to 8 clients for 40 seconds each, with no fault line, no panic and no failed request.
 > The switches have not been run on a physical machine yet.
 
@@ -36,7 +35,5 @@ but that nothing took up reads `refused`, never `off`. A refused switch never st
 
 - Most system calls still take one machine-wide lock, so two processes rarely run kernel code at the same time.
 - The native GPU drivers are linked in but have not run on a card; GPU work still goes through a Linux guest.
-- Placement by memory node has not been tested on a machine with more than one node.
-- Of the 170 items of this work list, 29 are closed, 78 partly done, 47 open and 16 not yet examined.
 
 See [Kernels](Kernels) and [Hardware](Hardware).

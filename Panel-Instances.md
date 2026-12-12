@@ -119,13 +119,7 @@ depends on the model: Inkling 2 stores 4, 5, 6 or 8 bits (16-bit is stored as 4-
 figures). A model that cannot store the chosen precision refuses to start and says why in the instance log. Batch
 and micro-batch stay at the engine's defaults.
 
-**Tensor parallel (experimental, since `2922c5c`, November 30, 2026; included, off by default).** For Lexi Engine with
-an Inkling 2, Qwen4 or Qwen3.8 Flash-Next model, or a Qwen3.5/3.8 hybrid model such as the 27B, the form has **Tensor parallel (experimental)**: the number of ranks and, if wanted, a
-list of Vulkan device numbers, one per rank (a number may repeat). It is off by default. The same choice is in the
-instance's settings under device and memory as `TENSOR_PARALLEL` (0 is off) and `TENSOR_PARALLEL_DEVICES`. It splits
-the model's experts across the ranks; attention stays on the first rank. A choice that cannot be honored (another
-model, a list of the wrong length, a card without room for its share) is refused with the reason. What is split and what was
-measured: [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
+It is off by default. The same choice is in the instance's settings under device and memory as `TENSOR_PARALLEL` (0 is off) and `TENSOR_PARALLEL_DEVICES`. It splits the model's experts across the ranks; attention stays on the first rank. A choice that cannot be honored (another model, a list of the wrong length, a card without room for its share) is refused with the reason. What is split and what was measured: [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
 
 ## Serve a model on the selected GPU or CPU
 
@@ -228,11 +222,11 @@ Each row below corresponds to a registered help marker (including the classic co
 | **Extract model template** (`instances.template-extract`) | Extracts a model's embedded template without selecting it. | `/rust/templates` | `POST /api/template/extract` | — |
 | **Download chat template** (`instances.template-download`) | Downloads a template using verified transfer checks; no model is launched. | `/rust/templates` | `POST /api/download` | — |
 | **adaptive-p decay** (`instances.param-adaptive-decay`) | How fast adaptive-p reacts. This can change response quality, determinism, or latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
-| **adaptive-p target** (`instances.param-adaptive-target`) | adaptive-p: aims at a token probability and adapts; experimental upstream. This can change response quality, determinism, or latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
+| **adaptive-p target** (`instances.param-adaptive-target`) | adaptive-p: aims at a token probability and adapts; upstream. This can change response quality, determinism, or latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Model alias** (`instances.param-alias`) | The model name clients see and send. Changes may interrupt connections or require a restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **API key** (`instances.param-api-key`) | Required by clients when set; the raw port has no other login. Changes may interrupt connections or require a restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Compute backend** (`instances.param-backend`) | Sets compute backend for this instance. Changing the runtime may require a restart and alter speed or compatibility. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
-| **Backend sampling** (`instances.param-backend-sampling`) | Experimental upstream: samples on the GPU. Measure; a bad path can fail requests. Higher throughput settings may use more memory or harm latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
+| **Backend sampling** (`instances.param-backend-sampling`) | upstream: samples on the GPU. Measure; a bad path can fail requests. Higher throughput settings may use more memory or harm latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Logical batch (-b)** (`instances.param-batch`) | Sets logical batch (-b) for this instance. Higher throughput settings may use more memory or harm latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Cache idle slots** (`instances.param-cache-idle-slots`) | Keeps idle conversations' caches so they resume without re-reading. More memory use can reduce capacity; changes take effect after restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Prompt caching** (`instances.param-cache-prompt`) | Sets prompt caching for this instance. More memory use can reduce capacity; changes take effect after restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
@@ -386,7 +380,7 @@ Each row below corresponds to a registered help marker (including the classic co
 | **typical_p** (`instances.param-typical-p`) | Locally typical sampling; off by default. This can change response quality, determinism, or latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Physical batch (-ub)** (`instances.param-ubatch`) | Sets physical batch (-ub) for this instance. Higher throughput settings may use more memory or harm latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Web UI defaults file** (`instances.param-ui-config-file`) | The built-in web UI's starting settings. Changes may interrupt connections or require a restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
-| **Web UI MCP proxy** (`instances.param-ui-mcp-proxy`) | Relays the web UI's tool traffic; experimental upstream. Changes may interrupt connections or require a restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
+| **Web UI MCP proxy** (`instances.param-ui-mcp-proxy`) | Relays the web UI's tool traffic; upstream. Changes may interrupt connections or require a restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Enable vision** (`instances.param-use-mmproj`) | Off frees VRAM but the model can no longer read images. Changes can affect memory use, output quality, speed, or availability. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **Built-in web UI** (`instances.param-webui`) | Sets built-in web ui for this instance. Changes may interrupt connections or require a restart. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |
 | **XTC probability** (`instances.param-xtc-probability`) | Drops the top choices for variety, at the cost of accuracy; off by default. This can change response quality, determinism, or latency. | `/rust/parameters` | `GET /api/param-meta`, `GET /api/params`, `POST /api/params` | — |

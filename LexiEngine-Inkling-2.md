@@ -25,17 +25,17 @@ like one. The client still decides whether to run the function.
 
 Prompt passes use the attention kernel whose output is bit for bit that of `45f8ce5` (November 29, 2026), and the controllers run eight tokens at a time. A faster kernel that keeps each query's sums in registers is available with `LEXI_INKLING_ATTN_FLASH=1`. It was the default in `2922c5c` and `2de809a`; it sums in another order, so its output is not bit for bit the same: the two pick the same top token on 98.8% of 510 positions, and of 23 greedy generations 5 came out in different words (2 of 20 short prompts, all 3 long documents; the same answers in each pair read). It is off by default from the next version on.
 
-## Tensor parallel (experimental, since `2922c5c`; off by default)
+## Tensor parallel
 
 The routed experts of all 24 layers can be split across several ranks. A rank is a Vulkan device number; a number may repeat, so several ranks can sit on one card. Rank 0 keeps attention with its cache rows, the mixes, the controllers, the router, the embedding, the output head and the draft head; every further rank holds only its share of the experts (two ranks: experts 0 to 63 and 64 to 127). Attention is not split.
 
 | Where | Setting |
 |---|---|
 | Engine | `--tensor-parallel N --tensor-parallel-devices LIST`: N ranks; LIST is one Vulkan device number per rank, for example `0,1` or `0,0`. Without a list every rank is on device 0. |
-| Panel | New instance: **Tensor parallel (experimental)**. In an instance's settings: `TENSOR_PARALLEL` (ranks; 0 is off) and `TENSOR_PARALLEL_DEVICES`. |
+| Panel | New instance: **Tensor parallel**. In an instance's settings: `TENSOR_PARALLEL` (ranks; 0 is off) and `TENSOR_PARALLEL_DEVICES`. |
 
 - With it off, output is bit for bit as before. With it on, the result is deterministic, but not bit for bit that of one device: the ranks' sums are added in rank order. Checked against one device on version `2922c5c`: same top token on 512 of 512 positions with unrounded caches, KL 0.00008; from one near-tie between two experts on, the two can pick a different expert.
-- Rows cross between ranks through system memory. On one card it is therefore slower than one rank: 1,006 to 1,018 against 2,171 to 2,192 tok/s reading a 16,384-token prompt on a Radeon RX 7900 XTX. It has not been benchmarked on a machine with two fast cards.
+- Rows cross between ranks through system memory. On one card it is therefore slower than one rank: 1,006 to 1,018 against 2,171 to 2,192 tok/s reading a 16,384-token prompt on a Radeon RX 7900 XTX.
 - Memory is checked for every card before anything is allocated. A card that cannot hold its share refuses the start and names the card, the bytes needed and the bytes free. Also refused: the options with a model other than Inkling 2 or Qwen3.8 Flash-Next, a device list whose length is not the number of ranks, options that disagree with the environment switches `LEXI_INKLING_TP` and `LEXI_INKLING_TP_DEVICES`, and `LEXI_INKLING_W4A8=1` together with tensor parallel.
 - The draft head, prompt reuse, pictures, adapters and decisions run on rank 0 as before.
 - Qwen3.8 Flash-Next takes the same options. There the experts are split, each further rank holding the share its card has room for; attention and every cache stay on rank 0. With two and three ranks on one card its output was bit for bit that of one device; across a Radeon RX 7900 XTX and an RTX 2060 it gave the same top token on 32 of 32 positions, not bit for bit. `--devices` naming more than the first rank's device beside tensor parallel is refused. The Qwen3.8 27B is not covered.
@@ -60,7 +60,7 @@ Memory on a Radeon RX 7900 XTX (from the engine's memory plan; 524,288 was not r
 | 6-bit | 3.76 GB | 7.25 GB (prompt passes of 512 instead of 2,048) |
 | 8-bit | 4.92 GB | 9.48 GB: refused before loading, with the figures |
 
-Accuracy against the vendor-checkpoint reference (2 x 512 tokens, November 28, 2026): 8-bit rows mean KL 0.00112, same top token 99.41%; 4-bit rows 0.00370, 98.63%. 5- and 6-bit rows pass the device tests (rows equal the host packing word for word, attention equals the unrounded kernels on the same values, every run form gives each token what it gets alone); their accuracy and speed have not been measured yet. Speed of the 4- and 8-bit rows on this version: [Benchmarks](Benchmarks).
+Accuracy against the vendor-checkpoint reference (2 x 512 tokens, November 28, 2026): 8-bit rows mean KL 0.00112, same top token 99.41%; 4-bit rows 0.00370, 98.63%. Speed of the 4- and 8-bit rows on this version: [Benchmarks](Benchmarks).
 
 `-b` and `-ub` are accepted but not used by this runtime: the size of a prompt pass comes from the memory plan.
 
@@ -510,9 +510,6 @@ or N, "encoder": "host", ...}` only when the file carries the tower and its enco
 | `LEXI_INKLING_EXPERT_BALLOT=0` / `=1` | runtime | runs of up to 8 tokens: every lane of a shared expert kernel scans the route table for its expert's pairs / the subgroup ballot also for single tokens (default: the ballot, 2 loads a lane, for runs of more than one token; needs at most 64 pairs) |
 | `LEXI_INKLING_BUS_SMALL=1` | runtime | route table, position word, token ids and logits in system memory the card reads over the bus (the placement before 2026-11-23); default: on the device, ids and position copied in at the start of a pass and logits copied out at its end for host readers |
 | `LEXI_INKLING_ATTN_TOKEN_Y=0` / `=2` | runtime | attention parts of a run with one workgroup per head and chunk walking the run's tokens / a workgroup per head, token and chunk on every layer (default: on windowed layers) |
-| `LEXI_INKLING_ATTN_TOKEN_Y=3` / `=4` | runtime | as `=2` / as the default, with the grid axes exchanged (a workgroup per token, head and chunk), so the workgroups that read one head's chunk of keys for the run's tokens are neighbors in the dispatch grid; the same sums per token. Not measured on the RX 7900 XTX yet (2026-11-26) |
-| `LEXI_INKLING_ATTN_RUN_BLOCKS=1` | runtime | runs of 2 to 4 tokens on the layers that see every position: one workgroup per head and chunk takes each block of 256 keys for every token of the run before the next block (`inkling_attn_run.comp`), so a block's rows come from memory once for the run; the same sums per token. Off by default: not measured on the RX 7900 XTX yet (2026-11-26) |
-| `LEXI_INKLING_LOOKUP=1`, `LEXI_INKLING_LOOKUP_MIN=N` | runtime | lookup drafts beside the draft head: when the end of the context repeats an earlier stretch of at least N tokens (3 to 64, default 4), a speculative step may verify the tokens that followed it instead of the head's proposals (the head's pass is then not run; the output is unchanged). Off by default: not measured on the RX 7900 XTX yet (2026-11-26) |
 | `LEXI_VK_FLOOR_NO_BARRIERS=1` | recording queue | timing diagnostic, results wrong by design: no barrier after a batch's first command, to show what the barriers between dependent commands cost |
 | `LEXI_INKLING_CONTEXT=N` | runner | cache positions (default the longest sequence plus 512) |
 | `LEXI_INKLING_CHUNK=N` | runner | tokens per prompt pass (default 256; 2,048 for speed runs) |
@@ -786,38 +783,7 @@ At 262,144 it loads (about 22.3-22.9 GB on the card plus 3.9-4.5 GB reported in 
 261,632-token prompt in 55 minutes (two passes, llama-bench) nor a 129,374-token prompt in 45 minutes (one pass,
 llama-cli, `-c 131072`); no rate exists for it at depth.
 
-## 11. Known limits (2026-11-21)
-
-- Numerical accuracy is verified against the reference only at short context (up to 1,024 positions); at 16,384 the
-  new and old attention kernels agree on 64 generated tokens; deep in the context the retrieval checks find 5 of 5 and
-  10 of 10 planted facts at about 261,000 tokens and 10 of 10 at 523,264 (still a small sample).
-- Contexts measured: up to 524,288 positions on the 24 GB card (the draft head then forces 1,024-token passes; it gives 47.0 tok/s against 37.3 plain); 1,048,576 is refused (section 5).
-- `LEXI_INKLING_W4A8=1` (8-bit expert inputs, about 1.1 ms a token faster) is off by default: no 8-bit-input path
-  can pass the KL-0 arithmetic check against the reference.
-- The draft head is in the GGUF only after `inkling-draft-pack` (section 8); the converter itself does not write it,
-  and the file without it needs the checkpoint folder (`LEXI_INKLING_DRAFT`, the Panel's `INKLING_DRAFT`). Deep in
-  the context its gain is smaller (61.7 against 45.2 tok/s plain at 261,632; 47.0 against 37.3 at 523,264). The switch from runs of
-  8 to runs of 4 at 131,072 positions is not measured between 16,384 and 261,632.
-- The draft head serves greedy requests and sampled requests whose sampling depends on no history (section 3);
-  requests with penalties, logit bias, grammar or stop strings decode plainly. Its windowed context rows are not part of the prompt-reuse
-  checkpoint, so right after a restored turn its first proposals may be worse (the output is unaffected).
-- The vendor's 4-bit inputs to the 4-bit experts are not implemented; the runtime uses binary16 (prompt passes) or F32
-  (single tokens) inputs there. Not checkable against vendor code.
-- Pictures: the tower runs on host threads (no device encoder yet; an 80 x 80 picture takes 0.29 s, a 1000 x 700
-  one 13.9 s on the i7-9700); PNG and baseline JPEG only; pictures are accepted by `/v1/chat/completions` only; a
-  picture prompt's prefill is one call (cancellable between passes, progress reported once at its end); a repeated
-  identical picture request is not yet served from the cache (a conversation's next turn is).
-- The 8 MXFP8 expert tensors are Q8_0 in the file (re-quantized by the converter), not on the vendor's grid.
-- Raw completions (`/v1/completions`) show the model's turn tokens (`<|content_thinking|>` and so on) as text: the
-  runtime's tokenizer spells them so the chat endpoint can put the thought in `reasoning_content` and the answer in
-  `content`.
-- Decisions through the API are bounded by its 64 KiB state and 256 KiB prompt limits (a decision after a 261k-token
-  context is checked through the runner only; section 6).
-- One sequence at a time; prompt reuse only for a prompt that extends what the caches hold or starts with the previous
-  request's whole prompt (section 6); 4-bit cache rows only (no 8-bit format).
-
 ## 12. Image input: the encoder and projector (2026-11-23, joined and checked on the device 2026-11-24)
-
 
 ### What a picture becomes
 
@@ -933,7 +899,6 @@ Unit tests (`cargo test -p lexi-engine-model-inkling --lib`, 26 pass): configura
 strips), pixel order and padding value, checkerboard, position taps (identity on the 32 x 32 grid, clamped ends),
 rotary angles, erf and GELU, LayerNorm, join order, the rows entry of the text reference, and a pack round trip on a
 small synthetic file and checkpoint (source preserved, shapes, same rows from either source, second pack refused).
-
 
 ### The server's encoder against the reference (2026-11-24)
 

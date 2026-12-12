@@ -83,7 +83,7 @@ read **Memory plan** on the Diagnostics tab, lower Context tokens on the Paramet
 fault lines across boots and says to stop and start the instance on the Status tab and, if it repeats, to lower
 Context tokens and look at the card's temperature and power on the GPU tab.
 
-**Crash totals**, **Findings**, **Boot history**, and **Parameter changes** are separate native sections. Boot history reports the boot end, duration, kernel, verdict, watchdog kills, OOM kills and GPU faults; parameter history shows saved context, KV, cache, batch and RAM settings. The recorded journal state and generated time are shown alongside the totals. A missing shutdown sequence supports an unclean-stop classification but cannot establish a physical cause. Inspect the expanded finding evidence, capture status, correlated stops, and journal refresh state before interpreting the timeline.
+Boot history reports the boot end, duration, kernel, verdict, watchdog kills, OOM kills and GPU faults; parameter history shows saved context, KV, cache, batch and RAM settings. The recorded journal state and generated time are shown alongside the totals. A missing shutdown sequence supports an unclean-stop classification but cannot establish a physical cause.
 
 ## Control reference
 

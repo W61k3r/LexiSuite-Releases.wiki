@@ -21,7 +21,7 @@ lexi-engine serve -m /models/model.gguf \
 
 Sampling defaults apply to requests that omit the respective field: `--temp` (0–2), `--top-p` (0–1), `--top-k` (0–100000), `--min-p` (0–1) and `--n-predict` (1–131072). Explicit request settings take precedence, including explicit zero values; request generation limits and context ceilings are still enforced. Without these switches, existing server sampling defaults remain unchanged.
 
-`--tensor-parallel N --tensor-parallel-devices LIST` (experimental, since version `2922c5c`, November 30, 2026; included, off by default; Inkling 2, the `qwen4exp` models (Qwen3.8 Flash-Next, Qwen4) and Qwen3.5/3.8 hybrids such as the 27B, on Vulkan) splits the model's experts across N ranks. LIST names one Vulkan device number per rank, and a number may repeat. The options are refused with any other model, with a list of the wrong length, and when they disagree with the matching environment switches. What is split, what was measured and the limits are on [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
+LIST names one Vulkan device number per rank, and a number may repeat. The options are refused with any other model, with a list of the wrong length, and when they disagree with the matching environment switches. What is split, what was measured and the limits are on [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
 
 ## Reasoning response format
 

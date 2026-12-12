@@ -1,6 +1,6 @@
 # LexiOS Agentic Development
 
-LexiSuite is the owner's signed framework. LexiOS on Linux and LexiKernel provide a place for local development by people and models, without turning an experimental build into an owner release. Local development is optional. The signed release and its defaults remain the baseline.
+LexiSuite is the owner's signed framework. LexiOS on Linux and LexiKernel provide a place for local development by people and models, without turning an build into an owner release. Local development is optional. The signed release and its defaults remain the baseline.
 
 ## The four levels
 
@@ -26,8 +26,6 @@ A machine with no L2 changes and L3 at its defaults is the owner's release. Retu
 
 ## Change pipeline
 
-Propose (identity, intent, patch/settings and components) -> Check (rules and tier) -> Build (isolated, reproducible, output digests) -> Test (component tests, compatibility, VM boot and reference output as applicable) -> Canary (separate candidate and automatic return) -> Approve (tier requirements) -> Promote and watch (health and speed, rollback on regression).
-
 For models changing themselves, held-out quality must remain within the stated margin, speed and memory must remain within budgets, and the gates themselves cannot change. Keep the previous version available for restoration. A faster model or kernel is not automatically a qualified one.
 
 ## Warnings and provenance
@@ -40,7 +38,7 @@ An unexplained installed digest is stronger than either ordinary warning: it mat
 
 ## Developing on your own machine
 
-After the owner release has installed and qualified the local developer tooling, a host administrator creates the local authority with `lexios-dev init`. Keep its private keys outside the agent's reach. Never place keys or user secrets in a build or patch. `lexios-dev status` reports the protected provenance snapshot, not an independent live audit. Use the panel's approved change pipeline to propose, evaluate and adopt work; these commands cannot promote a change or bypass any rule.
+After the owner release has installed and qualified the local developer tooling, a host administrator creates the local authority with `lexios-dev init`. Keep its private keys outside the agent's reach. Never place keys or user secrets in a build or patch. Use the panel's approved change pipeline to propose, evaluate and adopt work; these commands cannot promote a change or bypass any rule.
 
 To preserve L2 work independently:
 

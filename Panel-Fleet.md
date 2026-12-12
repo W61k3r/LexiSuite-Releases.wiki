@@ -1,6 +1,6 @@
 # Panel Fleet
 
-Use Fleet to enroll other boxes, allow and audit signed remote actions, hold incoming work during restarts, synchronize verified files, inspect link health, and review guarded campaign progress. Fleet controls are opt-in: a connected peer is not automatically authorized to accept actions.
+Fleet controls are opt-in: a connected peer is not automatically authorized to accept actions.
 
 ## Where to find each screen
 
@@ -51,7 +51,6 @@ The help text below is the text displayed by the fleet feature markers. The tabl
 | **Fleet role and membership** (`fleet.membership`) | Choose a standalone, primary or member role; joining a member uses a one-time code. | `/rust/fleet` | `GET /api/fleet`, `POST /api/fleet/settings`, `POST /api/fleet/join` |
 | **Add a box** (`fleet.join-code`) | Create a short-lived, single-use enrollment code on the primary for a new member. | `/rust/fleet` | `POST /api/fleet/join-code` |
 | **Report now** (`fleet.report`) | Request an immediate member report; the result reports delivery or failure. | `/rust/fleet` | `POST /api/fleet/send-now` |
-| **Remote action policy** (`fleet.policy`) | Opt in to named remote actions and instance IDs; all remote actions are signed and audited. | `/rust/fleet` | `POST /api/fleet/policy` |
 | **Signed remote action** (`fleet.signed-action`) | Queue an allowed action on an enrolled member, subject to that member's policy and safety checks. | `/rust/fleet` | `POST /api/fleet/action` |
 | **Cancel queued action** (`fleet.cancel-action`) | Cancel a remote action before it has completed; an action already running may not be reversible. | `/rust/fleet` | `POST /api/fleet/action/cancel` |
 | **Drain and restart hold** (`fleet.drain`) | Hold new work while a member drains active requests before a planned restart. | `/rust/fleet` | `POST /api/fleet/drain`, `POST /api/fleet/event` |

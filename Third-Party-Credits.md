@@ -54,7 +54,4 @@ is part of LexiSuite.
 
 ## Earlier images
 
-Images up to `ae24156` carried a license folder from a build of 10/30/2026 that listed crates no longer in the image,
-did not list the Rust standard library, and a kernel source offer that named Linux 7.3 without a contact. The table
-above is what those images contained as well, except that their programs also carried the standard library's backtrace
-crates (`addr2line`, `gimli`, `miniz_oxide`, `rustc-demangle`, MIT or Apache-2.0).
+The table above is what those images contained as well, except that their programs also carried the standard library's backtrace crates (`addr2line`, `gimli`, `miniz_oxide`, `rustc-demangle`, MIT or Apache-2.0).

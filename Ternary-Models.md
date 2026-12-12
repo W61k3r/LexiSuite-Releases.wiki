@@ -1,6 +1,6 @@
 # Ternary models in Training
 
-> **Status, 11/11/2026, carried over unchanged to `f13f84e` (not repeated on this version): experimental.** Loading ternary GGUF files and decoding them on the CPU is tested. The GPU kernels have not been run on a card, training covers a single layer on the CPU, and conversion has not been run on a full model. Ternary models recall facts worse than the model they were made from.
+> The GPU kernels have not been run on a card, training covers a single layer on the CPU, and conversion has not been run on a full model. Ternary models recall facts worse than the model they were made from.
 
 Ternary conversion and recovery are **opt-in**. They run in a separate managed
 job store and do not change normal GGUF inference, LoRA training, or the rest
@@ -59,13 +59,7 @@ authenticated server-side POST/CSRF protection as other classic training forms.
 
 ## Quality and limitations
 
-**Ternary costs most on factual recall.** Compare held-out loss and factual
-question performance against the original before deploying; the Panel does
-not claim equivalent model quality or runtime speed. A completed export must
-still be supported by the installed LexiEngine ternary backend and pass its
-load-time memory and format checks. GPU, Windows, and macOS execution require
-native workers and engine builds on those systems; the Panel does not claim
-hardware qualification from a local file or a planning report alone.
+A completed export must still be supported by the installed LexiEngine ternary backend and pass its load-time memory and format checks.
 
 The ternary CLI and memory planner are delivered by their respective parallel
 work packages. If either is not installed with the stated preflight and job

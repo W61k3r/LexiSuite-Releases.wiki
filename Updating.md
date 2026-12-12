@@ -1,12 +1,12 @@
 # Updating LexiSuite
 
-> **Status, 12/12/2026 (image `f13f84e`): in-place update is unchanged since 11/11/2026 and has not been repeated on this version.** It is tested on image files only; it has not updated a real stick or an installed disk yet. A disk installed from image `45f8ce5` (11/29/2026) or later has no updater configuration: its Update page reports "Not configured". Writing a new image remains the tested way to update.
+> A disk installed from image `45f8ce5` (11/29/2026) or later has no updater configuration: its Update page reports "Not configured". Writing a new image remains the tested way to update.
 
 The classic Panel's **Status** page shows the **version, short source commit and UTC build date** of the Panel binary currently serving the page. The same fingerprint appears in the classic footer. A manually compiled development binary may display `commit unknown` or `built unknown`: this is not evidence of an approved release. `/api/version` provides the longer machine-readable build identity.
 
 ## Release identity
 
-Every production release needs a new SemVer (including a newer prerelease number, if applicable), a specific immutable source commit and a reproducible `SOURCE_DATE_EPOCH`. The signed release tools derive the UTC build date from that epoch. The release build sets `LEXIPANEL_BUILD_COMMIT`, `LEXIPANEL_BUILD_DATE` and their `LEXISUITE_BUILD_*` equivalents for the image builder; the controlled GA11 stage also sets both. The operator must update the workspace's `[workspace.package] version` and associated locked build inputs as part of the separately reviewed source change **before** cutting a release.
+The signed release tools derive the UTC build date from that epoch. The release build sets `LEXIPANEL_BUILD_COMMIT`, `LEXIPANEL_BUILD_DATE` and their `LEXISUITE_BUILD_*` equivalents for the image builder; the controlled GA11 stage also sets both. The operator must update the workspace's `[workspace.package] version` and associated locked build inputs as part of the separately reviewed source change **before** cutting a release.
 
 LX14-15's `release_tool.py build` requires `--previous-version LAST_APPROVED_VERSION` and `--version NEW_VERSION` in addition to its existing mandatory arguments. It refuses equal, older, and build-metadata-only versions. It also refuses to sign a manifest whose version differs from the version compiled into the Panel crate. A dry-run can omit the previous version for planning, but a real release cannot.
 

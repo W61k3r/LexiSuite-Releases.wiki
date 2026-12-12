@@ -21,7 +21,7 @@ On **macOS unified memory**, view the current model and context plan before chan
 
 ## Network and storage
 
-On **macOS network, storage and fleet** (`/rust/macos/network`), the **Network inventory** table displays detected ports and interfaces. Network mutation is deliberately unavailable because backup and automatic commit-confirm rollback are not yet provided. Peer discovery is off by default; use **Discover peers (JSON)** for the opt-in read-only request `GET /api/macos/network?bonjour=1`.
+On **macOS network, storage and fleet** (`/rust/macos/network`), the **Network inventory** table displays detected ports and interfaces. Peer discovery is off by default; use **Discover peers (JSON)** for the opt-in read-only request `GET /api/macos/network?bonjour=1`.
 
 Administrators may use **Mount storage role** or **Unmount storage role**. Enter **Role**, **Kind (nfs or smb)**, **Server**, **NFS export** or **SMB share**, and **Mountpoint**. SMB configuration can also require **SMB username**, **SMB domain** and **SMB password**. The **Mount read-only** checkbox requests a read-only mount. Check the confirmation box before pressing the form submit control. The server verifies allowed roles, dedicated mountpoint layout and active-instance blockers; it then delegates to a narrowly scoped privileged helper. Missing or invalid settings produce errors, not a success result. Unmount also refuses any role still used by a running instance.
 
@@ -84,17 +84,7 @@ Each marker below comes from the live feature registry and uses the same tooltip
 
 ## Native VM hosting and engine backend preference (G2-13)
 
-The Linux KVM guest supervisor is not a macOS or Windows facility. On those
-hosts the Panel's VM controls and guided VM help registry are not available;
-there is no VM start, stop, guest configuration, VFIO selection, or console
-control. Requests to the existing `/api/system/vms` route family and the VM
-guide API receive **HTTP 409**, with a reason derived from the platform feature
-matrix (or the explicit KVM-only fallback when the matrix does not yet list
-VMs). The global System navigation and its subsection bar now omit VM hosting
-on systems without the `virtual machines` feature; the Linux KVM link is retained.
-Direct links to the classic VM hosting page display the unavailability
-reason without exposing any guest action forms. VM support on macOS would
-require a separately designed non-KVM supervisor, not an emulation of VFIO.
+The Linux KVM guest supervisor is not a macOS or Windows facility. On those hosts the Panel's VM controls and guided VM help registry are not available; there is no VM start, stop, guest configuration, VFIO selection, or console control. The global System navigation and its subsection bar now omit VM hosting on systems without the `virtual machines` feature; the Linux KVM link is retained. Direct links to the classic VM hosting page display the unavailability reason without exposing any guest action forms. VM support on macOS would require a separately designed non-KVM supervisor, not an emulation of VFIO.
 
 On Apple Silicon, the Panel prefers **Metal** over CPU **only when** an installed
 engine advertises a Metal backend *and* a usable Metal device. On Intel macOS,

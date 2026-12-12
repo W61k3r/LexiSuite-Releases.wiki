@@ -13,7 +13,6 @@ Newly assembled distribution images expose a separate **LEXISUITE** FAT32 volume
 
 | Computer | What appears when the stick is inserted | What to open |
 |---|---|---|
-| Windows 10 (1703 or later) / Windows 11 | `LEXISUITE` removable volume in File Explorer | `README.html`, then `windows/LexiSuite-Setup.exe` (on image `f13f84e`, not yet run on a Windows PC; [Install-On-Windows](Install-On-Windows)) |
 | macOS | `LEXISUITE` volume in Finder | `README.html`. On image `f13f84e` the `macos/` folder holds only a note: the macOS installer is not on it yet ([Install-On-macOS](Install-On-macOS)) |
 | Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` (on image `f13f84e`; [Install-On-Linux](Install-On-Linux)) |
 
@@ -21,7 +20,7 @@ The image builder **does not create native installer executables**: they and the
 
 From a terminal in the volume's root, run `sha256sum -c SHA256SUMS` on Linux, or `shasum -a 256 -c SHA256SUMS` on macOS. On Windows, PowerShell's `Get-FileHash -Algorithm SHA256` computes a file digest for comparison with `SHA256SUMS` or `MANIFEST.json`. `SHA256SUMS` covers the manifest and all payload files except itself, since a checksum file cannot contain its own hash. An installer must not be trusted merely because it has a plausible filename; verify the release signature and checksums first.
 
-**Installing LexiOS to an internal disk is in the image since `45f8ce5`:** boot the stick and use the install card on the Panel's **Storage** tab (see [Install to disk](Install-To-Disk); proven in a virtual machine, not yet on a physical machine). The desktop installers on `LEXISUITE` are a different thing: they install LexiSuite programs on an existing Linux or Windows system.
+The desktop installers on `LEXISUITE` are a different thing: they install LexiSuite programs on an existing Linux or Windows system.
 
 For image integrators, the development assembly entry point now requires both sources:
 
@@ -98,6 +97,6 @@ For extra integrity assurance, compare the SHA-256 of the decompressed `.img` st
 | **Select target / Storage** | Picks the device to erase; recheck model and size before confirmation. |
 | **Flash / Write** | Destroys the selected device's existing data and installs the disk image. |
 | **UEFI boot menu** | Starts the USB's loader rather than the installed internal operating system. |
-| **1 LexiKernel / 2 LexiOS on Linux 7.4** | Selects the experimental or Linux-backed runtime. |
+| **1 LexiKernel / 2 LexiOS on Linux 7.4** | Selects the or Linux-backed runtime. |
 
 If a device is not detected, fails to boot, or will not enroll a key, see [Troubleshooting](Troubleshooting), [Hardware](Hardware) and [Secure Boot](Secure-Boot).
