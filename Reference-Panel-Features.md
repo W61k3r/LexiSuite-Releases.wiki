@@ -1108,6 +1108,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Direct-boot initrd | Use an optional direct-boot initrd in Panel images or vms/boot. | /rust/system/vms |
 | Direct-boot kernel command line | Passes the supplied startup options verbatim to a direct-boot guest kernel. | /rust/system/vms |
 | Network | Enables guest user-mode network translation or disconnects the guest network. | /rust/system/vms |
+| Guest may reach | Lists what a lexi-vmm guest may connect to besides the internet: lan, or networks such as 192.168.1.0/24; this host's loopback only when named. | /rust/system/vms |
 | Acceleration | Uses KVM when available or explicitly selects software emulation; GPU passthrough requires KVM. | /rust/system/vms |
 | VFIO GPU | Assigns only a fully eligible non-boot IOMMU device group that the host workload is not using. | /rust/system/vms |
 | VFIO GPU eligibility | Lists GPUs that cannot safely be passed through and the reason each group was refused. | /rust/system/vms |

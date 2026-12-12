@@ -34,7 +34,7 @@ Host addressing and the network status use the Panel's system helper. Until an a
 page says so and names the one command to run in a terminal, `sudo /usr/local/bin/lexipanel-installer grant --level
 admin`; the same text is on [Storage](Panel-Storage-Backup-Updates).
 
-## HTTPS on port 8090 (new in `4431349`)
+## HTTPS on port 8090 (new in `f13f84e`)
 
 On the **2 LexiOS on Linux 7.4** boot entry and on a disk installed from the image, the Panel serves **HTTPS by itself** on port 8090. A TLS 1.3 front end holds the public socket and passes each connection to the Panel inside the machine:
 
@@ -48,9 +48,9 @@ On the **2 LexiOS on Linux 7.4** boot entry and on a disk installed from the ima
 
 **A new address, a new certificate.** When the machine has an IPv4 address that the Panel's own certificate does not name, the Panel makes a new certificate at its next start. The new certificate still names the addresses the old one named, so a machine that moves between networks settles on one certificate. The console shows the new fingerprint.
 
-**Your own certificate.** Start the Panel with `LEXI_TLS_CERT` and `LEXI_TLS_KEY`, both set, both paths. A certificate you supply is never replaced. Setting only one of the two is refused. If the certificate file holds intermediate certificates after the leaf, the Panel presents the whole chain in the file's order (since `4431349`; before, only the leaf was sent).
+**Your own certificate.** Start the Panel with `LEXI_TLS_CERT` and `LEXI_TLS_KEY`, both set, both paths. A certificate you supply is never replaced. Setting only one of the two is refused. If the certificate file holds intermediate certificates after the leaf, the Panel presents the whole chain in the file's order (since `f13f84e`; before, only the leaf was sent).
 
-**Limits before sign-in (since `4431349`).** One address may hold at most 16 connections that have not finished their TLS handshake or sent a complete request, and one IPv6 /64 network at most 128; connections from the machine itself are not counted. Failed sign-ins are counted per address (the fifth within 15 minutes starts a wait that doubles up to 15 minutes) and, for IPv6, also per /64 network (from the 64th failure). The numbers are on [Security](Security).
+**Limits before sign-in (since `f13f84e`).** One address may hold at most 16 connections that have not finished their TLS handshake or sent a complete request, and one IPv6 /64 network at most 128; connections from the machine itself are not counted. Failed sign-ins are counted per address (the fifth within 15 minutes starts a wait that doubles up to 15 minutes) and, for IPv6, also per /64 network (from the 64th failure). The numbers are on [Security](Security).
 
 **Other machines and entries.** A Panel started by hand serves TLS when `LEXI_TLS=1` is set or a certificate and key are given. Without TLS, a Panel listening on another address than the machine itself refuses to start in clear text unless multi-user sign-in is on and `LEXI_ALLOW_PLAINTEXT_LAN=1` is set. Use that only on an isolated network. The **1 LexiKernel** entry of this version starts the Panel with `LEXI_ALLOW_PLAINTEXT_LAN=1`, in clear text on the local network.
 

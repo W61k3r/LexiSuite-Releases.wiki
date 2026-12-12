@@ -1,6 +1,6 @@
 # Install LexiSuite on Linux from the LEXISUITE volume
 
-> **Status, 12/10/2026 (image `4431349`): on the image, lightly tested.** `linux/lexisuite-install` and the Linux programs it installs (`suite/linux-x86_64/lexi`, `suite/linux-x86_64/lexi-engine`) are on the `LEXISUITE` volume, and the installer's tests pass in every release gate (against temporary folders). It has not yet been run on a range of Linux distributions; use **Check** first and report what it says.
+> **Status, 12/12/2026 (image `f13f84e`): on the image, lightly tested.** `linux/lexisuite-install` and the Linux programs it installs (`suite/linux-x86_64/lexi`, `suite/linux-x86_64/lexi-engine`) are on the `LEXISUITE` volume, and the installer's tests pass in every release gate (against temporary folders). It has not yet been run on a range of Linux distributions; use **Check** first and report what it says.
 
 The portable Linux installer runs on x86_64 and aarch64 Linux hosts with systemd. It does not install GPU drivers, erase disks, or require a source checkout. Open the `LEXISUITE` USB volume and use the binary in `linux/` matching the host CPU. From another directory, pass `--media /path/to/LEXISUITE` or `--payload /path/to/suite/linux-<arch>`.
 

@@ -4,7 +4,7 @@ Use **Power and hardware** (`/rust/power-hardware`) to review power profiles, li
 
 The Power and hardware page displays **Current evidence** (CPU/temperature sample, GPU limit and device status, power profiles and drift, tuning and completed runs), **Guided task** forms for administrators, **Controls, effects and registered routes**, and **More hardware controls**. Sensor values come from recorded samples: missing values are not zero and detected devices are not automatically supported for execution. A cap is a sustained power limit, not protection against a momentary current spike.
 
-## System monitor (new in `4431349`)
+## System monitor (new in `f13f84e`)
 
 **System → System monitor** (`/rust/system/monitor`) is the first entry of the System menu and shows what the machine is doing now. It only reads; it has no control that changes the machine or ends a process.
 

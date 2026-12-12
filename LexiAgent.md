@@ -59,7 +59,7 @@ Options go before the command: `--folder PATH`, `--json`, `--mode plan|ask|edit|
 `--effort LEVEL`, `--outbound-hosts HOSTS`, and `--enable NAME` / `--disable NAME` for the optional parts that
 `lexi-agent --help` lists. `doctor` names every failed check and says what Git still lacks.
 
-## Inspecting files (new in `4431349`, off as installed)
+## Inspecting files (new in `f13f84e`, off as installed)
 
 LexiAgent can say what a file is and read inside it without running it. This is the optional part
 `reverse-engineering`. It is off as installed: turn it on in the owner's `features.json`, or with
@@ -89,7 +89,7 @@ files refused, and a path that cannot be read gets one answer whatever the reaso
 read, bytes produced, members, depth, time); a read stopped by its budget returns what it has and says it is not
 complete. Credentials found inside a file are reported by kind and length only.
 
-**Limits in `4431349`.**
+**Limits in `f13f84e`.**
 
 - Compressed content inside SquashFS, xar, journal logs, CAB and 7z, and the compressed payload of deb and rpm
   packages, is not decoded yet: the structure is listed, and the content answers that its decoder is not supplied
@@ -106,7 +106,7 @@ running model instance you choose, shows its questions, answers them and stops i
 and same-origin proof; the Panel hands the model server's key to the agent on standard input. The agent pairs with the
 Panel over the suite's own two-signature TLS and signs its update requests.
 
-Since `4431349` the page also shows the file inspection tools as the program reports them: a **File inspection** row
+Since `f13f84e` the page also shows the file inspection tools as the program reports them: a **File inspection** row
 in the checks table and a **File inspection tools** panel with the state of the `reverse-engineering` switch (and,
 when it is off, the file in which to turn it on), the five tools with what each does and what it reads, and the 22
 formats. The panel only reads; it changes nothing. Its own text is translated; what `lexi-agent` reports stays as

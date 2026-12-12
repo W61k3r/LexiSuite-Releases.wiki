@@ -55,7 +55,7 @@ On 11/12/2026 that PC (24 CPUs, AMD IOMMU, RTL8125B, two NVMe drives) boots Lexi
 
 ## Boot decision and inventory
 
-1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; the current image uses **7.4-rc5**. Earlier testing media had Linux 7.3.
+1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; the current image uses **7.4-rc6**.
 2. For **1 LexiKernel**, check IOMMU and supported USB/networking in firmware and local device documentation *before* boot. If the kernel refuses unsupported hardware, do not disable protection simply to reach the Panel.
 3. After boot, consult **System / Hardware** and **Power** for available telemetry; compare selected GPU and memory against the intended GGUF and context. [Fit Lab](Panel-Fit-Lab) can estimate whether a quantization fits.
 4. Record successful kernel, device model/revision, engine lane and any **unavailable** status when reporting a compatibility problem. A missing telemetry counter is not a zero reading.

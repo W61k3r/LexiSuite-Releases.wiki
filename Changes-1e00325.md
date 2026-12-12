@@ -1,0 +1,668 @@
+# Every change in `1e00325`
+
+This page lists every change between the published version `4431349` (Testing Image 28, December 10, 2026) and `1e00325` (December 11, 2026): 308 changes in 353 files, 34,075 lines added. The summary is in the [release notes](Release-Notes).
+
+The first part says in plain words what changed, by product, each line marked **New** (something you can see or use), **Fix**, **Security** (what is safer now) or **Internal** (tests, tools, switches that are off by default, work that was tried and taken out again). A number in brackets is how many changes of the source history are behind a line. The second part is the source history itself, one line per change.
+
+| Product | New | Fix | Security | Internal | Changes |
+|---|---:|---:|---:|---:|---:|
+| LexiEngine | 8 | 65 | 60 | 16 | 149 |
+| LexiPanel | 9 | 16 | 53 | 4 | 82 |
+| LexiOS and LexiKernel | 0 | 4 | 25 | 2 | 31 |
+| Quantizer | 0 | 0 | 0 | 0 | 0 |
+| LexiAgent | 0 | 0 | 11 | 0 | 11 |
+| Installers | 0 | 1 | 15 | 2 | 18 |
+| Build, test and documentation | 2 | 10 | 1 | 4 | 17 |
+| **All** | 19 | 96 | 165 | 28 | **308** |
+
+## LexiEngine (149)
+
+- **New.** Qwen4 on Vulkan: saved prompt states at message starts besides the tail state.
+- **New.** Qwen4exp vulkan: name the prompt arithmetic, report it at start and in capabilities.
+- **New.** Server: prompt progress records in streamed chat and completions.
+- **New.** Qwen4exp indexer: three-pass select for decode and chunk rows, opt-in.
+- **New.** Chat templates: a reference form that renders tool requests as the reference renderer does (opt-in).
+- **New.** Qwen4exp: the n-gram table goes to host memory by itself when it fits or the file is on a slow drive.
+- **New.** Engine: /health and /v1/models report drafting on the qwen4exp Vulkan runtime.
+- **New.** The TLS client can trust one certificate by its SHA-256 fingerprint, such as a Panel's own certificate.
+- **Fix.** Grammar: greedy picks checked before the mask; the allow-list built once per token.
+- **Fix.** Qwen4exp vulkan: kernel shape limits in one place, asked once at load.
+- **Fix.** Qwen4exp runner statescheck: output digests, reuse required only for the changed last message.
+- **Fix.** Qwen4exp attend: largest built head group that divides the heads of a key head.
+- **Fix.** Qwen4exp: every attend head group tested against the one-head kernel by default; workgroup limits checked at load.
+- **Fix.** Qwen4exp prompt states: boundary states off by default until a card run proves resumed prompts bit-identical.
+- **Fix.** Chat templates: reference form corrections from the second read.
+- **Fix.** Client text that spells a control token of the model is read as text.
+- **Fix.** Chat templates: lstrip_blocks strips a block's indentation only at the start of a line.
+- **Fix.** Chat templates: float and exponent literals, and 2^53 as an integer.
+- **Fix.** Tool calls: argument text that spells a call marker no longer cuts the call.
+- **Fix.** Qwen4exp: the n-gram table yields host memory to the routed experts.
+- **Fix.** Tool calls: one required tool is prompted one way.
+- **Fix.** Tool calls: parameter values may spell their closing tags.
+- **Fix.** Tool calls: detected family reads several bare function blocks.
+- **Fix.** Tool calls: Mistral JSON strings may spell [TOOL_CALLS] and [ARGS].
+- **Fix.** Tool calls: Harmony and GLM call bodies may spell their end tags.
+- **Fix.** Tool calls: calls in two tag styles keep their written order.
+- **Fix.** Tool calls: streamed snapshots only grow.
+- **Fix.** Tool calls: text after and between calls is kept.
+- **Fix.** Tool calls: a length stop is an error only for a call left open.
+- **Fix.** Picture requests keep the image marker the server writes for each picture.
+- **Fix.** Messages: a reply with verified calls stops with tool_use.
+- **Fix.** Messages stream: a failed final split ends with an error.
+- **Fix.** Chat and completion streams: a timeout is closed with [DONE].
+- **Fix.** Responses stream: a timeout ends with a failed response.
+- **Fix.** Responses: the token count reads the prompt generation reads.
+- **Fix.** Tool calls: a Gemma 4 call closed by the server is marked repaired.
+- **Fix.** Tool calls: the repaired mark is served on every route.
+- **Fix.** Scheduler: a finished image request is not published by its token ids.
+- **Fix.** Messages: assistant text after a tool_use block is refused, not reordered.
+- **Fix.** Responses: tool history reaches the model's own template.
+- **Fix.** Responses: the model's thought is left out of the answer on every path.
+- **Fix.** Messages stream: the final event carries the whole usage.
+- **Fix.** Chat stream with tools: the whole thought is sent.
+- **Fix.** Streams: the thought split no longer reads the whole reply on every token.
+- **Fix.** Tools: the generic prompt states the one-call limit.
+- **Fix.** Chat templates: a for loop may have an else block.
+- **Fix.** Chat templates: mapping literal keys are expressions.
+- **Fix.** Chat templates: none prints as "None" in the reference form.
+- **Fix.** Chat templates: tojson indent reads as json.dumps reads it, in the reference form.
+- **Fix.** Chat templates: tojson with ensure_ascii escapes DEL in the reference form.
+- **Fix.** Thought split: a call drafted in a thought is not given to the answer early.
+- **Fix.** Turn split: a marker spelled inside a call's JSON is not taken as the call's end.
+- **Fix.** Tool history keeps the model's own form when a request offers no tools.
+- **Fix.** Tool calls: a repair marks its own call, not an equal one.
+- **Fix.** Strict schemas refuse values that could hold undeclared fields.
+- **Fix.** Messages stream: the final frames share one deadline.
+- **Fix.** VLLM guided_choice: the model writes the choice itself, not a quoted string.
+- **Fix.** Chat token count checks a request as generation does.
+- **Fix.** Prompt progress is shown in order only.
+- **Fix.** Required call grammar keeps each tool's own references.
+- **Fix.** Schema grammar: a reference to a reference is followed.
+- **Fix.** Agent endpoint keeps typical_p and repeat_last_n.
+- **Fix.** Schema grammar: members in the order the schema declares them.
+- **Fix.** Shared card: a media job holding the card is waited out, not a lost card.
+- **Fix.** Responses: one creation time per response, and the resource says it is not stored.
+- **Fix.** Chat template: a block's end takes nothing after it.
+- **Fix.** Reasoning token count: replay the reply as the live streams split it.
+- **Fix.** Reasoning effort: both template variable paths check the model's rules.
+- **Fix.** Scheduler: a checked grammar row with no allow-list fails as the mask check does.
+- **Fix.** Chat templates: call arguments are charged against the value budget as they are built.
+- **Fix.** JSON Schema grammar: the size count matches the rules held while they are built.
+- **Fix.** Drafting commits nothing that ends generation, so every later turn of a conversation matches plain decoding.
+- **Fix.** Function calls: a list or object parameter that a model writes as a Python literal is read as one, so the call is valid.
+- **Security.** HTTP server: request bodies are charged as their bytes arrive, with a per-client share.
+- **Security.** Engine: a legacy credential file with an invalid inference_key is refused, not read as keyless.
+- **Security.** Tokenizer: WordPiece tries only pieces as long as the vocabulary allows.
+- **Security.** Chat templates: a non-ASCII character in a loop header no longer panics the parser.
+- **Security.** Model downloads: a redirect from https to plain http is refused.
+- **Security.** HTTP client: a request body is never resent to another origin on a 307 or 308.
+- **Security.** Soak gate: the request error rate is compared exactly, not floored to whole basis points.
+- **Security.** Runtime: a cancelled wait_with_output still kills a kill-on-drop child.
+- **Security.** Snapshot restore: memory pages are hashed again as they are written, and undone on a mismatch.
+- **Security.** TLS 1.2: an AES-GCM key stops sealing at 2^24 records, as the TLS 1.3 stream does.
+- **Security.** VM monitor: the control socket is owner-only and admits only its own account.
+- **Security.** Archive extraction: a .tar.gz is size-checked and read through one open file, with a bounded read.
+- **Security.** VM monitor: a rotated serial log is created new, never through a planted symlink.
+- **Security.** Chat templates: split() makes at most one piece past the array limit.
+- **Security.** Engine API: a request whose client left while queued for a slot ends instead of generating.
+- **Security.** Tool calls: markers inside a plain JSON envelope are argument text, not another call.
+- **Security.** HTTP client inflate: the fixed Huffman tables are built once per stream, not per block.
+- **Security.** Engine startup: the chat template file is checked and read through one open file.
+- **Security.** Archive extraction: use the platform value of O_NONBLOCK for the .tar.gz open.
+- **Security.** Multimodal load: checkpoint files are opened without waiting and refused unless regular.
+- **Security.** Image adapters: an approved adapter file is reopened without blocking and must be the file that was checked.
+- **Security.** Soak evidence: publication never removes a stage entry it did not create.
+- **Security.** HTTP server: per-client connection and body shares are settings with floors.
+- **Security.** Archive extraction: folders an archive only implies count against its entry limit.
+- **Security.** Archive extraction: a stored ZIP member whose sizes differ is refused before its span is read.
+- **Security.** Reasoning split: turn markers are found in one pass, not re-searched per marker.
+- **Security.** Tokenizer load: end-of-generation inference checks membership in a set.
+- **Security.** Tokenizer: a special spelling listed under several ids gets one matcher, the lowest id.
+- **Security.** Chat templates: array and object literals are charged against the value budget as they are built.
+- **Security.** Whisper prompt: byte tokens are indexed once, not scanned per token.
+- **Security.** Engine TLS listener: name each relayed client to the inner HTTP server.
+- **Security.** Lexi-http: charge an IPv6 client's body share to its /64.
+- **Security.** Lexi-http: a body share below the largest route body is raised to it, with a start-up message.
+- **Security.** Engine: an empty or null legacy inference_key means no key, as the Panel reads it.
+- **Security.** Runtime: a kill-on-drop child is also reaped after the kill.
+- **Security.** Engine TLS front: one client address holds at most its share of the sessions.
+- **Security.** WSL installer: check the archive digest on the bytes that are then read.
+- **Security.** Engine images: every image job gets a random id, not a counted one.
+- **Security.** Lexi-rt: a killed child stays owned until it is reaped.
+- **Security.** Engine: --spec-type none turns qwen4exp drafting off even with LEXI_QWEN4EXP_MTP set.
+- **Security.** Qwen4exp: a fused attn_qkv with unequal key and value lengths is refused by name.
+- **Security.** Qwen4exp Vulkan: the rotary table is sized and reserved before it is built.
+- **Security.** Engine: the CPU reference servers honour LEXI_ENGINE_API_KEYS like the main server.
+- **Security.** Lexi-http: the local-only upgrade path checks the client a TLS front end names.
+- **Security.** Qwen4exp: the draft-block geometry check requires a trunk, like the model check.
+- **Security.** Qwen4exp Vulkan: recurrent verify takes the same convolution taps as the model check.
+- **Security.** Qwen4exp Vulkan: one-row indexer preparation checks its position against the caches.
+- **Security.** Shader build: the optional cooperative-matrix shader no longer fails the build.
+- **Security.** Gemma 4 drafting: a drafted end token is never kept as a sequence row.
+- **Security.** Maxwell drafting: a confirmed draft that ends generation is not kept.
+- **Security.** Qwen4exp planner: only a capacity shortfall is refused as Unsupported.
+- **Security.** Vulkan device selection: a device is chosen on its capabilities, never on its name.
+- **Security.** Vulkan: a compute shader is admitted on what its module needs from the device.
+- **Security.** Gemma 4 tile attention: chosen only where the device can run the module.
+- **Security.** Matrix-core prompt kernels fall back where the workgroup memory does not hold them.
+- **Security.** Vulkan sampling: the parallel kernel only on a device that can run it.
+- **Security.** Vulkan sampling: a pass records a sample only behind a logits buffer that holds the whole row.
+- **Security.** Qwen4 Vulkan: a projection without a row kernel is refused by name at load.
+- **Security.** Gemma 4 Vulkan: a K/V cache the device cannot read is widened or refused at load.
+- **Security.** Vulkan: a kernel that requires a subgroup width also requires full subgroups where valid.
+- **Internal.** HTTP server test: the sign-in body in the per-client share test is 19 bytes, as announced.
+- **Internal.** HTTP server: the two helpers only tests use are compiled for tests only, so a normal build has no dead-code warnings.
+- **Internal.** HTTP client inflate test: the block count is a usize, so the test compiles.
+- **Internal.** Grammar-tools test piece and runner variable: fix the two compile errors of the first build.
+- **Internal.** Grammar-tools: single-token check test uses schemas the converter takes (no maxLength, closed objects).
+- **Internal.** Plan entry test uses an architecture without a planner in every build.
+- **Internal.** Vulkan-ops grammar check-first test: linear host argmax (a membership scan per entry was quadratic at 151,936 tokens).
+- **Internal.** Qwen4exp attend head-group test: the first 2030 positions in chunks of 145, so no batch records more commands than one may hold.
+- **Internal.** Qwen4exp n-gram table test: a case where the slow-drive slack decides.
+- **Internal.** Lexi-rt: the cancelled-wait test counts only a missing process as reaped.
+- **Internal.** For this image, client text that spells a special token is read as the token by default (`LEXI_DATA_CONTROL_TOKENS=text` reads it as text).
+- **Internal.** Tool tests: a tool result in other scripts goes back byte for byte.
+- **Internal.** Tool tests: streamed calls are checked against the whole stream contract.
+- **Internal.** Engine tools: replay a recorded conversation plain and drafting, turn by turn.
+- **Internal.** Engine tools: the session replay records a refused turn instead of stopping.
+- **Internal.** Engine tools: the session replay records a refused turn instead of stopping.
+
+## LexiPanel (82)
+
+- **New.** Language menus give the English name first, then the language's own name.
+- **New.** lexi-ctl drives a Panel on another machine over https, trusting it by its certificate fingerprint, and never sends its token over plain http to another machine. [4]
+- **New.** Virtual machine guests no longer reach the host's own loopback services unless named; each VM has a "Guest may reach" allow-list on the VM page. [4]
+- **Fix.** Chat follows a split model after a model or engine switch.
+- **Fix.** Chat buttons use a plain plus sign.
+- **Fix.** NVIDIA readings use one NVML session for the life of the Panel.
+- **Fix.** Refuse a symlinked Lexi Engine model when it is saved or started.
+- **Fix.** Chat keeps one model when the short name is the marked alias.
+- **Fix.** The New chat and Folder buttons are in the language packs.
+- **Fix.** A model link to a file without a .gguf name gets only the copy or hard-link advice.
+- **Fix.** A lost NVML session is ended once and opened again.
+- **Fix.** One model listed under two names is one model for every reader that lists models.
+- **Fix.** The fullwidth check reads all page text, and the desktop chat draws words, not pictographs.
+- **Fix.** A running engine that lists no model yet is loading, not without a model.
+- **Fix.** A send names one target, read after any model list already being read.
+- **Fix.** The instance a chat was opened for holds the choice while it is missing from the list.
+- **Fix.** Show the reference kernel the release-gate ledger names, not a fixed one.
+- **Fix.** A refused model link is shown in the page's language.
+- **Fix.** NVML is opened only when LEXI_HWINFO_NVML=1, whoever asks.
+- **Security.** Debug kit: camelCase credential fields such as apiKey are scrubbed too.
+- **Security.** Debug kit: passWord, toKen, seCret and PassWd are scrubbed again.
+- **Security.** Windows archive reader: a stored ZIP member whose sizes differ is refused before its span is read.
+- **Security.** Windows archive reader: folders an archive only implies count against its entry limit.
+- **Security.** Windows archive reader: a .tar.gz is size-checked and read through one open file.
+- **Security.** Spec plan: read model and draft files only inside the model folders.
+- **Security.** Agent permissions: refuse a policy file other local accounts can rewrite.
+- **Security.** File downloads: the streaming ZIP64 archive keeps owner-only files private.
+- **Security.** Workload: dismissing an auto-fit proposal needs the instance assignment.
+- **Security.** Bench: stopping a run needs the assignment to the instance it runs on.
+- **Security.** Fleet rollback: a legacy permit signature must be ASCII hex before it is sliced.
+- **Security.** Optimizer: stopping a run needs the assignment to the instance it runs on.
+- **Security.** Refusals: stopping a check needs the assignment to the instance it runs on.
+- **Security.** Refusals: starting a check needs the assignment to the instance it targets.
+- **Security.** Curve: starting a depth curve needs the instance assignment.
+- **Security.** Compare: a local endpoint needs the assignment to its instance.
+- **Security.** Auth: every operator write is reviewed for the instance assignment.
+- **Security.** Agent permissions: accept the folder owner's policy file, and name the fix.
+- **Security.** Windows archive reader: a folder is refused by the handle's own type test.
+- **Security.** Releases: read at most 4 MiB of a GitHub release list.
+- **Security.** Auth: the key issuance audit row names the caller who issued it.
+- **Security.** Factory: the folder walk does not follow folder links and is bounded.
+- **Security.** Planner: the legacy device listing ends after 60 seconds.
+- **Security.** Refusals: a stop with no running check changes nothing; a second start is refused.
+- **Security.** Agent permissions: trust the folder owner's file only when the Panel runs as that owner.
+- **Security.** Audit: refusals without an account become one summary row per sender and minute.
+- **Security.** Panel: a gateway request keeps its authorization while the engine works.
+- **Security.** Fit: limit the operator's own calibration files.
+- **Security.** Vault: say when sealing old results is only partly done.
+- **Security.** Network profiles: one edit of the store at a time.
+- **Security.** Audio uploads: clear parts a stopped Panel left behind.
+- **Security.** Branding: a change that cannot be audited is not kept.
+- **Security.** Branding: keep only the images the brand uses.
+- **Security.** Depth curve: stop when the card does not cool in time.
+- **Security.** Vault: the older record writer keeps to the header limit of its reader.
+- **Security.** Bench: the delete route takes the run ids the runner writes now.
+- **Security.** Compare: the attention count task no longer writes its own word as a distractor.
+- **Security.** Agent permissions: refuse a group-writable policy file whatever the folder mode.
+- **Security.** Agent permissions: the repair command in the refusal quotes the path.
+- **Security.** Planner: a failed or stopped Vulkan device listing gives no device map.
+- **Security.** Debugkit: cookie headers and Proxy-Authorization values are scrubbed.
+- **Security.** Factory: an ONNX decoder named outside the model folder fails the structure check.
+- **Security.** Planner: the engine banner is looked for in the ends of a log, not the whole file.
+- **Security.** Agent permissions: the policy is read through the folder that was checked.
+- **Security.** Debug scrubber: a secret inside JSON serialized into a JSON string is masked.
+- **Security.** Refusal check: dataset loading has a budget across pages.
+- **Security.** Optimizer: a job forgets and cuts only its own request socket.
+- **Security.** Planner: the request history is read from its newest 16 MiB, not whole.
+- **Security.** Planner: preview reads of the UI defaults file and the template are bounded.
+- **Security.** Planner: GGUF metadata keeps only the fields it reads.
+- **Security.** Factory: a folder walk cut by its limits is not taken as the whole folder.
+- **Security.** Debug scrubber: a failed address scan is not repeated from inside its run.
+- **Security.** Guided tasks: a typed secret is not sent back in the page and tokens and keys count as secrets.
+- **Internal.** File downloads: test the plain streaming zip header's modes too.
+- **Internal.** Tried and taken out again before the image: crash messages only from fleet machines. Crash messages are taken from any LAN sender, as in Testing Image 28. [2]
+- **Internal.** Agent permissions: the policy file check is Unix only again, so the Windows build compiles.
+
+## LexiOS and LexiKernel (31)
+
+- **Fix.** Name the boot menu's Linux entry from the kernel the image was built with.
+- **Fix.** Take the kernel package version from the kernel source.
+- **Fix.** Move the kernel baseline to Linux v7.4-rc6.
+- **Fix.** LexiOS checks and the kernel package script follow the rc6 baseline.
+- **Security.** Updater hex fields: accept hex digits only, so a leading "+" no longer decodes as a digit pair.
+- **Security.** Io_uring: a ring descriptor is never held as a registered file.
+- **Security.** Build owner seal: hash only the staged file that was checked, not whatever the name holds by then.
+- **Security.** LexiKernel: a writable SysV shared-memory attach needs read permission too.
+- **Security.** Lk-tmpfs: F_SEAL_FUTURE_WRITE refuses write(2) on a memfd, as Linux does.
+- **Security.** Owner ESL tool: read the certificate file once and take every fact from that DER.
+- **Security.** Owner ESL tool: reap openssl when it exits before taking its input.
+- **Security.** TPM enrollment: read at most 1 MiB of a sealed record.
+- **Security.** Devchain image carries the signed first creation of the rollback variable.
+- **Security.** LexiKernel tmpfs: chown follows the ownership rule itself, and clears set-id bits.
+- **Security.** LexiKernel memory: an mremap that cannot undo its own partial work poisons the address space.
+- **Security.** Kernel mmap: a private mapping larger than the shared cache also works through acknowledged page entries.
+- **Security.** Kept Radeon: an output fence the runtime cannot watch is completed by the driver.
+- **Security.** Kept Radeon: the user fence word of a finished job is tried again and a lost one is counted.
+- **Security.** Supervisor: a start request for a worker that used up its restarts starts it again.
+- **Security.** Radeon facts: a graphics-core geometry the unit map cannot hold is refused.
+- **Security.** Kept Radeon card: a stopped owner is not serviced in the one-job mode either.
+- **Security.** Sockets: the send and receive time limits can be read back.
+- **Security.** Timer descriptors: a realtime timer armed with a duration runs on elapsed time.
+- **Security.** Recvmmsg: a wait without a timespec ends at the socket's receive time limit.
+- **Security.** Sockets: a connected stream names its peer while the peer is slow.
+- **Security.** Socket calls: a stream send or receive larger than the staging buffer is a short one.
+- **Security.** Sync objects: a query answers zero for a binary object on both paths.
+- **Security.** Driver domain: a start without an initrd needs no RAM above 4 GiB.
+- **Security.** Driver domain: the byte pipe of a failed domain ends with an error.
+- **Internal.** Tried and taken out again before the image: a host-owned allow list for PCI configuration writes of the driver domain. Writes pass to the card as before. [2]
+
+## Quantizer (0)
+
+No change in this version.
+
+## LexiAgent (11)
+
+- **Security.** Reverse-engineering readers: compressed content is decoded by our own codecs.
+- **Security.** Reverse-engineering readers: Debian and RPM payloads are decoded by our own codecs.
+- **Security.** Agent file reads: a bare LexiPanel bearer token is recognised as a secret.
+- **Security.** Agent Git: a file written back keeps the permissions of the file it replaces.
+- **Security.** Agent secrets: JSON text with escapes is also screened decoded.
+- **Security.** Agent file reads: recognise every Panel token shape the Panel accepts.
+- **Security.** Agent desktop: a limited accessibility listing is marked truncated.
+- **Security.** Agent desktop: type_text is limited to what the input sinks take.
+- **Security.** Agent KVM: refuse frames wider or taller than the HID pointer can address.
+- **Security.** Package reader: an RPM hard-linked file returns its bytes, not an empty alias.
+- **Security.** ZIP reader: a DEFLATE member expands no further than its declared size.
+
+## Installers (18)
+
+- **Fix.** Name no Linux version in the install receipt.
+- **Security.** Installer: a Panel username that sudoers reads as ALL or an alias is refused.
+- **Security.** Installer updates: the staging file is created new, private and under an unpredictable name.
+- **Security.** Installer (WSL): the wsl.conf draft is staged in a private folder before sudo installs it.
+- **Security.** Installer: give /etc/wsl.conf to root on standard input, not through TMPDIR.
+- **Security.** MacOS installer: Run from media checks the publisher's signature even without a second key.
+- **Security.** Windows installer: start PowerShell, schtasks, netsh, reg and cmd by their full system path.
+- **Security.** Installer: a power helper named with --helper is taken only at the release's SHA-256 unless it is root's.
+- **Security.** Installer: a rollback that only removes root files reads its approval.
+- **Security.** Installer: the new /etc/wsl.conf replaces the old one in one rename.
+- **Security.** Installer: engine-install refuses an older signed engine than the one it installed.
+- **Security.** Installer: a backup's user files are restored only as its receipt records them.
+- **Security.** Portable start: a process that has exited is not reported as started.
+- **Security.** Data purge: the whole selection is checked for mounts before anything is removed.
+- **Security.** Installer: engine-install takes its install mode from the parsed flags.
+- **Security.** Installer: a file other users can write is not started as root.
+- **Internal.** Installer (WSL): the private staging helper uses the file's own Result alias, so it compiles.
+- **Internal.** Installer: test the wsl.conf install command as built, not a constant.
+
+## Build, test and documentation (17)
+
+- **New.** First token from engine-cpu in a LexiKernel guest: VM starter and host-side driver.
+- **New.** An image build can be held to fewer jobs and the lowest priority.
+- **Fix.** Pass the caller's LEXIOS settings into the build's resource unit.
+- **Fix.** Pin the image's Linux kernel once and name it from the build.
+- **Fix.** The image chain builds the commit its caller names.
+- **Fix.** A resumed image build reuses a phase only on a receipt of the same build.
+- **Fix.** The image gate accepts a sweep only as one complete clean record of the commit.
+- **Fix.** Deliver only the image bytes that were qualified.
+- **Fix.** A new delivery replaces the earlier one only when it is complete.
+- **Fix.** A failed git status is never taken as a clean source.
+- **Fix.** The media check refuses an empty Linux UKI.
+- **Fix.** An interrupted qualification does not block the next one.
+- **Security.** Delivery checkers: file and patch names from a delivery stay inside the work folder.
+- **Internal.** Keep the image build tools in the tree.
+- **Internal.** Docs-drift: check the image's recorded kernel, not a tool default.
+- **Internal.** Keep the image chain's gate script in the tree.
+- **Internal.** Kernel-pin tests follow the named commit and the receipt check's wording.
+
+## The source history, one line per change
+
+Newest first within each product, with the day of the change. A line that says "behind a switch" is off by default.
+
+### LexiEngine (149)
+
+- TLS client: trust one certificate by its SHA-256 (a Panel's own certificate) (12/11)
+- Function calls: a list or object parameter written as a Python literal is read as one (12/11)
+- Vulkan: a kernel that requires a subgroup width also requires full subgroups where valid (12/11)
+- Gemma 4 Vulkan: a K/V cache the device cannot read is widened or refused at load (12/11)
+- Qwen4 Vulkan: a projection without a row kernel is refused by name at load (12/11)
+- Vulkan sampling: a pass records a sample only behind a logits buffer that holds the whole row (12/11)
+- Vulkan sampling: the parallel kernel only on a device that can run it (12/11)
+- Matrix-core prompt kernels fall back where the workgroup memory does not hold them (12/11)
+- Gemma 4 tile attention: chosen only where the device can run the module (12/11)
+- Vulkan: a compute shader is admitted on what its module needs from the device (12/11)
+- Vulkan device selection: a device is chosen on its capabilities, never on its name (12/11)
+- qwen4exp planner: only a capacity shortfall is refused as Unsupported (12/11)
+- Engine tools: the session replay records a refused turn instead of stopping (12/11)
+- Engine tools: the session replay records a refused turn instead of stopping (12/11)
+- Maxwell drafting: a confirmed draft that ends generation is not kept (12/11)
+- Gemma 4 drafting: a drafted end token is never kept as a sequence row (12/11)
+- Shader build: the optional cooperative-matrix shader no longer fails the build (12/11)
+- Engine tools: replay a recorded conversation plain and drafting, turn by turn (12/11)
+- Engine: drafting commits nothing that ends generation, so follow-up turns match plain (12/11)
+- Tool tests: streamed calls are checked against the whole stream contract (12/11)
+- JSON Schema grammar: the size count matches the rules held while they are built (12/11)
+- Tool tests: a tool result in other scripts goes back byte for byte (12/11)
+- Chat templates: call arguments are charged against the value budget as they are built (12/11)
+- Scheduler: a checked grammar row with no allow-list fails as the mask check does (12/11)
+- Reasoning effort: both template variable paths check the model's rules (12/11)
+- Reasoning token count: replay the reply as the live streams split it (12/11)
+- Chat template: a block's end takes nothing after it (12/11)
+- Responses: one creation time per response, and the resource says it is not stored (12/11)
+- Shared card: a media job holding the card is waited out, not a lost card (12/11)
+- Schema grammar: members in the order the schema declares them (12/11)
+- Agent endpoint keeps typical_p and repeat_last_n (12/11)
+- Schema grammar: a reference to a reference is followed (12/11)
+- Required call grammar keeps each tool's own references (12/11)
+- Prompt progress is shown in order only (12/11)
+- Chat token count checks a request as generation does (12/11)
+- Client text that spells a special token is read as the token by default for this image (12/11)
+- vLLM guided_choice: the model writes the choice itself, not a quoted string (12/11)
+- Messages stream: the final frames share one deadline (12/11)
+- Strict schemas refuse values that could hold undeclared fields (12/11)
+- Tool calls: a repair marks its own call, not an equal one (12/11)
+- Tool history keeps the model's own form when a request offers no tools (12/11)
+- Turn split: a marker spelled inside a call's JSON is not taken as the call's end (12/11)
+- Thought split: a call drafted in a thought is not given to the answer early (12/11)
+- Chat templates: tojson with ensure_ascii escapes DEL in the reference form (12/11)
+- Chat templates: tojson indent reads as json.dumps reads it, in the reference form (12/11)
+- Chat templates: none prints as "None" in the reference form (12/11)
+- Chat templates: mapping literal keys are expressions (12/11)
+- Chat templates: a for loop may have an else block (12/11)
+- Tools: the generic prompt states the one-call limit (12/11)
+- Streams: the thought split no longer reads the whole reply on every token (12/11)
+- Chat stream with tools: the whole thought is sent (12/11)
+- Messages stream: the final event carries the whole usage (12/11)
+- Responses: the model's thought is left out of the answer on every path (12/11)
+- Responses: tool history reaches the model's own template (12/11)
+- Messages: assistant text after a tool_use block is refused, not reordered (12/11)
+- Scheduler: a finished image request is not published by its token ids (12/11)
+- Tool calls: the repaired mark is served on every route (12/11)
+- Tool calls: a Gemma 4 call closed by the server is marked repaired (12/11)
+- Responses: the token count reads the prompt generation reads (12/11)
+- Responses stream: a timeout ends with a failed response (12/11)
+- Chat and completion streams: a timeout is closed with [DONE] (12/11)
+- Messages stream: a failed final split ends with an error (12/11)
+- Messages: a reply with verified calls stops with tool_use (12/11)
+- Picture requests keep the image marker the server writes for each picture (12/11)
+- qwen4exp Vulkan: one-row indexer preparation checks its position against the caches (12/11)
+- qwen4exp Vulkan: recurrent verify takes the same convolution taps as the model check (12/11)
+- qwen4exp: the draft-block geometry check requires a trunk, like the model check (12/11)
+- lexi-http: the local-only upgrade path checks the client a TLS front end names (12/11)
+- Engine: the CPU reference servers honour LEXI_ENGINE_API_KEYS like the main server (12/11)
+- qwen4exp Vulkan: the rotary table is sized and reserved before it is built (12/11)
+- qwen4exp: a fused attn_qkv with unequal key and value lengths is refused by name (12/11)
+- Engine: /health and /v1/models report drafting on the qwen4exp Vulkan runtime (12/11)
+- Engine: --spec-type none turns qwen4exp drafting off even with LEXI_QWEN4EXP_MTP set (12/11)
+- lexi-rt: the cancelled-wait test counts only a missing process as reaped (12/11)
+- lexi-rt: a killed child stays owned until it is reaped (12/11)
+- Tool calls: a length stop is an error only for a call left open (12/11)
+- Tool calls: text after and between calls is kept (12/11)
+- Tool calls: streamed snapshots only grow (12/11)
+- Tool calls: calls in two tag styles keep their written order (12/11)
+- Tool calls: Harmony and GLM call bodies may spell their end tags (12/11)
+- Tool calls: Mistral JSON strings may spell [TOOL_CALLS] and [ARGS] (12/11)
+- Tool calls: detected family reads several bare function blocks (12/11)
+- Tool calls: parameter values may spell their closing tags (12/11)
+- Tool calls: one required tool is prompted one way (12/11)
+- qwen4exp n-gram table test: a case where the slow-drive slack decides (12/11)
+- qwen4exp: the n-gram table yields host memory to the routed experts (12/11)
+- Tool calls: argument text that spells a call marker no longer cuts the call (12/11)
+- Chat templates: float and exponent literals, and 2^53 as an integer (12/11)
+- Chat templates: lstrip_blocks strips a block's indentation only at the start of a line (12/11)
+- engine images: every image job gets a random id, not a counted one (12/11)
+- WSL installer: check the archive digest on the bytes that are then read (12/11)
+- Client text that spells a control token of the model is read as text (12/11)
+- Chat templates: reference form corrections from the second read (12/11)
+- qwen4exp: the n-gram table goes to host memory by itself when it fits or the file is on a slow drive (12/11)
+- qwen4exp attend head-group test: the first 2030 positions in chunks of 145, so no batch records more commands than one may hold (12/10)
+- Chat templates: a reference form that renders tool requests as the reference renderer does (opt-in) (12/10)
+- qwen4exp prompt states: boundary states off by default until a card run proves resumed prompts bit-identical (12/10)
+- qwen4exp: every attend head group tested against the one-head kernel by default; workgroup limits checked at load (12/10)
+- qwen4exp attend: largest built head group that divides the heads of a key head (12/10)
+- qwen4exp indexer: three-pass select for decode and chunk rows, opt-in (12/10)
+- vulkan-ops grammar check-first test: linear host argmax (a membership scan per entry was quadratic at 151,936 tokens) (12/10)
+- engine TLS front: one client address holds at most its share of the sessions (12/10)
+- qwen4exp runner statescheck: output digests, reuse required only for the changed last message (12/10)
+- server: prompt progress records in streamed chat and completions (12/10)
+- qwen4exp vulkan: kernel shape limits in one place, asked once at load (12/10)
+- Plan entry test uses an architecture without a planner in every build (12/10)
+- grammar-tools: single-token check test uses schemas the converter takes (no maxLength, closed objects) (12/10)
+- grammar-tools test piece and runner variable: fix the two compile errors of the first build (12/10)
+- qwen4exp vulkan: name the prompt arithmetic, report it at start and in capabilities (12/10)
+- runtime: a kill-on-drop child is also reaped after the kill (12/10)
+- engine: an empty or null legacy inference_key means no key, as the Panel reads it (12/10)
+- lexi-http: a body share below the largest route body is raised to it, with a start-up message (12/10)
+- Grammar: greedy picks checked before the mask; the allow-list built once per token (12/10)
+- lexi-http: charge an IPv6 client's body share to its /64 (12/10)
+- engine TLS listener: name each relayed client to the inner HTTP server (12/10)
+- Qwen4 on Vulkan: saved prompt states at message starts besides the tail state (12/10)
+- HTTP client inflate test: the block count is a usize, so the test compiles (12/10)
+- HTTP server: the two helpers only tests use are compiled for tests only, so a normal build has no dead-code warnings (12/10)
+- HTTP server test: the sign-in body in the per-client share test is 19 bytes, as announced (12/10)
+- Whisper prompt: byte tokens are indexed once, not scanned per token (12/10)
+- Chat templates: array and object literals are charged against the value budget as they are built (12/10)
+- Tokenizer: a special spelling listed under several ids gets one matcher, the lowest id (12/10)
+- Tokenizer load: end-of-generation inference checks membership in a set (12/10)
+- Reasoning split: turn markers are found in one pass, not re-searched per marker (12/10)
+- Archive extraction: a stored ZIP member whose sizes differ is refused before its span is read (12/10)
+- Archive extraction: folders an archive only implies count against its entry limit (12/10)
+- HTTP server: per-client connection and body shares are settings with floors (12/10)
+- Soak evidence: publication never removes a stage entry it did not create (12/10)
+- Image adapters: an approved adapter file is reopened without blocking and must be the file that was checked (12/10)
+- Multimodal load: checkpoint files are opened without waiting and refused unless regular (12/10)
+- Archive extraction: use the platform value of O_NONBLOCK for the .tar.gz open (12/10)
+- Engine startup: the chat template file is checked and read through one open file (12/10)
+- HTTP client inflate: the fixed Huffman tables are built once per stream, not per block (12/10)
+- Tool calls: markers inside a plain JSON envelope are argument text, not another call (12/10)
+- Engine API: a request whose client left while queued for a slot ends instead of generating (12/10)
+- Chat templates: split() makes at most one piece past the array limit (12/10)
+- VM monitor: a rotated serial log is created new, never through a planted symlink (12/10)
+- Archive extraction: a .tar.gz is size-checked and read through one open file, with a bounded read (12/10)
+- VM monitor: the control socket is owner-only and admits only its own account (12/10)
+- TLS 1.2: an AES-GCM key stops sealing at 2^24 records, as the TLS 1.3 stream does (12/10)
+- Snapshot restore: memory pages are hashed again as they are written, and undone on a mismatch (12/10)
+- Runtime: a cancelled wait_with_output still kills a kill-on-drop child (12/10)
+- Soak gate: the request error rate is compared exactly, not floored to whole basis points (12/10)
+- HTTP client: a request body is never resent to another origin on a 307 or 308 (12/10)
+- Model downloads: a redirect from https to plain http is refused (12/10)
+- Chat templates: a non-ASCII character in a loop header no longer panics the parser (12/10)
+- Tokenizer: WordPiece tries only pieces as long as the vocabulary allows (12/10)
+- Engine: a legacy credential file with an invalid inference_key is refused, not read as keyless (12/10)
+- HTTP server: request bodies are charged as their bytes arrive, with a per-client share (12/10)
+
+### LexiPanel (82)
+
+- Agent permissions: the policy file check is Unix only again, so the Windows build compiles (12/11)
+- VM page: the generated feature reference pages list the Guest may reach field (12/11)
+- VM guests: no access to the host's loopback unless named; a per-VM allow-list on the VM page (12/11)
+- lexi-ctl docs: how to drive a Panel on another machine (12/11)
+- lexi-ctl: no token over plain http to another machine; a remote Panel over https by its fingerprint (12/11)
+- lexi-ctl sends its token to a remote Panel over http again, as in Image 28 (12/11)
+- VM guests on the lexi-vmm user network reach the host and its networks again (12/11)
+- Crash messages are taken from any LAN sender again, as in Image 28 (12/11)
+- Guided tasks: a typed secret is not sent back in the page and tokens and keys count as secrets (12/11)
+- Debug scrubber: a failed address scan is not repeated from inside its run (12/11)
+- Factory: a folder walk cut by its limits is not taken as the whole folder (12/11)
+- Planner: GGUF metadata keeps only the fields it reads (12/11)
+- Planner: preview reads of the UI defaults file and the template are bounded (12/11)
+- Planner: the request history is read from its newest 16 MiB, not whole (12/11)
+- Optimizer: a job forgets and cuts only its own request socket (12/11)
+- Refusal check: dataset loading has a budget across pages (12/11)
+- Debug scrubber: a secret inside JSON serialized into a JSON string is masked (12/11)
+- Agent permissions: the policy is read through the folder that was checked (12/11)
+- NVML is opened only when LEXI_HWINFO_NVML=1, whoever asks (12/11)
+- A refused model link is shown in the page's language (12/11)
+- User-mode network: guest egress policy, this host and private networks refused by default (12/11)
+- Planner: the engine banner is looked for in the ends of a log, not the whole file (12/11)
+- Factory: an ONNX decoder named outside the model folder fails the structure check (12/11)
+- debugkit: cookie headers and Proxy-Authorization values are scrubbed (12/11)
+- Planner: a failed or stopped Vulkan device listing gives no device map (12/11)
+- agent permissions: the repair command in the refusal quotes the path (12/11)
+- agent permissions: refuse a group-writable policy file whatever the folder mode (12/11)
+- Compare: the attention count task no longer writes its own word as a distractor (12/11)
+- Bench: the delete route takes the run ids the runner writes now (12/11)
+- Show the reference kernel the release-gate ledger names, not a fixed one (12/11)
+- Vault: the older record writer keeps to the header limit of its reader (12/11)
+- Depth curve: stop when the card does not cool in time (12/11)
+- Branding: keep only the images the brand uses (12/11)
+- Branding: a change that cannot be audited is not kept (12/11)
+- Audio uploads: clear parts a stopped Panel left behind (12/11)
+- Network profiles: one edit of the store at a time (12/11)
+- Vault: say when sealing old results is only partly done (12/11)
+- Fit: limit the operator's own calibration files (12/11)
+- Panel: a gateway request keeps its authorization while the engine works (12/11)
+- The instance a chat was opened for holds the choice while it is missing from the list (12/11)
+- A send names one target, read after any model list already being read (12/11)
+- A running engine that lists no model yet is loading, not without a model (12/11)
+- The fullwidth check reads all page text, and the desktop chat draws words, not pictographs (12/11)
+- One model listed under two names is one model for every reader that lists models (12/11)
+- A lost NVML session is ended once and opened again (12/11)
+- A model link to a file without a .gguf name gets only the copy or hard-link advice (12/11)
+- The New chat and Folder buttons are in the language packs (12/11)
+- Chat keeps one model when the short name is the marked alias (12/11)
+- crash evidence: take netconsole lines only from fleet machines, and listen only when there are some (12/11)
+- audit: refusals without an account become one summary row per sender and minute (12/11)
+- Language menus give the English name first, then the language's own name (12/10)
+- agent permissions: trust the folder owner's file only when the Panel runs as that owner (12/10)
+- refusals: a stop with no running check changes nothing; a second start is refused (12/10)
+- Refuse a symlinked Lexi Engine model when it is saved or started (12/10)
+- NVIDIA readings use one NVML session for the life of the Panel (12/10)
+- Chat buttons use a plain plus sign (12/10)
+- Chat follows a split model after a model or engine switch (12/10)
+- planner: the legacy device listing ends after 60 seconds (12/10)
+- factory: the folder walk does not follow folder links and is bounded (12/10)
+- auth: the key issuance audit row names the caller who issued it (12/10)
+- releases: read at most 4 MiB of a GitHub release list (12/10)
+- Windows archive reader: a folder is refused by the handle's own type test (12/10)
+- file downloads: test the plain streaming zip header's modes too (12/10)
+- agent permissions: accept the folder owner's policy file, and name the fix (12/10)
+- auth: every operator write is reviewed for the instance assignment (12/10)
+- compare: a local endpoint needs the assignment to its instance (12/10)
+- curve: starting a depth curve needs the instance assignment (12/10)
+- refusals: starting a check needs the assignment to the instance it targets (12/10)
+- refusals: stopping a check needs the assignment to the instance it runs on (12/10)
+- optimizer: stopping a run needs the assignment to the instance it runs on (12/10)
+- fleet rollback: a legacy permit signature must be ASCII hex before it is sliced (12/10)
+- bench: stopping a run needs the assignment to the instance it runs on (12/10)
+- workload: dismissing an auto-fit proposal needs the instance assignment (12/10)
+- file downloads: the streaming ZIP64 archive keeps owner-only files private (12/10)
+- agent permissions: refuse a policy file other local accounts can rewrite (12/10)
+- spec plan: read model and draft files only inside the model folders (12/10)
+- Windows archive reader: a .tar.gz is size-checked and read through one open file (12/10)
+- Windows archive reader: folders an archive only implies count against its entry limit (12/10)
+- Windows archive reader: a stored ZIP member whose sizes differ is refused before its span is read (12/10)
+- debug kit: passWord, toKen, seCret and PassWd are scrubbed again (12/10)
+- lexi-ctl: a token is never sent over plain http to another host (12/10)
+- Debug kit: camelCase credential fields such as apiKey are scrubbed too (12/10)
+
+### LexiOS and LexiKernel (31)
+
+- Driver domain: PCI configuration writes pass to the card as before (12/11)
+- Driver domain: the byte pipe of a failed domain ends with an error (12/11)
+- Driver domain: a start without an initrd needs no RAM above 4 GiB (12/11)
+- Sync objects: a query answers zero for a binary object on both paths (12/11)
+- Socket calls: a stream send or receive larger than the staging buffer is a short one (12/11)
+- Sockets: a connected stream names its peer while the peer is slow (12/11)
+- recvmmsg: a wait without a timespec ends at the socket's receive time limit (12/11)
+- Timer descriptors: a realtime timer armed with a duration runs on elapsed time (12/11)
+- Sockets: the send and receive time limits can be read back (12/11)
+- Kept Radeon card: a stopped owner is not serviced in the one-job mode either (12/11)
+- Radeon facts: a graphics-core geometry the unit map cannot hold is refused (12/11)
+- Supervisor: a start request for a worker that used up its restarts starts it again (12/11)
+- Driver domain: PCI configuration writes go through a host-owned allow list (12/11)
+- Kept Radeon: the user fence word of a finished job is tried again and a lost one is counted (12/11)
+- Kept Radeon: an output fence the runtime cannot watch is completed by the driver (12/11)
+- Kernel mmap: a private mapping larger than the shared cache also works through acknowledged page entries (12/11)
+- LexiOS checks and the kernel package script follow the rc6 baseline (12/11)
+- Move the kernel baseline to Linux v7.4-rc6 (12/11)
+- Take the kernel package version from the kernel source (12/11)
+- Name the boot menu's Linux entry from the kernel the image was built with (12/11)
+- LexiKernel memory: an mremap that cannot undo its own partial work poisons the address space (12/11)
+- LexiKernel tmpfs: chown follows the ownership rule itself, and clears set-id bits (12/11)
+- Devchain image carries the signed first creation of the rollback variable (12/11)
+- TPM enrollment: read at most 1 MiB of a sealed record (12/10)
+- owner ESL tool: reap openssl when it exits before taking its input (12/10)
+- owner ESL tool: read the certificate file once and take every fact from that DER (12/10)
+- lk-tmpfs: F_SEAL_FUTURE_WRITE refuses write(2) on a memfd, as Linux does (12/10)
+- LexiKernel: a writable SysV shared-memory attach needs read permission too (12/10)
+- Build owner seal: hash only the staged file that was checked, not whatever the name holds by then (12/10)
+- io_uring: a ring descriptor is never held as a registered file (12/10)
+- Updater hex fields: accept hex digits only, so a leading "+" no longer decodes as a digit pair (12/10)
+
+### LexiAgent (11)
+
+- ZIP reader: a DEFLATE member expands no further than its declared size (12/11)
+- Package reader: an RPM hard-linked file returns its bytes, not an empty alias (12/11)
+- Agent KVM: refuse frames wider or taller than the HID pointer can address (12/11)
+- Agent desktop: type_text is limited to what the input sinks take (12/11)
+- Agent desktop: a limited accessibility listing is marked truncated (12/11)
+- agent file reads: recognise every Panel token shape the Panel accepts (12/10)
+- Agent secrets: JSON text with escapes is also screened decoded (12/10)
+- Agent Git: a file written back keeps the permissions of the file it replaces (12/10)
+- Agent file reads: a bare LexiPanel bearer token is recognised as a secret (12/10)
+- Reverse-engineering readers: Debian and RPM payloads are decoded by our own codecs (12/10)
+- Reverse-engineering readers: compressed content is decoded by our own codecs (12/10)
+
+### Installers (18)
+
+- Installer: a file other users can write is not started as root (12/11)
+- installer: engine-install takes its install mode from the parsed flags (12/11)
+- Data purge: the whole selection is checked for mounts before anything is removed (12/11)
+- Portable start: a process that has exited is not reported as started (12/11)
+- installer: a backup's user files are restored only as its receipt records them (12/11)
+- installer: engine-install refuses an older signed engine than the one it installed (12/11)
+- installer: the new /etc/wsl.conf replaces the old one in one rename (12/11)
+- installer: a rollback that only removes root files reads its approval (12/11)
+- Name no Linux version in the install receipt (12/11)
+- installer: a power helper named with --helper is taken only at the release's SHA-256 unless it is root's (12/11)
+- Windows installer: start PowerShell, schtasks, netsh, reg and cmd by their full system path (12/11)
+- macOS installer: Run from media checks the publisher's signature even without a second key (12/11)
+- installer: test the wsl.conf install command as built, not a constant (12/10)
+- installer: give /etc/wsl.conf to root on standard input, not through TMPDIR (12/10)
+- Installer (WSL): the private staging helper uses the file's own Result alias, so it compiles (12/10)
+- Installer (WSL): the wsl.conf draft is staged in a private folder before sudo installs it (12/10)
+- Installer updates: the staging file is created new, private and under an unpredictable name (12/10)
+- Installer: a Panel username that sudoers reads as ALL or an alias is refused (12/10)
+
+### Build, test and documentation (17)
+
+- An image build can be held to fewer jobs and the lowest priority (12/11)
+- An interrupted qualification does not block the next one (12/11)
+- The media check refuses an empty Linux UKI (12/11)
+- A failed git status is never taken as a clean source (12/11)
+- Kernel-pin tests follow the named commit and the receipt check's wording (12/11)
+- A new delivery replaces the earlier one only when it is complete (12/11)
+- Deliver only the image bytes that were qualified (12/11)
+- The image gate accepts a sweep only as one complete clean record of the commit (12/11)
+- A resumed image build reuses a phase only on a receipt of the same build (12/11)
+- The image chain builds the commit its caller names (12/11)
+- Keep the image chain's gate script in the tree (12/11)
+- docs-drift: check the image's recorded kernel, not a tool default (12/11)
+- Pin the image's Linux kernel once and name it from the build (12/11)
+- Pass the caller's LEXIOS settings into the build's resource unit (12/11)
+- Keep the image build tools in the tree (12/11)
+- First token from engine-cpu in a LexiKernel guest: VM starter and host-side driver (12/10)
+- Delivery checkers: file and patch names from a delivery stay inside the work folder (12/10)

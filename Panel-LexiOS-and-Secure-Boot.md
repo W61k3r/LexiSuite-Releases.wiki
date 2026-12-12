@@ -32,7 +32,7 @@ Root credentials and administrator credentials are never collected by the LexiOS
 1. Open `/rust/lexios/kernel` and read **Running kernel**. Linux is explicitly reported as Linux; the Linux compatibility interface alone cannot identify LexiKernel.
 2. Inspect **Measured subsystem capabilities**. Each reported subsystem is `available`, `unavailable` with the owner's reason, or `unknown` if malformed or absent. Missing evidence never becomes a support claim.
 3. Open **Open detailed kernel status and next-boot selection** (`/rust/kernel`) for additional owner readings and any trusted next-boot control. Requesting next boot does not change the currently running kernel or reboot the machine.
-4. Review **Release qualification**. The protected release-gate ledger uses a Linux 7.3 qualification reference; it is not an assertion that a Linux 7.4 image has passed those gates. Use `/rust/lexios/tasks/lexios.check-kernel` for the guided checks.
+4. Review **Release qualification**. The protected release-gate ledger compares LexiKernel with the Linux reference kernel the ledger names; it is not a result of this image's Linux boot entry. Use `/rust/lexios/tasks/lexios.check-kernel` for the guided checks.
 
 ## The LexiKernel page
 

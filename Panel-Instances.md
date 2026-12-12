@@ -152,7 +152,7 @@ Open **Parameters** at `/rust/parameters` for the saved values, parameter descri
 
 To translate an existing launch command, use **Translate a launch command** → **Launch command line** → **Preview command parameters**. The preview calls `POST /api/params/from-cmdline` and displays proposed values and unrecognized flags. It **does not save** the suggestions, select a model or start service. Review them manually in **Parameters**, then explicitly save if appropriate. Operator and administrator roles may request this non-mutating preview; only administrators can save parameter changes. Command text is limited to 20,000 characters and malformed quoting is refused.
 
-**API key** is intentionally a blank password field when editing. The Panel hands the key to a native Lexi Engine in a private file named after the key, never on the command line, so previewing or planning a launch with a new key does not disturb an engine that is running with the old one (since `4431349`). Leaving it blank preserves the existing key; choosing **Remove saved API key** clears it. Do not choose both a replacement and removal. The read-only table reports only whether a key is configured; it never displays its value. Model-profile results and parameter save notices also suppress the key. Saving a named profile omits the API key entirely, so credentials stay managed with the selected instance. Readers may inspect ordinary saved values but cannot submit changes; administrators alone see the write controls.
+**API key** is intentionally a blank password field when editing. The Panel hands the key to a native Lexi Engine in a private file named after the key, never on the command line, so previewing or planning a launch with a new key does not disturb an engine that is running with the old one (since `f13f84e`). Leaving it blank preserves the existing key; choosing **Remove saved API key** clears it. Do not choose both a replacement and removal. The read-only table reports only whether a key is configured; it never displays its value. Model-profile results and parameter save notices also suppress the key. Saving a named profile omits the API key entirely, so credentials stay managed with the selected instance. Readers may inspect ordinary saved values but cannot submit changes; administrators alone see the write controls.
 
 ## Templates: select, extract, save and download
 
@@ -174,7 +174,7 @@ llama.cpp's slot save and restore, is not shown (the server marks it `offered: f
 
 A hold reduces the chance of new requests arriving mid-restart; a bounded drain gives in-flight requests time to finish. Neither step guarantees uninterrupted connections: long requests, client timeouts, failed readiness checks and unavailable replacements can still cause errors. A compatible cache handoff is optional, never assumed. The **Drain and restart without abruptly dropping requests** guide at `/rust/instances/guides/instances.drain-restart` provides the same confirmation, start and history checks.
 
-## Launch recommendations (new in `4431349`, API only)
+## Launch recommendations (new in `f13f84e`, API only)
 
 When you create a new Lexi Engine instance through the Panel API, the Panel can recommend its launch settings from the model file and the machine. Add `"launch_recommendation"` to the body of `POST /api/instance/create`:
 

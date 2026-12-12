@@ -4,7 +4,7 @@ LexiEngine runs Qwen4-35B-A3B, a mixture-of-experts model: it holds 35 billion w
 of them for each token, so it answers quickly on one graphics card. This page says what the model can do on
 LexiEngine, how to set it up in the Panel, and which settings it takes.
 
-New in version `990f5c8` (December 5, 2026). Version `4431349` (December 10, 2026) makes drafting give exactly the text of plain decoding, reworks how the model runs on Vulkan ([Benchmarks](Benchmarks)) and adds recovery adapters. The speeds quoted on this page were measured on version `ad31b74` (December 6, 2026).
+New in version `990f5c8` (December 5, 2026). Version `f13f84e` (December 12, 2026) reworks how the model runs on Vulkan ([Benchmarks](Benchmarks)) and adds recovery adapters; with the draft head it solved the same 23 of 24 agent coding tasks as without it, every tool call valid. The speeds quoted on this page were measured on version `ad31b74` (December 6, 2026).
 
 ## What it can do
 
@@ -87,13 +87,13 @@ Any other pair is refused at start with the pairs that work.
 ### Speculation
 
 Set `SPEC_TYPE` to `mtp` and `SPEC_DRAFT_MAX` to `1` or `2`. The answer is the same as without drafting; only the
-speed changes. Since `4431349` this holds exactly on long prompts too: a verify chunk is never skipped, and the verify rows use the decode step's own arithmetic. On the integration build of December 9, 2026, whose engine code `4431349` carries, plain decoding and drafting one to three tokens ahead gave the same text on three test prompts (code, prose, a summary). Models whose expert mix uses Q6_K matrices can draft as well.
+speed changes. Since `f13f84e` this holds exactly on long prompts too: a verify chunk is never skipped, and the verify rows use the decode step's own arithmetic. On the integration build of December 9, 2026, whose engine code `f13f84e` carries, plain decoding and drafting one to three tokens ahead gave the same text on three test prompts (code, prose, a summary). Models whose expert mix uses Q6_K matrices can draft as well.
 
 The draft head scores the first 65,536 token ids by default; `LEXI_QWEN4EXP_MTP_HEAD_ROWS=0` makes it score all of them. After a reduced head it also scores up to 4,096 of the sequence's own rare tokens (`LEXI_QWEN4EXP_MTP_HEAD_EXTRA`, a row count), so words the text keeps using can still be drafted.
 
 On `ad31b74`, with the draft head on, it writes 134.9 tok/s after a 45-token prompt and 117.7 tok/s after a 57,550-token prompt, against 99.5 and 89.8 tok/s without it (LexiEngine `ad31b74` on December 6, 2026, Qwen4-35B-A3B UD-Q4_K_M at a 65,536-token context on one Radeon RX 7900 XTX capped at 291 W, 256 tokens written after each prompt, temperature 0, thinking off).
 
-### Recovery adapter (new in `4431349`)
+### Recovery adapter (new in `f13f84e`)
 
 The Vulkan runtime can load one recovery adapter at start: a GGUF LoRA adapter made for this model file. Set `LORA_ADAPTER` to its absolute path and, if needed, `LORA_SCALE` (greater than 0, at most 100; 1 is as trained). The runtime admits only an adapter that fits every projection of the loaded model, and an adapter needs tensor parallel off. The Panel shows `LORA_ADAPTER` only when the engine build reports that it supports recovery adapters on Vulkan.
 

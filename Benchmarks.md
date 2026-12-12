@@ -2,7 +2,26 @@
 
 **LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the first Qwen4-35B figures of the current line, the list of version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## The current version (`4431349`, December 10, 2026)
+## The current version (`f13f84e`, December 12, 2026)
+
+**Drafting.** Measured on December 12, 2026 on the engine as shipped in `f13f84e`, with Qwen4-35B-A3B UD-IQ4_XS: 24 agent coding sessions (4 tools, up to 12 turns, 65,536-token context), once plain and once with the model's own draft head one token ahead. Both ways 23 of 24 tasks were solved and every tool call was valid against its schema (121 of 121 plain, 120 of 120 drafting); 21 of the 24 sessions were word for word the same on every turn.
+
+**Accuracy on `f13f84e`.** Measured on December 12, 2026 on the engine as shipped in the image, with the same model file, card, requests and settings as the `4431349` run below (Qwen4-35B-A3B UD-IQ4_XS, one Radeon RX 7900 XTX):
+
+| Check | LexiEngine `f13f84e` |
+|---|---:|
+| Ten facts recalled from a 57,204-token prompt | 10 of 10 |
+| Ten facts recalled from a 130,591-token prompt | 10 of 10 |
+| Ten facts recalled from a 234,993-token prompt | 10 of 10 |
+| Ten facts recalled from a 467,827-token prompt | 10 of 10 |
+| Tool calls valid against their schemas, 24 agent coding sessions, plain | 121 of 121 |
+| The same with the draft head | 120 of 120 |
+| Structured requests answered with the right tool and every value right | 90 of 90 |
+| Plain questions answered without a tool call | 10 of 10 |
+
+Recall rows: 262,144-token context (524,288 for the 467,827-token prompt) with the rotated 4-bit cache (q4_0h). Agent and structured rows: 65,536-token context, q4_1 cache.
+
+## Measured on version `4431349` (December 10, 2026)
 
 `4431349` changes how Qwen4-35B-A3B runs on Vulkan ([every change](Changes-4431349)). Measured on December 10, 2026 on `0cb62e8` on one Radeon RX 7900 XTX (Qwen4-35B-A3B UD-IQ4_XS, 65,536-token context, 3 runs a cell, medians): 158.9 tokens a second writing after a 45-token prompt and 146.1 after 57,549 tokens; 194.3 and 176.7 with the model's own draft head; reading a prompt at 2,426 to 2,452 tokens a second. `ad31b74`, measured again the same day on this file, wrote 19.2 to 19.6 and read 701 to 757 tokens a second. This table uses the UD-IQ4_XS file of the model. It is not comparable with the table published for `ad31b74`, which used UD-Q4_K_M; `ad31b74` was measured again here, on the same UD-IQ4_XS file, the same day. The figures were measured on `0cb62e8`; `4431349` differs from it only in how prompts are read for models wider than 2,048 values, which this model is not. Measured again on `4431349` the same day, the Qwen4-35B-A3B figures are within 2% of those of `0cb62e8`: 158.7 and 145.8 tokens a second writing, 193.4 and 174.4 with the draft head, 2,423 to 2,457 reading. Qwen3.8 Flash-Next (94 GB, on the same 24 GB card, 262,144-token context) was measured on `4431349` on December 10, 2026: the first token came 26.2, 43.0 and 80.9 seconds after prompts of 16k, 32k and 64k tokens (`ad31b74`, measured on another day, December 6: 36.3, 70.1 and 136.4 seconds), and it read those prompts at 610, 744 and 791 tokens a second (441, 456 and 469). With drafting on both engines at depth 1 on `4431349`, LexiEngine wrote 174.4 to 193.4 tokens a second and llama.cpp b13132, with its own draft mode, 100.2 to 110.9. At long context on `4431349`, with a 4-bit cache of the same size on both engines (rotated q4_0h on LexiEngine, q4_0 on llama.cpp) and one run a cell: after a 250,348-token prompt LexiEngine gave the first token in 130.1 seconds and wrote 122.9 tokens a second, llama.cpp b13132 429.0 seconds and 67.9; after 129,877 tokens, 64.2 seconds and 133.2 against 164.6 and 78.4; after 503,973 tokens at a 524,288-token context LexiEngine gave the first token in 287.6 seconds and wrote 102.0 tokens a second.
 

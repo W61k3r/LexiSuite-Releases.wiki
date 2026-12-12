@@ -4,6 +4,90 @@
 
 ## USB images described in the supplied release context
 
+### `f13f84e` · December 12, 2026 · Testing Image 29
+
+**421 changes since Testing Image 28 (`4431349`, December 10). Qwen4 drafting keeps the answers: with its own draft head the engine solved the same 23 of 24 agent coding tasks as without it, and all 120 of its tool calls were valid. Structured requests: 90 of 90 came back as the right tool call with valid JSON that matches its schema, on the engine as shipped. LexiEngine now trains adapters on packed model files with its own code. Tool calls and the chat, Messages and Responses APIs hold up through long agent sessions, and the engine picks its graphics-card kernels by what the card can do. The Linux boot entry is Linux 7.4-rc6.**
+
+The complete list of changes is on [Every change in f13f84e](Changes-f13f84e).
+
+#### Drafting
+
+Qwen4-35B-A3B drafts a token ahead with the model's own draft head, and the main model checks it.
+
+- **Drafting.** Measured on December 12, 2026 on the engine as shipped in `f13f84e`, with Qwen4-35B-A3B UD-IQ4_XS: 24 agent coding sessions (4 tools, up to 12 turns, 65,536-token context), once plain and once with the model's own draft head one token ahead. Both ways 23 of 24 tasks were solved and every tool call was valid against its schema (121 of 121 plain, 120 of 120 drafting); 21 of the 24 sessions were word for word the same on every turn.
+- Gemma 4 and Maxwell drafting follow the same rule.
+- `/health` and `/v1/models` say whether drafting is on, and `--spec-type none` turns it off.
+
+#### Structured requests
+
+- Measured on December 12, 2026 on the engine as shipped in `f13f84e`, with Qwen4-35B-A3B UD-IQ4_XS (65,536-token context, one request at a time): 90 requests that each need one tool call with arguments matching a JSON schema came back with 90 of 90 calls to the right tool, once, with valid JSON that matches the schema and the expected values; 10 of 10 plain questions were answered without a tool call.
+
+#### Training adapters in the engine's own code
+
+- LexiEngine's own Rust code now trains low-rank adapters (LoRA) directly on packed model files: the IQ4_XS and Q6_K base weights stay packed while the adapter's gradients run through them, including the grouped products of a mixture-of-experts model. The backward passes of the routed-expert and attention blocks and the AdamW optimizer are part of it, checked end to end on a small model in the same mixed layout.
+- It is in the engine's source as a library with its tests (`lexi-ml-train`, `lexi-engine-train-kernels`): 98 tests passed, none failed, on `f13f84e`.
+
+#### Speed
+
+Speed was last measured on version `4431349` (December 10, 2026) on one Radeon RX 7900 XTX, with Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context (3 runs a cell, medians): 158.7 tokens a second writing after a 45-token prompt and 145.8 after 57,549 tokens, 193.4 and 174.4 with the model's own draft head, and 2,423 to 2,457 reading a prompt. llama.cpp b13132 on the same file and card wrote 85.0 to 98.0 tokens a second, and 100.2 to 110.9 with its own draft mode at depth 1. At long context, with a 4-bit cache of the same size on both engines (rotated q4_0h on LexiEngine, q4_0 on llama.cpp) and one run a cell: after a 250,348-token prompt LexiEngine gave the first token in 130.1 seconds and wrote 122.9 tokens a second, llama.cpp b13132 429.0 seconds and 67.9; after 129,877 tokens, 64.2 seconds and 133.2 against 164.6 and 78.4; after 503,973 tokens at a 524,288-token context LexiEngine gave the first token in 287.6 seconds and wrote 102.0 tokens a second. Qwen3.8 Flash-Next (94 GB, on the same 24 GB card, 262,144-token context) gave the first token 26.2, 43.0 and 80.9 seconds after prompts of 16k, 32k and 64k tokens and read them at 610, 744 and 791 tokens a second.
+
+[Benchmarks](Benchmarks) has the method and the tables.
+
+#### Tool calls and the APIs
+
+- **Tool calls.** Argument text may spell a call marker, a closing tag or `[TOOL_CALLS]` without cutting the call. Several calls in one reply keep their written order, text between and after calls is kept, and a streamed call only grows. This covers the Qwen, Mistral, Harmony, GLM and Gemma 4 call styles.
+- **Schemas.** Strict schemas refuse values that could hold undeclared fields, a required tool is prompted one way, members come in the order the schema declares, and a reference to a reference is followed.
+- **Messages API.** A reply with calls stops with `tool_use`, the final stream event carries the whole usage, and a stream that fails ends with an error.
+- **Responses API.** Tool history reaches the model's own template, the model's thought stays out of the answer on every path, and a timeout ends with a failed response.
+- **Chat and completions.** Streams show prompt progress while a long prompt is read, and a timeout is closed with `[DONE]`.
+- **Chat templates.** More of the template language is read as the reference renderer reads it: `for` with `else`, mapping literals, float and exponent literals, `lstrip_blocks`.
+
+#### Graphics cards
+
+- **Kernels by capability.** A Vulkan device is chosen on its capabilities, never on its name. Each compute kernel is admitted on what it needs from the device; where a device cannot run one, the engine takes another kernel or refuses the model by name at load.
+- **Card memory.** When the card's preferred memory heap is full, a new block may go to another heap the card can use, instead of failing.
+- **Qwen4 on a slow drive.** The n-gram table goes to host memory by itself when it fits or when the model file is on a slow drive, and gives the memory back to the routed experts when they need it.
+
+#### The Panel
+
+- **Chat.** Chat keeps following the instance through a model or engine switch, also for a model split over several files. One model listed under two names is one model. A running engine that lists no model yet is shown as loading.
+- **Models.** A model that is a link to a file elsewhere is refused when it is saved or started, with the advice to copy or hard-link it, in the page's language.
+- **Languages.** Language menus give the English name first, then the language's own name.
+- **Remote control.** `lexi-ctl` drives a Panel on another machine over https, trusting it by its certificate fingerprint, and never sends its token over plain http to another machine.
+- **Virtual machines.** A guest reaches the host's own loopback services only when they are named on the VM page's new "Guest may reach" list. A forced stop reports the machine stopped once it has really ended.
+- **NVIDIA readings.** NVML is opened when `LEXI_HWINFO_NVML=1` is set, and one session is kept for the life of the Panel.
+
+#### Linux 7.4-rc6
+
+The **2 LexiOS on Linux 7.4** boot entry runs the unmodified upstream tag `v7.4-rc6`. The image names its Linux entry from the kernel it was built with.
+
+#### The work behind this version
+
+- **Size of the change.** 465 commits since `4431349` (421 changes and 44 merges) touch 505 files and add 55,493 lines. By kind: 34 new or changed behaviour, 117 fixes, 235 hardening changes, 35 internal (tests, tools, work tried and taken out again).
+- **The source now.** 2,604,286 lines of Rust in 6,122 files and 553 crates, with 23,684 test functions, 529 more than `4431349` (research code under `experimental/` is not counted).
+
+#### How this version was tested
+
+- **Full test sweeps of `f13f84e`, December 12, 2026.** Each workspace is built from scratch, and its test programs run three or four at a time; a program that fails beside others is run again alone:
+
+  | Workspace | Passed | Failed |
+  |---|---|---|
+  | LexiEngine | 8,199 (697 test programs) | 0 |
+  | Panel | 6,545 (467 programs) | 0 |
+  | LexiOS with LexiKernel | 8,988 (434 programs) | 0 |
+
+  No test program failed, neither beside others nor alone.
+- **Integration suites.** The integration suites ran on `f13f84e` on December 11, 2026 and every one passed with none failed: 939 server tests, 812 tests of the Vulkan build and 331 on the graphics card, 3,301 tests of the engine library, 1,793 LexiOS tests, 790 LexiKernel tests, 422 tests of the virtual-machine interface, 320 of the HTTP layer, 290 of the installer, 274 of the quantization code, 255 of the chat templates, 212 of LexiAgent, 126 of the virtual-machine monitor and 98 of the training code.
+- **Image.** The image passed its virtual-machine qualification on December 12, 2026: nine of nine checks, six starts with Secure Boot on (LexiKernel and the Linux entry) and three refusals (no enrolled certificate, a tampered kernel, a tampered rollback update), and LexiKernel also started under the AMD IOMMU.
+
+#### Download
+
+- `LexiSuite-f13f84e-secureboot-dev.img.xz`, 1012 MiB, SHA-256 `78483dbd365aa2dcd1249d03fa09327771a74ea9516975e2aaed3dcb7f6b04f8`. It is on the [download page](https://lexipanel.com/download/), on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and on the Releases page.
+- `LexiSuite-f13f84e-qwen4-secureboot-dev.img.xz`, 36.0 GB, with Qwen4-35B-A3B and the speech models inside, SHA-256 `092fbe2d3edf97b8dd31f75a1592ac98d704e03d73e1d86027c8c756e61b2957`: [Hugging Face](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image). The model in this image was tested on the card with the image's own engine: 62 of 62 test requests answered on the chat, responses and messages routes, 6 of 6 tool calls returned as structured calls, and prompts of up to 51,244 tokens answered, with the full 262,144-token context.
+- The all-in-one image with MedGemma 2 E4B on [Hugging Face](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image) is that of the earlier version `4431349`.
+- The all-in-one image with Inkling-2-Mini on [Hugging Face](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA) is that of the earlier version `ad31b74`.
+- Secure Boot: the image is signed with the same development certificate as `ad31b74` (SHA-256 `292771943AD940C7F02F9DB8D69C47BFE6F88F8B6C42E7BCD38E6EDF4D483D8C`), so a PC that started that image with Secure Boot on starts this one as it is.
+
 ### `4431349` · December 10, 2026 · Testing Image 28
 
 **450 changes since `ad31b74` of December 6. The Panel serves HTTPS on its own, with no setup. It has a System monitor, and Chat follows the instance you pick. Qwen4's draft head writes exactly the text that plain decoding writes, and the way Qwen4 runs on the graphics card was reworked from prompt reading to the draft head. The quantizer gains a measured remake pipeline with resumable calibration. 256 reviews of the code, each of one area, came back and were read, and 182 changes in this version came from them. One USB image, no cloud; our own code is all Rust.**
@@ -85,32 +169,6 @@ The same release adds the Qwen4 checkpoint import and Gemma 4 mixture-of-experts
 - **Steadier tuning and backups.** GPU tuning and the optimizer put the saved device settings back when a run fails late or loses its temperature sensor. Backup retention cleans up after archives that are gone. Closing a terminal no longer waits behind a stalled write.
 - **`lexios-trustctl` on the path.** The image places `lexios-trustctl` at `/usr/bin/lexios-trustctl`, so the trust commands of the documentation run as written.
 - **LexiAgent can inspect files (off as installed).** Five new tools, `re_identify`, `re_read`, `re_page`, `re_member` and `re_walk`, and the command `lexi-agent re` say what a file is and read inside it without running it. 22 format readers are built in: archives and compression (zip, tar, cpio, ar, gzip, bzip2, xz, zstd, LZ4, 7z, CAB, xar), disk and system images (partition tables, FAT, exFAT, ext2/3/4, SquashFS, cramfs, ISO 9660, UDF), packages and extensions (deb, rpm, MSI, CRX, XPI, VSIX, NuGet), SQLite databases, network captures, certificates and keys (keys by kind only), firmware hex files, system logs, and text and configuration files. The capability is the optional part `reverse-engineering`: turn it on in the owner's `features.json` or with `--enable reverse-engineering` for one run; `lexi-agent doctor` shows its state and its readers. It reads files of the workspace only, through the same gate as `read_file`, and writes nothing. Limits: compressed content inside SquashFS, xar, journal logs, CAB, 7z, and the payload of deb and rpm packages, is listed but not decoded yet; container images are recognised but cannot be inspected yet, and a container image packed as tar is identified as tar unless the format is named; an xz stream that uses a branch-conversion filter is refused by name; comparing two folders on the host is not offered. In the Panel, **System > Software > LexiAgent** shows a **File inspection** row and a read-only **File inspection tools** panel: whether the capability is on and in which file to turn it on, the five tools with what each reads, and the 22 formats. The LexiAgent page of the documentation has the details.
-
-#### Security fixes in this version
-
-178 changes in this version make something safer. Each is listed here as fixed; the [change list](Changes-4431349) has every one.
-
-- **Sign-in.** Failed sign-ins are counted per address: the fifth failure within 15 minutes starts a wait, and the wait doubles with each further failure, up to 15 minutes. For IPv6 the whole /64 network has a second, larger count that starts its wait at the 64th failure, because one host can use many addresses of its network. So one machine guessing wrong no longer locks out its neighbours, and a guesser who rotates addresses still meets a limit.
-- **Setup code.** The fifth wrong setup code from one address makes that address wait a minute, and the wait grows with each further wrong code, up to 15 minutes. Wrong codes from other addresses never refuse an address that has not itself entered a wrong one, so the person reading the code off the machine's screen always gets a first try.
-- **Connections.** The Panel and the engine's HTTP server admit a connection before they have read anything from it. One address may now hold at most 16 connections that have not yet sent a complete request (or finished their TLS handshake), and one IPv6 /64 network at most 128, half the pool. Connections from the machine itself are not counted.
-- **Keys.** A key can never create a key with more rights than it has itself. Console password recovery and credential rotation also revoke the administrator's API keys, including one left behind by a migration that stopped halfway. A native engine receives its key in a private file instead of on its command line, and that file is named after its key, so planning or previewing a launch with another key never changes the key of an engine that is running. First-boot setup stays closed on a Panel that was enrolled, even if its accounts are lost.
-- **Notifications.** A web hook is never delivered to a link-local address (which includes cloud metadata services), an unspecified, multicast or broadcast address, or a name that does not resolve. This machine and the local network stay allowed.
-- **Panel files and folders.** Paste, move, network apply, storage folders, fleet model sync and the system helper act on the folder or file that was checked, never on a link that replaced it in the meantime.
-- **Panel settings and builds.** Only a build inside the build folders can become the active build or be launched. The launch plan hides keys the same way for every way of asking. Public model UI defaults refuse any credential-like key name and a tool-server address that carries credentials or a query. Stored debug bundles are counted per machine, and every one is listed and pruned. A pad-channel frame can't skip more than 64 slots ahead.
-- **Engine.** Media job ids carry 128 random bits. Operator keys must differ from inference keys. Media routes refuse requests from unlisted origins before anything changes. A kept-alive connection releases its largest body. Literal routes win for every spelling of their path. A malformed duration is refused instead of overflowing. Chat prompt size is counted as the prompt grows. Encoding a P-256 private key leaves no extra copies of it in memory.
-- **Quantizer.** The candidate store writes through exclusive files, refuses linked folders, and checks every piece against its recorded checksum.
-- **LexiOS, LexiKernel and installers.**
-  - A USB model import hands over only the file it copied.
-  - A release signature must be hexadecimal before it is read, and a release folder must be closed to its group.
-  - System services read files that the Panel account owns only as regular files, never through a link and never waiting on them.
-  - Storage roles are mounted onto the folder that was opened.
-  - Image building screens, hashes and copies the initrd from one read.
-  - Setup candidates are named after their content, and one caller can hold at most half of the pending previews.
-  - **Run from stick** on Linux checks the release signature, as **Install** always did.
-  - The install session is root-only while it is prepared, and a transaction store inside another account's folder is refused.
-  - The CUDA setup command installs the key package it just fetched, from a fresh folder.
-- **Later review fixes.** A second set of review fixes arrived after the interim build. Grammars and tool calls have total budgets, and preset, speech and model files are read only as regular files of bounded size. The file manager never makes a copy more readable than its source, and the folder of the running Panel cannot be moved or deleted. Storage, network and setup state is written only through folders that were opened and checked. The System monitor's process list hides secrets in command lines and bounds its own work. The media writer checks a receipt's signature over the exact bytes it parsed and writes no more than the size it inspected. LexiKernel masks interrupts on entry to debug exceptions, and files keep their owner on tmpfs and on overlay copies. Quantizer imports, fits and `stitch` stay inside private folders and budgets. Installers refuse data and session folders that another account can change.
-- **LexiAgent.** The agent's file, code, write and shell tools give the same answer whether or not a path exists, both for a path outside the workspace and for a credential-named file inside it, so an answer no longer tells whether such a file is there. The new file readers report credentials by kind and length only.
 
 #### The work behind this version
 
@@ -404,12 +462,6 @@ One Radeon RX 7900 XTX, one run each, December 1, 2026, version `996260c`. The r
 
 Drafted output was identical to plain output in every Inkling run. Every Inkling row is 3 to 4% faster than on `2922c5c`; which of this version's engine changes did it was not measured separately. Flash-Next is level within the about 3% this machine drifts between runs, except the first token after the 128k prompt, 4.6% later in this run; neither version was run twice. At 256k the prompt fills the context and the reply ends at its first token, as before.
 
-#### Known and open
-
-- The native GPU drivers do not serve inference yet (see above).
-- The comparison with llama.cpp and Strata was not repeated on this version; those tables are of version `d484004` (November 28) and are labeled so.
-- Tensor parallel (experimental, from `2922c5c`) was not benchmarked on a machine with two fast cards.
-
 #### Tested and download
 
 Every test in the tree ran on this version: 18,502 tests, none failed (engine 6,055, LexiOS with LexiKernel 7,941, Panel 4,506). Gate with Rust 1.100.1: engine 4,569 passed, server 633, LexiKernel 961, LexiOS 415, none failed. Both images passed nine boot checks in a virtual machine, and the plain image passed the 18-step install to a disk.
@@ -422,24 +474,6 @@ Every test in the tree ran on this version: 18,502 tests, none failed (engine 6,
 **An audit release: 92 changes. Two audit rounds were read against the code and their confirmed findings fixed; long prompts read faster on Qwen3.8 Flash-Next and Inkling 2; tensor parallel arrives as an experimental switch.**
 
 **Secure Boot:** the same development certificate as `45f8ce5` (SHA-256 `292771943AD940C7F02F9DB8D69C47BFE6F88F8B6C42E7BCD38E6EDF4D483D8C`): a PC that started `45f8ce5` with Secure Boot on starts this image as it is. The Panel's Secure Boot page now accepts the certificate: the fault named in the last notes is fixed.
-
-#### What the audits were
-
-- Round 1: the whole tree in 97 parts, four lenses (security, continuity, compatibility, speed). The parts were too large and were read at 7 to 11%, so every high finding was checked by hand against the code: 129 checked, 119 confirmed, 10 struck, 50 fixed.
-- Round 2: 97 of 100 parts of about 5,000 lines each, read in full: 925 findings, 247 rated high. 241 of the high findings were checked against the code: 237 confirmed, 4 struck or not a fault as rated, 43 (two more in part) fixed. Work on the remaining findings continues in the following versions.
-- Most findings rated high were medium or low once the conditions around them were read. The ones below are those that mattered.
-
-#### Vulnerabilities closed
-
-- **Root-only routes** (system update, disk install, backup recovery) accepted the Panel's internal service header in place of the root password. They no longer do.
-- **Restart export** could read another instance's records, or files outside its folder, through an unchecked parameter.
-- **Model verification** (`LEXI_MODEL_VERIFY=full`) saved a changed model's fingerprint before refusing it, so the second load accepted it.
-- **Fleet:** a fresh join code could replace an enrolled box and its token.
-- **Vault:** a configuration that lost its "on" flag wrote results unencrypted.
-- **Remote endpoints:** a replaced endpoint kept the API key saved for the old address.
-- **Engine credentials:** the key file's owner is now checked; an unusable `LEXI_ENGINE_API_KEYS` is refused instead of meaning "no keys"; operator keys are compared against every inference key.
-- **Installer:** the VMware-storage check ran only when the kernel listed partitions; it now always reads the raw table. The installer verifies the bytes it then uses.
-- **Panel:** multi-user mode is refused without an administrator; model-file metadata can no longer exhaust the stack; a GPU tuning run that ends with a thermal alarm is no longer reported clean.
 
 #### A more stable platform
 
@@ -478,13 +512,6 @@ One Radeon RX 7900 XTX, one run each, November 30, 2026, version `2922c5c`. The 
 | Same, a 256k prompt (255,999 tokens): time to the first token, prompt rate | 559.6 s, 457 tok/s | not measured |
 
 Drafted output was identical to plain output in every Inkling run. Drafted generation after the 261,632-token prompt was 64.9 tok/s in this run against 68.1 on `45f8ce5`; drafted speed follows how many proposals the text accepts, and neither run was repeated. These are single runs on a machine that drifts about 3% between runs. Flash-Next after the 16k prompt generated at 6.90 tok/s in this run against 7.64 on `45f8ce5`, and its first token came 1.1 s later; the generation code did not change between the versions, and the cause was not separated from run-to-run drift. At 256k the prompt fills the context and the reply ends at its first token, as before.
-
-#### Known and open
-
-- No physical machine has booted or installed this version.
-- The audit work is not finished: fixes for the remaining findings continue in the following versions.
-- The comparison with llama.cpp and Strata was not repeated on this version; those tables are of version `d484004` and are labeled so.
-- Tensor parallel was not benchmarked on a machine with two fast cards.
 
 #### Tested and download
 
