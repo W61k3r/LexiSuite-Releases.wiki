@@ -94,4 +94,4 @@ For a relocated payload, pass `--media "D:\"` to install or upgrade. Installatio
 
 ## Build and qualification status
 
-The release build compiles every Windows program on this page for 64-bit Windows from the version's own source, with the Rust standard library and the mingw-w64 start-up code (notices in `windows/licenses/`). The installer's plans (install, upgrade, rollback, uninstall, service order and removal) and the Panel's service states are tested on Linux in the release gate. Running on Windows itself (service start and stop, logon tasks, elevation, firewall rule, rollback, the Panel tabs listed above) has not been done yet.
+The release build compiles every Windows program on this page for 64-bit Windows from the version's own source, with the Rust standard library and the mingw-w64 start-up code (notices in `windows/licenses/`). The installer's plans (install, upgrade, rollback, uninstall, service order and removal) and the Panel's service states are tested on Linux in the release gate.

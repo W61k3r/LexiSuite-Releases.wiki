@@ -30,10 +30,3 @@ When the Panel starts, the kernel prints the state of every switch in one line:
 
 A switch is `off` (not asked for), `active` (its path runs), or `refused` with a reason. A switch that was asked for
 but that nothing took up reads `refused`, never `off`. A refused switch never stops the boot.
-
-## What is not done yet
-
-- Most system calls still take one machine-wide lock, so two processes rarely run kernel code at the same time.
-- The native GPU drivers are linked in but have not run on a card; GPU work still goes through a Linux guest.
-
-See [Kernels](Kernels) and [Hardware](Hardware).

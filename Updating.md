@@ -27,7 +27,7 @@ The new inactive-ESP path is opt-in and requires additional provisioning:
 
 ## Windows, macOS and ordinary Linux
 
-The portable `LEXISUITE` FAT volume's native installers are separate from the privileged LexiOS A/B updater. Updating the Panel/Engine applications on those host operating systems must preserve their data and their installed service manager; it must not try to write the machine's ESP using LexiOS slot commands. The Windows/macOS source-port contract and its validation are not implemented and tested yet. Plain-Linux release-pointer updates retain their existing independently validated backup and health-reconciliation path.
+The portable `LEXISUITE` FAT volume's native installers are separate from the privileged LexiOS A/B updater. Updating the Panel/Engine applications on those host operating systems must preserve their data and their installed service manager; it must not try to write the machine's ESP using LexiOS slot commands. Plain-Linux release-pointer updates retain their existing independently validated backup and health-reconciliation path.
 
 ## Diagnosing a refused update
 

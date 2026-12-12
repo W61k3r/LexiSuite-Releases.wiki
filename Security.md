@@ -76,7 +76,6 @@ On version `3a376f8`, **321 of 389** crate roots forbid `unsafe` and another **9
 
 - The release key is a **development key**. VM Secure Boot and tamper refusals passed; booting this exact secure image on a physical Secure Boot PC has **not** yet been demonstrated.
 - First-boot enrollment from another machine requires the setup code from the machine's screen; a browser on the machine itself does not. Finish setup on a trusted LAN before further operation.
-- Native LexiKernel GPU operation is **unproven**: its RDNA3 and Turing drivers are in bring-up and run no shader (see [Hardware](Hardware)).
 - TLS support in the native runtime intentionally refuses older-than-1.2 TLS, TLS 1.2 without extended master secret, client certificates and encrypted private keys. These refusals are limits, not interchangeable authentication modes.
 - The source is proprietary; the license permits running LexiSuite, not redistributing or modifying its source. See [License](License).
 
