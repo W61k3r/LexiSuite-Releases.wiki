@@ -107,16 +107,16 @@ The Vulkan runtime can load one recovery adapter at start: a GGUF LoRA adapter m
 - **Fit** makes a smaller model file with the suite's own quantizer and plans it against the card. See
   [Fit Lab](Panel-Fit-Lab).
 
-Speed on version `d85535a` (LexiEngine `d85535a` on December 14, 2026; Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context on one Radeon RX 7900 XTX capped at 291 W, 256 tokens written after each prompt, medians of 3 runs; LexiEngine drafts one token ahead with the model's draft head):
+Speed on version `d85535a` (LexiEngine `d85535a` on December 14, 2026; llama.cpp b13335, the newest release on December 15, 2026; Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context on one Radeon RX 7900 XTX capped at 291 W, the same file on each, 256 tokens written after each prompt, medians of 3 runs; LexiEngine and llama.cpp draft one token ahead with the model's draft head):
 
-| What | LexiEngine, drafting | plain |
-|---|---:|---:|
-| Writes after a 45-token prompt | 198.7 tok/s | 162.7 tok/s |
-| Writes after a 3,659-token prompt | 189.4 tok/s | 155.0 tok/s |
-| Writes after a 14,339-token prompt | 188.3 tok/s | 151.5 tok/s |
-| Writes after a 57,549-token prompt | 181.1 tok/s | 145.7 tok/s |
+| What | LexiEngine, drafting | plain | llama.cpp b13335, drafting | plain |
+|---|---:|---:|---:|---:|
+| Writes after a 45-token prompt | **198.7 tok/s** | **162.7 tok/s** | 115.9 tok/s | 101.8 tok/s |
+| Writes after a 3,659-token prompt | **189.4 tok/s** | **155.0 tok/s** | 114.6 tok/s | 100.6 tok/s |
+| Writes after a 14,339-token prompt | **188.3 tok/s** | **151.5 tok/s** | 112.0 tok/s | 98.5 tok/s |
+| Writes after a 57,549-token prompt | **181.1 tok/s** | **145.7 tok/s** | 103.6 tok/s | 91.7 tok/s |
 
-LexiEngine `d85535a` reads prompts of 3,659, 14,339 and 57,549 tokens at 2,783, 2,851 and 2,796 tok/s.
+LexiEngine `d85535a` reads prompts of 3,659, 14,339 and 57,549 tokens at 2,783, 2,851 and 2,796 tok/s (llama.cpp b13335: 2,561, 2,726 and 2,527).
 
 At a 262,144-token context with a 4-bit cache on each, after a 250,348-token prompt and drafting on each, LexiEngine writes 150.0 tok/s against 88.0 on llama.cpp b13335; the first token comes after 115.1 s on LexiEngine and 115.2 s on llama.cpp (December 15, 2026, one after another). All results are on [Benchmarks](Benchmarks).
 
