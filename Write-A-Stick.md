@@ -1,6 +1,6 @@
 # Write a LexiSuite stick
 
-> **Status, 12/12/2026 (image `f13f84e`): the Linux and Windows writers are on the image.** `linux/lexisuite-flash` and `windows/lexisuite-flash.exe` are on the `LEXISUITE` volume.
+> **Status, 12/14/2026 (image `d85535a`): the Linux and Windows writers are on the image.** `linux/lexisuite-flash` and `windows/lexisuite-flash.exe` are on the `LEXISUITE` volume.
 
 `lexisuite-flash` is the command-line image writer distributed on the `LEXISUITE` volume. It checks a downloaded image, lists eligible USB disks, asks for a typed confirmation, writes the image, and reads it back to check its SHA-256 digest. **The selected USB disk will be erased.**
 

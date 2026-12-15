@@ -1,5 +1,61 @@
 # Release notes
 
+## `d85535a` · December 14, 2026 · Testing Image 30
+
+**446 changes since Testing Image 29 (`f13f84e`, December 12), the largest release so far: 464,015 more lines of Rust and 207 new crates. A second edition, LexiSuite Developer, carries a complete offline Rust development kit. LexiAgent gains an agent swarm, Knowledge and Tables. Fit and abliteration take a model of any precision. Qwen4 reads long prompts 10 to 16% faster, with the same answers.**
+
+The complete list of changes is on [Every change in d85535a](Changes-d85535a).
+
+#### LexiSuite Developer
+
+- A second image of the same version with a development kit on board: a Rust toolchain, an offline crate store and the `lexi-dev` tools, 30 command families to build, test, format, lint, search, edit, document, benchmark and version Rust projects on the machine itself, with no network.
+- Turn it on in the Panel under LexiAgent; the Terminal and LexiAgent then use it in your own project folders.
+- The kit is written in LexiSuite's own Rust: 341,576 lines, including its own version control, HTTP client, regular expressions, linker planning and image tools.
+
+#### Agent swarm
+
+- One lead agent splits a task among workers that run on the same engine, checks their results, retries or gives up by rule, cancels branches and records every decision.
+- The Swarm page shows each run as it goes and can cancel it.
+
+#### Knowledge, Tables, Skills and Prompts
+
+- **Knowledge.** LexiAgent searches your documents and answers with the passages it used.
+- **Tables.** Questions about a CSV file in the workspace are answered exactly, by computing them, not by guessing from the text.
+- **Skills and Prompts.** Pages to see, edit and test the agent's skills and prompts, a prompt builder, and a course on writing prompts.
+
+#### Fit and abliteration from any precision
+
+- A model of any precision can be the source of Fit and of abliteration. Below full precision the Panel says what that means for the result, an 8-bit source a note and a lower one a caution, and goes on.
+
+#### Memory and models
+
+- Switching the main model uses the engine's own memory plan, so a model is admitted at the context it can really hold: Qwen4-35B at a 262,144-token context on a 24 GB card.
+- Chat answers straight after a model switch.
+- Adapter training on the graphics card (Vulkan) is in the images.
+
+#### Speed
+
+Qwen4-35B-A3B on one Radeon RX 7900 XTX reads prompts 10 to 16% faster than on `f13f84e`: 2,151 tok/s on a 250,348-token prompt (1,947 before), first token after 503,973 tokens in 261.2 s (291.5 before). Writing is the same. [Benchmarks](Benchmarks) has the method.
+
+#### Tested
+
+446 changes since `f13f84e`. 3,075,060 lines of Rust in 761 crates. 25,915 tests passed on this version, none failed:
+
+| Workspace | Passed | Failed |
+|---|---|---|
+| LexiEngine | 9,688 | 0 |
+| Panel | 7,205 | 0 |
+| LexiOS with LexiKernel | 9,022 | 0 |
+
+The image passed all nine boot checks, Secure Boot included.
+
+#### Download
+
+- `LexiSuite-d85535a-secureboot-dev.img.xz`, 1,024 MiB, SHA-256 `172830ecaf22fbffbd5831403384f5569997dabbabfd132633decbd0dc90625d`.
+- `LexiSuite-d85535a-developer.img.xz` (LexiSuite Developer), 1,369 MiB, SHA-256 `b68cfa3e7f014eef4ee5c190ee575e1a848361a10a65109d93b4d8f0365ca367`.
+- Both are on the [download page](https://lexipanel.com/download/) and on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite).
+- Secure Boot: the images are signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
+
 ## `f13f84e` · December 12, 2026 · Testing Image 29
 
 **421 changes since Testing Image 28 (`4431349`, December 10). Qwen4 drafting keeps the answers: with its own draft head the engine writes the same text as without it, and all 120 of its tool calls were valid. Structured requests: 90 of 90 came back as the right tool call with valid JSON that matches its schema, on the engine as shipped. LexiEngine now trains adapters on packed model files with its own code. Tool calls and the chat, Messages and Responses APIs hold up through long agent sessions, and the engine picks its graphics-card kernels by what the card can do. The Linux boot entry is Linux 7.4-rc6.**

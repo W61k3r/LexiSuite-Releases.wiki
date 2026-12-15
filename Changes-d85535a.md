@@ -1,0 +1,477 @@
+# Every change in `d85535a`
+
+This page lists every change between the published version `f13f84e` (Testing Image 29, December 12, 2026) and `d85535a` (Testing Image 30, December 14, 2026): 446 changes in 5,624 files, 553,407 lines added. The summary is in the [release notes](Release-Notes).
+
+| Product | Changes |
+|---|---:|
+| LexiEngine | 55 |
+| LexiAgent | 124 |
+| LexiPanel | 22 |
+| Training | 31 |
+| LexiOS | 2 |
+| LexiSuite Developer kit | 212 |
+| **All** | **446** |
+
+## LexiEngine (55)
+
+- GPU image carries the static Engine for the processors and the Vulkan Engine for the card. `5c7136692`
+- Image build carries LexiKernel (GPU), key 3, through its normal path. `f042ed091`
+- Qwen4 Vulkan: serve adapter terms beside the packed matrices. `44d2fa174`
+- cpu-kernels: build the x86 kernel entry points on every architecture. `07832f495`
+- Qwen4 Vulkan: change the served adapter between requests. `b59ec9125`
+- Qwen4 reference: adapter terms on routed experts, opt-in. `618c9cef4`
+- Engine: a checked cache of compiled shaders, so the engine builds without a shader compiler. `26f8fb358`
+- lexi-dev: build the engine with shaders from the carried, checked cache. `fe1881cd8`
+- Shader cache: stricter reading of options, files and includes after an outside review. `23f9dc394`
+- lexial-core: language v0.2 (typed values, constant pool, signature, fuel by work, canonical digest). `66c917650`
+- lexial-core: semantic object envelope, codec manifest and registry. `d033b7d04`
+- lexial-core: tool-call envelope, strict JSON, and the records as version-2 objects. `8b2e582a2`
+- lexial-core: inspection text, trace, diff and execution receipts. `093ecdaa3`
+- Qwen4 Vulkan: tile choice test builds the matrix with its add-on field. `a9d2cc546`
+- Engine: /v1/adapters lists the adapter given at start, loaded adapters and the files waiting in the adapter folder. `f1f0364da`
+- Prompt tiles: four tokens' sums side by side in the scalar tile kernels. `1ae158172`
+- Grouped experts: four pairs' sums side by side in the scalar-input gate+up and down kernels. `917406694`
+- Engine: tool requests are rendered in the reference template form by default. `edc6c0184`
+- Engine: the library default renders tool requests in the reference form too. `e43a7a33d`
+- Engine tests: the Qwen4 tool block comment names the form it is rendered in. `db6b9313c`
+- Engine: a Qwen4 adapter loaded on the card while serving takes its draft-block terms. `75807a28a`
+- Engine example: the Qwen4 adapter swap check loads the model once per process. `00fc02dd9`
+- Qwen4 runner: history check, a reply against what was served before it. `8f1fab160`
+- Qwen4 Vulkan: a prompt continued from the cache gives the bits of a fresh read. `b288e9b62`
+- Engine test: a lead splits a task among five workers on the real router, with a retry and a cancel. `0b54398fa`
+- Engine lock: the lead crate depends on the shared types only. `794404ddb`
+- Add the SPIR-V binary reader, writer, disassembler and builder. `099e94f1a`
+- Prompt tiles: 64 tokens a workgroup for large Q8_0 matrices (opt-in). `515a56f48`
+- Prompt tiles: 64 tokens a workgroup for large Q8_0 matrices by default. `0fd2c279c`
+- Prompt tiles: each switch keeps its own description. `70dd3ddf1`
+- Add a SPIR-V validator for a narrow compute profile. `905634199`
+- Add the GLSL preprocessor. `c2ae87523`
+- Add a first GLSL parser and type checker for compute shaders. `4af971baa`
+- Add SPIR-V code generation from a typed compute tree. `53d22263b`
+- Add SPIR-V optimization passes for a small compute language. `e0005bbac`
+- Add a SPIR-V reference interpreter for compute shaders. `d11cc1771`
+- Add the lexi-glslc shader compiler driver. `6eef3d139`
+- Join lexi-glslc to the shader preprocessor, parser and SPIR-V stages. `da49a1534`
+- Add shader interface reflection and a binding checker. `f4eff4480`
+- Qwen4 Vulkan load plan: set aside each served sequence's state. `21de4f221`
+- Qwen4 Vulkan: serve several sequences, each with its own state. `01489c228`
+- Generation slots: waiting requests are served in the order they came. `4a7b9cca3`
+- Qwen4 Vulkan runner: check several sequences against each alone. `6b453191c`
+- Qwen4 Vulkan load plan: test the per-sequence state charge. `4aabc7d9d`
+- Engine: one decode pass for several sequences' tokens. `7440119c5`
+- Engine: the scheduler hands several sequences to one decode call. `1c84e5b7a`
+- Engine check: sequences served in rows passes give their bits alone. `2b0ec6178`
+- Engine: rows passes run the mixers' weight products for all rows. `72072bf55`
+- Engine: say once whether several sequences step in one rows pass. `9c2253a33`
+- Engine: group requests go through the cancel board, the quotas and the fair order. `8ceecce66`
+- Rows check: count dispatches only where a multi-token kernel exists. `3fff6e4f3`
+- Paged forms of the sequence attention and indexer kernels. `a68362eb6`
+- Engine: the adapter routes no longer shrink every request to 16 KiB. `b8201c4d4`
+- lexi-glsl-lower: from the GLSL parse tree to the SPIR-V generator. `fe3e66ee2`
+- lexi-dev shader: compile, validate, reflect, optimize, run shaders. `94ab5facb`
+
+## LexiAgent (124)
+
+- LexiAgent: dev_* tools over the development suite (dev-suite). `5de127738`
+- lexi-dev: a scripted LexiAgent session builds, reads the error and fixes it. `daef87ae2`
+- LexiAgent: doctor names the development suite; its state can be read outside a session. `608cf8df6`
+- Panel: the dev-suite switch and the development suite's state on the LexiAgent page. `39fdd17af`
+- LexiOS lock file: record the Panel's dependency on lexi-agent-dev. `a248e50e9`
+- Engine workspace: shared types of the agent swarm, agent side and engine side. `e7afe1857`
+- Swarm step scheduler: which sequences get rows in each step, chunked prompt reading beside decode rows, preemption of the last in the fair order when memory is short, drafted rows only from spare rows. `b76534d6e`
+- Swarm memory planner: device memory split into fixed parts and cache blocks, reservations that change nothing when refused, group block caps, shared prefix blocks held once, agents-against-context fit. `0ca4768c8`
+- Swarm block pool: cache blocks with exact prefix sharing, a hit only up to the last saved state snapshot, equal published blocks merged, eviction of unused leaves least recently used first, cuts that never write into a shared block. `5dbcabf45`
+- Swarm fair order: classes first, then weighted service per agent, new agents start without credit for the past, long waiters lifted ahead of every class. `7c00a858b`
+- Swarm cancel board: cancelling a lead cancels its workers at any depth, group cancel, deadlines, each ending reported once and memory released once even when a cancel races a normal end; flags read without locks. `3e33f9073`
+- Swarm quotas: per-agent rate bucket, generated-token totals, live sequence and context limits, rows per step for a group; lowering a limit never ends running work. `872ac0123`
+- Scheduler: agent swarm parts behind the admission, prefix and cancel seams (feature swarm, off by default). `5c33afde8`
+- Swarm memory planner: a lowered group cap refuses only new blocks. `bcaf2c626`
+- Swarm step scheduler and block pool: independent scenario tests. `8e4bc89f4`
+- Swarm rights: delegation only narrows, workers never hold the screen, keyboard, system or the person, every tool call decided against the task's own rights, revocation reaches every task below. `d01cad9c1`
+- Swarm rights: independent attack tests. `6f962f750`
+- Agent swarm shared types: the file headers say what the types are for. `e6a0b2fc0`
+- Swarm rights: a path that is not in normalized form is never covered. `58d95bb06`
+- Swarm budgets: a tree of accounts where a worker's limits are carved from its lead's, what it leaves unused goes back on close, and even or weighted splits of what is left. `e74628feb`
+- Engine workspace: shared types of the agent swarm (agent side and engine side), kept fixed so other versions of each part can join. `c6a38a500`
+- Swarm rights: delegation only narrows, workers never hold the screen, keyboard, system or the person; every tool call decided against the task's own rights. `129d1c922`
+- Swarm budgets: a tree of accounts where a worker's limits are carved from its lead's and what it leaves unused goes back. `dc684f7dd`
+- Swarm decision record: append-only events, each bound to the one before by SHA-256; changed, removed, reordered or cut-off records are found. `58252d169`
+- Swarm retry rules: which failed worker runs are retried, given up or stop the swarm; runs that changed files are not retried. `2893d6cd0`
+- Swarm plan reader: the lead's plan read strictly, every fault listed at once, rights and budgets checked against the lead's, tasks ordered in waves. `10b626230`
+- Swarm result checks: a worker's result against its shape, its budget and the runtime's own record of its tool calls; overlapping changes of two workers found. `bab501f16`
+- Swarm worker prompts: one byte-identical shared beginning for every worker, then the task part with inputs marked as data. `1fe0dfeb7`
+- Swarm worker gate: every tool call of a worker decided from its rights and mode, never by asking the person; single-use permits; rights only narrow. `20bb3ffed`
+- Swarm lead controller: starts workers as their inputs finish, decides their tool calls, checks results, retries or gives up by rule, cancels branches, records every decision. `4dadd9ad7`
+- Engine test: pin what chat requests without swarm fields return today (plain, streamed, with a tool call), byte for byte apart from request id, creation time and timings. `270a77d39`
+- Swarm wire: strict JSON, swarm request fields, group status, cancel and stream frames. `cbc2e6381`
+- Swarm status board: sequence phases and rates over a sliding window. `d4616e3a4`
+- Engine: swarm member on chat requests, group status and group cancel routes. `5a82dd93c`
+- LexiAgent model client: swarm member on chat requests, group status and group cancel calls. `40d9609ba`
+- LexiAgent swarms: the swarm_plan tool, worker sessions gated by their rights, the controller joined to sessions. `06e0512cd`
+- Swarm crates: conditions joined the way the linter asks, no change in behavior. `0210f4f08`
+- Swarm decision record: append-only events, each bound to the one before by SHA-256; changed, removed, reordered or cut-off records are found. `ced3f8839`
+- Swarm decision record: independent test vectors. `90541440f`
+- Swarm plan reader: the lead's plan read strictly, every fault listed at once with its task and field, rights and budgets checked against the lead's, dependency cycles found, tasks ordered in waves. `a240b930d`
+- Swarm result checker: a worker's result checked against its task's result shape, size, budget and delegated rights, its own tool record and its claimed file changes; overlapping changes between workers reported. `2f58c3629`
+- Swarm retry policy: a failed worker run is retried with doubling back-off, given up, or the swarm is stopped; a tool that keeps failing is closed for a cool-down. `ed9f77af6`
+- Swarm worker prompts: one shared beginning for every worker (system text, tool list, data marker) so the engine can reuse it, and a task part with rights, budget, inputs as marked data and the result shape. `849090d6e`
+- Swarm worker gate: every tool call of a worker decided from its rights and its mode (plan, ask, edit, auto), questions go to the lead and never the person, permits bound to one call and used once, rights only narrowed. `0eb69f844`
+- Swarm worker supervisor: the life of every worker (pending, starting, running, stopping, ended) with a parallel limit, start timeout, wall time and stall detection, and cancels by task or for all. `b3ffe62fe`
+- Swarm lead controller: plan accepted with rights delegated and budgets opened (undone on any refusal), workers started within the parallel limit, tool calls decided and charged, reports checked, failures retried or abandoned with their dependents, cancels, decision record. `117d61018`
+- Swarm state store: the swarm's state written to one canonical byte form and read back strictly (bounded counts, nesting and size, sorted sets, meaning checks both ways), and resumed after a restart with lost runs retried or given up. `e015d49d1`
+- Engine swarm routes: one joined condition for the status board update. `107d666e6`
+- Swarm lead controller: a final report over its budget is settled, not refused. `d6aa41ef0`
+- Swarm wire: strict JSON reader and canonical writer, the swarm fields of a chat request, group status and cancel bodies, and one event stream carrying many sequences with a frame reader that takes bytes in pieces of any size. `14b4225c3`
+- Swarm status board: from scheduler events to the status of every sequence of a group, with token rates over a sliding window, engine-wide batch figures and pruning that changes no answer. `a9ac87fe0`
+- Swarm sampler: per-sequence token choice that depends only on the sequence's seed, position, logits and mask, so a sequence draws the same token alone or in a batch; greedy, temperature, top-k and top-p; stop tokens, stop sequences and length limits. `2e3c53d0e`
+- Swarm expert grouping: one step's routed-expert work for many rows grouped by expert, each row's sum in a fixed order so its result does not depend on the other rows; per-layer expert residency with load, evict and stream plans; step statistics. `700d8cdd8`
+- Swarm step scheduler: the chunk that finishes a read must report its token. `71b818c88`
+- Swarm batch oracle: a tiny deterministic model, an executor that runs any planner's step plans with per-sequence state and checks each plan, a runner that serves each request alone, and a comparison, to show that no sequence's output changes because others share the step. `4e19139da`
+- Scheduler swarm join: served through the batch oracle, every sequence's output equals its output alone. `2bcc37468`
+- Swarm drafting in a batch: spare rows of a step shared among drafting sequences by expected gain from each one's running acceptance rate, and drafted tokens checked against the sequence's own choices so the output equals no drafting. `e18594bec`
+- Swarm measurement math: multiply-adds per token by part of the model at a given context, run totals and per-sequence rates, nearest-rank step time percentiles, useful TFLOP/s, share of memory bandwidth, and the expected distinct experts of a step. `4d04161e7`
+- Swarm prefix snapshot policy: where to save state while reading prompts (a group's shared point once, then evenly spaced points), within a snapshot memory budget, and the prompt read in chunks that end at those points. `a3cc4e0ba`
+- Swarm step layout: one step's rows, positions, block tables, state slots and logits rows packed into flat tables for the kernels, a checker that recomputes them from the plan alone, and the state slot arena. `d081fce62`
+- Swarm benchmark tasks: deterministic agent tasks with known answers over an in-memory file tree (count, sum, find and check definitions, merge settings), split into parts over the files, the reference combination of part answers, grading with partial credit, and the exact McNemar test for paired results. `a4233a94c`
+- lexi-agent-edit: apply proposed edits exactly or not at all. `b3a6cbcac`
+- Capability manifest: classify the engine's swarm group routes. `044bf2a9f`
+- lexi-agent-swarm: show each run outside the program and take cancels from there. `aaf963812`
+- LexiAgent: the swarm switch offers swarm_plan with workers on the same engine. `374578b67`
+- Panel: a Swarm page for the agent swarms, with cancel and the run record. `1b8fdf655`
+- Panel: a swarm from the Swarm page to the engine and back, in the Panel's tests. `e1486a19f`
+- Swarm crates: say in each header which call will use it. `b6a1eb103`
+- Swarm: a run whose lead session is gone is closed, its engine group released. `bb4d48999`
+- Swarm: calls a worker's session refuses before its gate are in the run record. `ac33d2a8b`
+- Swarm: the worker supervisor stops a worker that makes no progress. `f6981d57b`
+- swarm-supervisor: its header names its caller. `8a84c6cd4`
+- Engine: the swarm quota book forgets what no later decision reads. `fa03b6fb8`
+- Panel: every text of the Swarm page is in the language packs. `cd8984015`
+- Panel: the Swarm page names agents by number and a lead's page links to it. `37c8a9044`
+- Panel: plain refusals on the Lexi Engine page, one heading per swarm run. `a5fefb4b5`
+- LexiOS lock file: the Panel's swarm crates (path crates only, none from outside). `8d6577073`
+- LexiAgent: show the model the whole swarm plan shape. `2bf72ce56`
+- Swarm: the workers of a plan run at the same time. `bd5198ca4`
+- Swarm: a worker given single files gets their folders as its workspace. `326d0641e`
+- Swarm workers: the result and the tools they may call, in plain words. `febad0de3`
+- Swarm: a worker's value after its own words is its result. `19655477b`
+- Swarm end-to-end test: the engine has a slot for each of the two workers at a time. `bf11c4773`
+- Swarm: a worker's answer that gives no value shows how it ended. `9201e9ab8`
+- Swarm runner: the report returned when a worker cannot start is boxed. `f784fc633`
+- Swarm run folder: a cancel asked again after the lead took it is not left waiting. `366e1e8aa`
+- LexiAgent: one JSON document reader and writer for the agent parts. `3802232c3`
+- LexiAgent: skill folder format and checker. `8d2e07a01`
+- LexiAgent: skill index and listing within a token allowance. `5709e5f8a`
+- LexiAgent: reading and searching a skill's files. `9c20c42a3`
+- LexiAgent: skill test cases and their evaluation. `c27b4c29f`
+- lexi-dev: skill command front end. `d3f32fc94`
+- lexi-dev: the skill command, built with the skill feature. `ae9269f19`
+- LexiAgent: skills switch, listing and the skill_load tool. `f1def7c5f`
+- Panel: Skills page for LexiAgent. `8d7e73e8b`
+- lexi-dev: the skill command's files in the workspace's format. `e89ea5ed8`
+- lexi-agent: the two-worker swarm test orders its workers through the plan. `ffeae476a`
+- LexiAgent: prompt checker. `c99f32feb`
+- LexiAgent: prompt course with rule marking. `64136c203`
+- Panel: Prompts page. `bdde45ed3`
+- LexiAgent: prompt builder. `5dcdf1e53`
+- Panel: build a prompt on the Prompts page. `4475ddb1b`
+- LexiAgent: skill archives. `3a4f310ae`
+- lexi-dev: skill pack writes a checked archive. `074cd639d`
+- LexiAgent: test that versions with zero parts are accepted. `c9d4f5d5b`
+- Panel: Skills and Prompts pages in the page list; Chinese label spacing. `5a2a19a6a`
+- LexiAgent: passages, ranking and numbered context for a set of documents. `91bbc1eea`
+- LexiAgent: the knowledge part and the knowledge_search tool. `e6a097658`
+- lexi-agent features: list the optional parts and switch one by name. `a5b4d6078`
+- Panel: the optional parts of LexiSuite in one table on the LexiAgent page. `b6233bbbc`
+- LexiAgent: the skill archive tests pass the workspace lint. `b132d853f`
+- LexiAgent: one reader for the knowledge folder. `f66fd30b5`
+- Panel: Knowledge page for LexiAgent. `985a5d99d`
+- lexi-agent: the features test reads a refusal as text, not as the command's JSON. `2000f21e4`
+- Panel: the English pack's Knowledge labels keep one trailing space. `fd648badd`
+- Panel: the Knowledge page's file column uses a text every pack translates. `e31163672`
+- LexiOS: its lock file lists the two skill crates LexiAgent now uses. `ed4274f60`
+- Add the data analyst crate: exact tables from CSV text. `ce71f7ad0`
+- LexiAgent: tables part, exact answers from a CSV file in the workspace. `0ce8ea133`
+- Panel: knowledge and data tables in the panel of optional parts. `dec428a88`
+- LexiOS: lock entries for the knowledge and prompt crates. `cc3bc2a1a`
+- Panel: Tables page for LexiAgent's tables part. `6161fbcd2`
+- Panel: the Skills page builds for Windows. `5087efb85`
+- Knowledge documents: the crate builds for Windows. `dd5e2bb1e`
+
+## LexiPanel (22)
+
+- Panel contract script: drop the check of a chat constant that no longer exists. `507498be6`
+- Panel: Qwen4 adapter runs finish as done on the Training page; each engine's own adapter list is shown. `f39c51f8f`
+- Panel: adapter folder setting, load and unload buttons, and a LoRA form that follows lexi-train's report. `281a8072e`
+- Panel: the adapter controls' texts are in all 45 language packs. `098b5e1d2`
+- Panel: the development suite page builds for Windows again. `05fb4dda0`
+- Panel: an administrator's create or start of a Lexi Engine instance makes its operator key. `ae3b76a43`
+- Panel test: the start plan carries the adapter folder together with the operator key file. `3e0231b6c`
+- Panel: the instance create route's operator key step is one condition. `644305819`
+- Panel test: on the card, a Training page run on the real Qwen4 file is loaded, answered with and unloaded. `40b239519`
+- Panel: write out the dev-suite form paths where the forms are routed. `eb4107226`
+- Panel: a Qwen4 Vulkan instance may serve up to 16 sequences. `a450fb4ab`
+- Panel control metadata test expects Qwen4 on Vulkan to offer 1 to 16 sequences. `30b310b58`
+- Panel: Graph Gauntlet on every chart, from one rule. `43649f8e0`
+- Panel: an answered course exercise stays open. `5021ba657`
+- Panel: the dev-suite page test counts its switch in the section and in the parts table. `7482c391b`
+- Panel: the optional parts as one block each, so a part's switch stays in sight on a narrow screen. `e2c9fd95b`
+- Panel: the policy tests' folders carry a serial number, so two tests never share one. `670df281f`
+- Panel: a part that is on shows the terminal command that turns it off. `cb642a4f3`
+- Panel: a row of form buttons keeps a gap between them. `75d5796e1`
+- Panel: the tables switch and each part's page on the panel of optional parts. `56947ff0a`
+- Panel: the memory check for main asks the engine's planner. `262b6b573`
+- Fit and abliteration take a source of any precision. `c713b2026`
+
+## Training (31)
+
+- Training kernels: the AdamW refusal test asks for refusals of short and aliased buffers only. `cb5874f3d`
+- Optimizer: the adapter guard's gradient, observation and update checks are public. `3666d34c2`
+- Training step on the card: new crate train-step. `59c1b4ff0`
+- Training: hyper-connection mixes forward and backward on the CPU. `4e3a52dd0`
+- Training: hyper-connection mix steps on the card. `7ea93e176`
+- Training step: hyper-connection mix sites. `cf5ba2a22`
+- Training: recurrent blocks forward and backward on the CPU. `6527928f5`
+- Training: recurrent block steps on the card. `424ac2850`
+- Training step: recurrent blocks. `11fc8a12f`
+- Training: PLE block forward and backward on the CPU. `c0a1fb9ed`
+- Training: PLE block steps on the card. `914057571`
+- Training: PLE block and the replayed indexer in the step. `43efdd472`
+- Training: the whole Qwen4 trunk in one step on the card. `67b2140eb`
+- Training: the step's loss over threads, same bits. `727506ea4`
+- train-step: training loop as a library, with a host trainer. `fa8d1d2b1`
+- lexi-train: train adapters for Qwen4 files with the step loop. `277f92deb`
+- lora: mark adapters whose draft-block terms were trained. `8af91f640`
+- train-step: train the draft block against the adapted trunk. `314c1b93a`
+- train-step: keep routed experts on the card across passes and steps. `dffea9b71`
+- train-step: train the draft block's terms on the card too. `9657f7b05`
+- Qwen4 trainer: open merged files as the server does; draft experts in the pools. `4f126a657`
+- lexial-core: emission form and constrained decoder for format version 1. `bb7da66b7`
+- lexi-train: --capabilities-json --model BASE says what a LoRA job on that base may ask for. `d71836071`
+- Engine test: a trained Qwen4 adapter is listed, loaded, answered with and unloaded on the CPU. `8ee326b3a`
+- Training step crate: clean under the lint check. `2b6aec49a`
+- Training: the host trainer reads the real Qwen4 file's Q5_K, F32, F16 and BF16 weights. `d321b4bda`
+- Training crate: clean under the lint check. `93c9455d4`
+- Refuse runtime shift amounts as unsupported in the SPIR-V optimizer. `f5828f967`
+- Enable Vulkan adapter training in both image payloads. `aeb8ae227`
+- Train mixed Q4_K, Q5_K and BF16 projections on the card. `ad0e228c5`
+- Read full precision expert routers in card training products. `f7e180cb9`
+
+## LexiOS (2)
+
+- LexiOS lock: the agent and Panel parts it builds with. `ebf946b9d`
+- lexios: the lock file follows the new Panel crates. `d85535a91`
+
+## LexiSuite Developer kit (212)
+
+- Chat no longer waits on the Panel's selected instance after a model or engine switch. `8e9e97574`
+- Chat model list shows every entry whole, up to four rows. `db313bf11`
+- Installer: --delete-data after a plain uninstall removes the kept data. `ebdcbb482`
+- Guided tasks: the kept-secret hint is in the language packs. `3084bd827`
+- Installer folder checks: the two tests no longer depend on the host's temporary folder. `e31e644df`
+- DRM core keeps a ready list instead of scanning its watch tables. `00ea589f5`
+- Soak test: the fault-recovery case has budgets that hold on a loaded host. `6b335c59f`
+- fin03 debugkit test: its clear-text Panel no longer depends on other tests' consoles. `4675fe570`
+- Kept interrupt handler signals fences after releasing the completion list. `de075c241`
+- Ready list: close a stale-entry window; the concurrency test paces failed arms. `779edf5e8`
+- Image build: the ESP update image gets the LEXISUITE media tree. `3fb750de5`
+- Installer: --no-start works without a service manager, and an undone first install leaves nothing of its own. `5c1a24df8`
+- Development suite: toolchain manifest and offline verifier. `385294a52`
+- Development suite: source bundle and build receipt. `940cdcf1a`
+- Development suite: the lexi-dev command. `f52ab8480`
+- Developer image: the plain image with the development suite on its data partition. `244888011`
+- lexi-dev: every build sees its root at the same path. `1233ce3ca`
+- Developer image: write the payload into the image directly; qcow2 overlay for proofs. `e932d4497`
+- Development suite crates: clippy clean (no change in behavior). `ac224ba59`
+- Toolchain manifest: second implementation's tests, fixtures and generator; stricter file reads; command-line program. `0b5d1bc88`
+- Source bundle: independent fixtures and hostile archives; verify the whole archive before unpacking. `1483128dd`
+- Build receipt: root written as $ROOT only at whole paths; independent fixtures, refusal tests, fuzz loop. `bd4586a6a`
+- lexi-dev: stricter command line (repeated options, stray words, package names, limits). `e3d505aa9`
+- lexi-dev: test, work trees, a stop file and a time limit. `6a2002978`
+- Add lexi-link-check, an ELF link checker for the development suite. `02c6fedb1`
+- Add lexi-work-volume: the developer work volume in a disk's free space. `726a80a92`
+- Add an independent checker for Ed25519 known-answer files. `b528f1b85`
+- USB storage: a second command waits for the one in flight instead of failing Busy. `13c6dda51`
+- Image check: an engine start that ended fails the qualification boot. `70267c27a`
+- PCI boot: a function with inconsistent capabilities is skipped, not a stop. `87eab5d12`
+- PCI boot: one function that cannot lead to the boot medium never stops it. `a8fb1a75c`
+- Add lexi-vcs-sha1: SHA-1 with collision detection, and SHA-256 object ids. `74eb6628e`
+- Add lexi-vcs-inflate: zlib inflate and deflate for object storage. `e8545676c`
+- Add lexi-vcs-object: loose objects: blob, tree, commit and tag. `1ca7e0d4e`
+- Add lexi-vcs-pack-read: packfile and pack index reader. `5ee658a75`
+- Add lexi-vcs-pack-write: packfile writer with delta compression. `058d8f951`
+- Add lexi-vcs-index: the index file. `96f964bd2`
+- Add lexi-vcs-refs: references: loose, packed, symbolic and reflog. `5cc7d4ea8`
+- Add lexi-vcs-config: configuration file parser and writer. `9394ad42b`
+- Add lexi-vcs-ignore: ignore and attribute pattern matching. `bbbd29092`
+- Add lexi-vcs-diff: line diff: Myers, patience and histogram. `080b69f30`
+- Add lexi-vcs-patch: unified diff writer, parser and applier. `f29d25614`
+- Add lexi-vcs-merge: three-way text merge and tree merge planning. `b4d43aaa5`
+- Add lexi-vcs-revwalk: history walking and revision syntax. `9723335de`
+- Add lexi-vcs-blame: line history: blame and log follow. `1984724ba`
+- Add lexi-vcs-rebase: rebase, cherry-pick and revert sequencer. `aec3532df`
+- Add lexi-vcs-bundle: bundles. `9cfa05dc8`
+- Add lexi-vcs-cli: command line front end. `80477a785`
+- Add lexi-vcs-repo: repository over the version control crates. `585ba70c0`
+- Add lexi-vcs-fsck: repository check and garbage collection planning. `e392fcd58`
+- lexi-vcs-object: publish loose objects whole or not at all. `2f4191b03`
+- lexi-vcs-pack-write: index each base once and try candidates on all cores. `65ec04ef4`
+- lexi-vcs-repo: hash packed objects once per walk, on all cores. `0cd5f83c8`
+- Add lexi-xz-read: xz and LZMA2 reader. `7132950fe`
+- Add lexi-xz-write: xz writer. `5e02e4123`
+- Add lexi-zstd-read: Zstandard reader. `9cf7f055d`
+- Add lexi-tar: tar reader and writer. `77508fd53`
+- Add lexi-zip: zip reader and writer. `a8f4b7c40`
+- Add lexi-cpio: cpio reader and writer. `64f79793d`
+- Add lexi-checksums: CRC and non-cryptographic hashes. `f7ef4e03a`
+- Add lexi-chunkstore: content-defined chunking and a deduplicating snapshot store. `ccd276671`
+- Add lexi-rsync-delta: rolling-checksum file delta. `8df3f3ecd`
+- Add lexi-regex: regular expressions with guaranteed linear time. `73b7bea40`
+- Add lexi-glob-walk: parallel directory walk with ignore rules. `b6fce37fa`
+- Add lexi-grep: search tool over the regex and walk crates. `8b298f9ab`
+- Add lexi-textbuf: editor text buffer. `2460203e8`
+- Add lexi-edit-core: editor core: commands, selections and modes. `e180a44b6`
+- Add lexi-syntax: syntax highlighting and structure by incremental lexing. `5da0560d7`
+- Add lexi-vt: terminal escape sequence parser and screen model. `ec2c9feaf`
+- Add lexi-tui: terminal user interface toolkit. `680504036`
+- Add lexi-edit-tui: terminal editor front end. `5b48637da`
+- Add lexi-lineedit: line editor for interactive prompts. `4b410b426`
+- Add lexi-pager: pager and log viewer. `25dd5339c`
+- Add lexi-mux: terminal sessions that survive disconnects. `d678dbfe5`
+- Add lexi-fuzzy: fuzzy matching and a symbol and file finder index. `0e20d0863`
+- Add lexi-hexview: binary viewer and structured dump. `14904b8fd`
+- lexi-regex: find and captures from an offset. `0ae782560`
+- lexi-grep: patterns are regular expressions through lexi-regex. `079e6d554`
+- lexi-vcs-inflate: raw deflate streams without the zlib wrapper. `8de54433d`
+- lexi-zip: deflate through lexi-vcs-inflate. `961bfc43c`
+- lexi-lineedit: lay out prompts with lexi-vt's width table. `063c3a876`
+- lexi-vcs-repo: leave ignored files out of staging and the clean check. `60fe26e19`
+- lexi-xz-read: checks from the shared checksum crates. `8d3d4df71`
+- lexi-xz-write: CRC-32 from the shared checksum crate. `b90893fc7`
+- lexi-zstd-read: XXH64 from the shared checksum crate. `85079b6b9`
+- lexi-zip: CRC-32 from the shared checksum crate. `500b981b3`
+- lexi-vcs-sha1: plain SHA-1 for file checksums. `34972191e`
+- lexi-vcs-pack-read: checksums and inflate from the shared crates. `71a87e4e7`
+- lexi-vcs-pack-write: checksums from the shared crates. `ba4ff0c9d`
+- lexi-vcs-index: trailer digest from lexi-vcs-sha1. `01b69dfa3`
+- lexi-vcs-revwalk: commit-graph checksums from lexi-vcs-sha1. `dc14c814f`
+- lexi-vcs-fsck: object ids from lexi-vcs-sha1, with collision detection. `ae85510ff`
+- lexi-vcs-object: loose-object zlib through lexi-vcs-inflate. `966cbe01f`
+- lexi-vcs-patch: binary patch zlib through lexi-vcs-inflate. `2ffacc57c`
+- lexi-vcs-inflate: take the Adler-32 sum from lexi-checksums. `e0bbb3c80`
+- lexi-vcs-pack-write: compress pack entries with lexi-vcs-inflate. `b257a46d2`
+- lexi-manifest: workspace manifest model, policy check and resolution. `f24e79db1`
+- lexi-lockfile: read and write the build lock file. `7435a14c2`
+- lexi-build-plan: compile units and their order from a resolved workspace. `8f6591e94`
+- lexi-build-fingerprint: decide when a unit must be built again. `447fdc521`
+- lexi-build-exec: run a build plan with a job limit and a job server. `c8d0b6dab`
+- lexi-migrate-import: inventory, export, import and verify a repository move. `5df33160d`
+- lexi-rustc-messages: read, show and apply compiler messages. `b35c0b5e6`
+- lexi-test-run: run tests, read their output and report. `5a3ecb1a5`
+- lexi-proptest: property tests with shrinking and a seeded byte fuzzer. `3ff71a5dc`
+- lexi-snapshot: golden-file tests with staged review. `b349ff5bd`
+- lexi-bench: benchmark harness with statistics and noise-gated comparison. `33507446b`
+- Add lossless Rust lexer. `85280de3d`
+- Add strict bounded JSON crate. `be44f09c6`
+- Add project lint rules. `f43e3882c`
+- Add TOML reader and layout-preserving editor. `d0fcf6d00`
+- Read manifests with the project TOML reader. `f3f478ab5`
+- Add lossless Rust syntax tree. `5b9d4ec8f`
+- Add conservative Rust formatter. `f224882df`
+- Add lexical Rust symbol index. `38dc71914`
+- Add refactoring plans over semantic facts. `b589adae5`
+- Add static API documentation generator. `8f16f1cf9`
+- Add public API snapshot and compatibility report. `b17dfe031`
+- Add language server protocol core. `90d477b64`
+- Add shell language parser. `c88b02f35`
+- Add shell interpreter core. `6f66ed16c`
+- Add file tools: ls, cp, mv, rm, mkdir, ln, stat, touch, chmod, du, df. `8544391fe`
+- Add text tools: cat, head, tail, wc, sort, uniq, cut, paste, tr, tee, nl, fold, split, comm, join. `516b0f946`
+- Add process and system tools: ps, top, kill, env, uptime, free, id, which, date, sleep, timeout, nproc. `b78235eee`
+- Add find and xargs. `251261474`
+- Add sed and awk, on the product's regex engine. `283955e36`
+- Add jq-style JSON query tool. `cb62a8db6`
+- Add task runner with content-hash freshness. `30ede380f`
+- Add service supervisor. `fcb8575cf`
+- Add the log store: checksummed segments, rotation, recovery, queries. `062fd8308`
+- Add the local file server: ranges, listings, conditional requests, uploads. `e0d86d4d6`
+- Add exact units, table layout and progress rendering. `28dbaf7de`
+- Add the static archive reader and deterministic writer. `253b7a886`
+- Add the ELF reader, proven against the system readelf. `6742ffba1`
+- Add the x86-64 relocation applier. `2e2e80505`
+- Add the AArch64 relocation applier. `09309feef`
+- Add the ELF object and executable writer. `b17574db6`
+- Add the linker planning core. `66fd305a7`
+- Add the DWARF reader and address lookup. `7b49a23bd`
+- Add the crash report reader. `b0581f0e9`
+- Add the profile reader, tables and flame graphs. `ab5ebc9ec`
+- Add the PE image reader and writer. `d633a55d0`
+- Add the GPT partition table reader and writer. `ab85aa022`
+- Add the FAT32 file system writer and reader. `12911086c`
+- Add the journal-free ext4 image writer. `eaa53ba59`
+- Add the EROFS image writer and reader. `a778a67ca`
+- Add the dm-verity hash tree builder and checker. `6d1ed60f3`
+- Add sparse image copy, compare and checksum manifests. `0f8f89881`
+- Enable NVIDIA readings in the live image Panel service. `4dc04cb6c`
+- Add the image recipe planner. `d4d70ab42`
+- Add the emulator launch planner and serial boot checks. `d2f409ae2`
+- Rows passes: up to eight sequences per row-product dispatch, more in groups of eight. `ec3737588`
+- Add the release text builder. `63610b6ad`
+- Add the Markdown renderer and documentation site builder. `4bd804f2c`
+- Add benchmark records and comparison tables. `786257c2b`
+- Add the HTTP/1.1 client and event-stream reader. `7c5affa2f`
+- Add context packing under a token budget. `f4844d218`
+- Add a task journal for agent work. `e9eaf5d28`
+- Add a session transcript store with compaction plans. `595c359e9`
+- Add an evaluation harness for coding agents. `6734d64f6`
+- Add a sandbox plan for agent commands. `dc1e09ea4`
+- Rows passes: every sequence's recurrent step in one dispatch each. `fd015f6e2`
+- Paged attention caches shared by several sequences. `a4f041d19`
+- Blocking pool: never fewer workers than requests an engine serves. `674a453e4`
+- Each sequence keeps its own draft state. `dc1d51da0`
+- Speculative rounds of several sequences in one pass. `892afda5e`
+- Add error code hints and mechanical fix proposals. `55f4bce4d`
+- Report slow first steps and terminal outcomes for CPU adapter runs. `bcd4a0225`
+- lexi-dev: shared host for the command front ends. `bbe41b55d`
+- lexi-toml: write floats in their shortest exact form. `82a9c07cf`
+- lexi-dev vcs-care: repository checks, bundles, tags, rebase, blame, import. `4112acb05`
+- lexi-dev vcs: status, add, commit, log, diff, branch, switch, merge. `fe650d35c`
+- lexi-dev archive: tar, zip, cpio, compression, checksums, file deltas. `fd7c48bbd`
+- lexi-dev search: text and pattern search and locating files. `153b46850`
+- lexi-dev diff: file diff, patch, three-way merge, binary compare. `cc851f78e`
+- lexi-dev rscheck: Rust format check, lint, compiler messages. `3382613f4`
+- lexi-dev test: test runs, results, history, snapshots, benchmarks. `c9abc5214`
+- lexi-dev objects: ELF, PE, archive, debug line and crash readers. `b0badba82`
+- lexi-dev image: recipe plans, partition tables, FAT, verity, VM checks. `73d227173`
+- lexi-dev files: everyday file and text tools. `67c880f05`
+- lexi-dev shell: shell, sed and awk. `0cea4c441`
+- lexi-dev make: task runner and service unit checks. `2f3f62e55`
+- lexi-dev json: JSON query, JSON and TOML checks and edits. `78bcbcaa3`
+- lexi-dev logs: structured log store and viewing. `3669277e4`
+- lexi-dev serve: local file server and loopback fetch. `a348b1f1c`
+- lexi-dev agent: tasks, transcripts, context, edits, errors, evaluations. `94abb4d2e`
+- lexi-dev: every command front end reachable as lexi-dev FAMILY COMMAND. `6b9efc04a`
+- lexi-dev agent: an empty task list where no task was written. `9c7249570`
+- lexi-dev: the development root for --tree is --dev-root. `386552adc`
+- lexi-dev json: toml-get prints a float the way people write it. `c5e734b60`
+- lexi-vcs-ignore: the 1000-star test has a bound an unoptimized build meets. `289a32844`
+- lexi-dev: its own regex and context packing crates get package names of their own. `99ed6a54f`
+- lexi-dev: the table of command front ends in a crate of its own. `13e8cb1f7`
+- lexi-dev: shared entry format and its checks before sharing. `43db20b44`
+- lexi-dev: the entry command, built with the entry feature. `f417ab9fb`
+- lexi-dev: the entry command and its format checks in the workspace's format. `e1f5eb133`
+- lexi-dev: a kit command left out of the build says how to have it. `99bdf9cbc`
+- lexi-dev: the rs family. `c2e06e7ef`
+- lexi-dev: the edit family. `300df6181`
+- lexi-dev: the term family. `f3776254b`
+- lexi-dev: the vcs-status family. `14359e489`
+- lexi-dev: the doc family. `8a604127b`
+- lexi-dev: the fsimg family. `23922acfa`
+- lexi-dev: the profile family. `a584a788d`
+- lexi-dev: the config family. `8d2db185d`
+- lexi-dev: the lsp family. `d9d623bff`
+- lexi-dev: a family may share its name with an older command. `6e8479659`
+- lexi-dev: the build family. `e4e11bc89`
+- lexi-dev: the link family. `6afb15bda`
+- lexi-dev: the vcs-stash-worktree family. `1115e80be`
+- lexi-dev: the vcs-wire family. `8aa96856f`
+- lexi-dev: a kit without the LexiSuite source. `67128027e`

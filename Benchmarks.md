@@ -2,7 +2,52 @@
 
 **LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the first Qwen4-35B figures of the current line, the list of version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## The current version (`f13f84e`, December 12, 2026)
+## The current version (`d85535a`, December 14, 2026)
+
+**Accuracy on `d85535a`.** Measured on December 14, 2026 on the engine as shipped in the image (Qwen4-35B-A3B UD-IQ4_XS, one Radeon RX 7900 XTX):
+
+| Check | LexiEngine `d85535a` |
+|---|---:|
+| Ten facts recalled from a 57,204-token prompt | 10 of 10 |
+| Ten facts recalled from a 130,591-token prompt | 10 of 10 |
+| Ten facts recalled from a 234,993-token prompt | 10 of 10 |
+| Ten facts recalled from a 467,827-token prompt | 10 of 10 |
+| Agent coding tasks completed (4 tools, up to 12 turns, end state checked), plain | 24 of 24 |
+| The same with the draft head | 24 of 24 |
+| The same transcript with the draft head as without it | 24 of 24 |
+| Tool calls valid against their schemas, plain and drafting | 113 of 113 each |
+| Structured requests answered with the right tool and every value right | 90 of 90 |
+| Plain questions answered without a tool call | 10 of 10 |
+
+Recall rows: 262,144-token context (524,288 for the 467,827-token prompt) with the rotated 4-bit cache (q4_0h). Agent and structured rows: 65,536-token context, q4_1 cache.
+
+**Long context on `d85535a`.** Measured on December 14, 2026 on the engine as shipped in the image, model files read from NVMe, one Radeon RX 7900 XTX capped at 291 W, nothing else running. Qwen4-35B-A3B UD-IQ4_XS, 262,144-token context (524,288 for the last row), rotated 4-bit cache (q4_0h), 256 tokens written, one run a cell; `f13f84e` measured the same way on December 12:
+
+| Prompt tokens | First token: `d85535a` | `f13f84e` | Reads: `d85535a` | `f13f84e` | Writes: `d85535a` | `f13f84e` | Writes, drafting: `d85535a` | `f13f84e` |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 129,877 | **57.7 s** | 63.8 s | **2,289 tok/s** | 2,052 tok/s | | 136.9 tok/s | 168.1 tok/s | 169.1 tok/s |
+| 250,348 | **117.8 s** | 129.1 s | **2,151 tok/s** | 1,947 tok/s | 124.4 tok/s | 125.3 tok/s | 138.3 tok/s | 146.1 tok/s |
+| 503,973 | **261.2 s** | 291.5 s | **1,956 tok/s** | 1,760 tok/s | 102.7 tok/s | 102.4 tok/s | 116.9 tok/s | 115.4 tok/s |
+
+**Short and mid prompts on `d85535a`.** 65,536-token context, 256 tokens written after each prompt, medians of 3 runs; the draft head runs at depth 1:
+
+| Prompt | Writes: `d85535a` | with the draft head | `f13f84e` | with the draft head | Reads: `d85535a` | `f13f84e` |
+|---|---:|---:|---:|---:|---:|---:|
+| 45 tokens | 162.7 tok/s | **198.7 tok/s** | 162.4 tok/s | 199.1 tok/s | | |
+| 3,659 tokens | 155.0 tok/s | **189.4 tok/s** | 154.7 tok/s | 189.5 tok/s | **2,783 tok/s** | 2,452 tok/s |
+| 14,339 tokens | 151.5 tok/s | **188.3 tok/s** | 152.2 tok/s | 188.9 tok/s | **2,851 tok/s** | 2,462 tok/s |
+| 57,549 tokens | 145.7 tok/s | **181.1 tok/s** | 147.0 tok/s | 178.6 tok/s | **2,796 tok/s** | 2,432 tok/s |
+
+Large Q8_0 weight products now take 64 prompt tokens per GPU workgroup, which is where the faster reading comes from; writing is the same as `f13f84e`.
+
+**MedGemma 2 E4B on `d85535a`.** Q4_K_M, 65,536-token context, December 15, 2026, the better of two runs:
+
+| What | LexiEngine `d85535a` | LexiEngine `f13f84e` |
+|---|---:|---:|
+| Writes after a 31 / 3,554 / 13,970 / 56,123-token prompt | 150.1 / 141.9 / 127.2 / 87.4 tok/s | 152.1 / 143.0 / 127.2 / 87.2 tok/s |
+| Reads a 3,554 / 13,970 / 56,123-token prompt | 6,070 / 5,090 / 3,080 tok/s | 6,109 / 5,049 / 3,047 tok/s |
+
+## Version `f13f84e` (December 12, 2026)
 
 **Drafting.** Measured on December 12, 2026 on the engine as shipped in `f13f84e`, with Qwen4-35B-A3B UD-IQ4_XS: 24 agent coding sessions (4 tools, up to 12 turns, 65,536-token context), once plain and once with the model's own draft head one token ahead. Every tool call was valid against its schema (121 of 121 plain, 120 of 120 drafting).
 

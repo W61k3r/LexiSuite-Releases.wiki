@@ -1,8 +1,8 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `f13f84e`, December 12, 2026 (Testing Image 29).** The USB image, the download and the change list are this version. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the same benchmark results: the Qwen4-35B and Flash-Next figures of `f13f84e`, including long context ([Benchmarks](Benchmarks)), the list measured on version `ad31b74` on December 5–6, 2026 against llama.cpp b13023 and Strata 0.2.28, and the full release list measured on version `d484004` on November 27–28, 2026, each labeled with its version.
+**Current version: `d85535a`, December 14, 2026 (Testing Image 30), in two editions: LexiSuite and LexiSuite Developer.** The USB images, the download and the change list are this version. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the same benchmark results, each labeled with its version and date ([Benchmarks](Benchmarks)).
 
-**If you used a stick older than `45f8ce5` with Secure Boot on:** Version `f13f84e` uses the same certificate as every image since `45f8ce5` (November 29, 2026), so a PC that started one of those needs nothing new. Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expired on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. See [Secure Boot](Secure-Boot).
+**If you used a stick older than `45f8ce5` with Secure Boot on:** Version `d85535a` uses the same certificate as every image since `45f8ce5` (November 29, 2026), so a PC that started one of those needs nothing new. Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expired on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. See [Secure Boot](Secure-Boot).
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
@@ -22,20 +22,20 @@
 
 Local AI is usually assembled from separate projects: a Linux distribution, an inference server, a chat front end, a hypervisor, quantization and training scripts, monitoring. LexiSuite is all of those layers as one product, written to one set of rules and tested together.
 
-- **New in `f13f84e` (December 12, 2026), 421 changes since `4431349`:**
-  - Qwen4 **drafting is exact on every turn** of a conversation: 24 of 24 agent sessions gave the same text with the draft head as without it.
-  - **Tool calls and the chat, Messages and Responses APIs** hold up through long agent sessions.
-  - The engine picks its **graphics-card kernels by what the card can do**.
-  - The Linux boot entry is **Linux 7.4-rc6**.
-  - Speed: Measured on `f13f84e` (December 12, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B: after a 250,348-token prompt, with the rotated 4-bit cache, the first token in 129 s and 125.3 tok/s writing (llama.cpp b13132 with q4_0 on December 10: 429 s and 67.9); after short prompts 147.0 to 162.4 tok/s, and 178.6 to 199.1 with the draft head (llama.cpp b13132: 85.0 to 98.0, and 100.2 to 110.9 with its draft mode; see [Benchmarks](Benchmarks)).
+- **New in `d85535a` (December 14, 2026), 446 changes since `f13f84e`, the largest release so far:**
+  - **LexiSuite Developer**, a second edition with an offline Rust toolchain, crate store and the `lexi-dev` tools on the image.
+  - An **agent swarm**: a lead agent splits a task among workers on the same engine, with a Swarm page.
+  - **Knowledge and Tables** for LexiAgent, **Skills and Prompts** pages.
+  - **Fit and abliteration from a model of any precision**, with an advisory below full precision.
+  - Speed: measured on `d85535a` (December 14, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B reads long prompts 10 to 16% faster than `f13f84e`: after a 250,348-token prompt, with the rotated 4-bit cache, the first token in 117.8 s (129.1 before) and 124.4 tok/s writing; after 503,973 tokens, 261.2 s and 102.7 tok/s ([Benchmarks](Benchmarks)).
 
-  [Release notes](Release-Notes), [every change](Changes-f13f84e).
+  [Release notes](Release-Notes), [every change](Changes-d85535a).
 
-- **An engine measured against other engines.** On version `d484004` (November 28, 2026, llama.cpp b12823 and Strata 0.2.23 the same night, one Radeon RX 7900 XTX): Qwen3.8 27B at a 262,144-token context generated at 37.87 tok/s after a 261,896-token prompt against 25.70 tok/s on llama.cpp, first token in 598.1 s against 1,463 s; Qwen3.8 Flash-Next (94 GB) reached the first token after a 256k prompt in 655.7 s against 782.3 s on Strata; Inkling-2-Mini (November 27–28) after a 16,384-token prompt read the prompt at 2,244 tok/s and generated at 64.6 tok/s (131.1 with the draft head), against llama.cpp b12722 at 1,060 and 42.9 and Strata 0.2.23 at 2,075 and 53.9. In the release list LexiEngine was ahead in 75 of the 93 comparisons that both engines finished. Another engine was ahead in these: llama.cpp b12823 (CUDA) in generation on Qwythos 9B Q4_K_M, RTX 2060, story / mid / long prompts (49.6 / 49.7 / 48.3 against 47.2 / 46.4 / 40.5 tok/s); llama.cpp b12823 (CUDA) in prompt processing on Qwythos 9B Q4_K_M, RTX 2060, mid / long prompts (1,000.0 / 1,180.4 against 368.7 / 324.7 tok/s); llama.cpp b12823 (CUDA) in generation on Gemma 4 E4B Q4_K_M, RTX 2060, story / mid / long prompts (69.6 / 69.1 / 66.4 against 67.1 / 64.0 / 63.0 tok/s); llama.cpp b12823 (CUDA) in prompt processing on Gemma 4 E4B Q4_K_M, RTX 2060, mid / long prompts (2,471.1 / 2,835.2 against 1,153.5 / 1,230.3 tok/s); llama.cpp b12823 in generation on Nemotron 3.5 Bolt E4B without a draft model, RX 7900 XTX, code / story / mid / long prompts (108.5 / 107.9 / 105.7 / 103.4 against 103.5 / 103.9 / 101.7 / 98.8 tok/s); llama.cpp b12823 in generation on Nemotron 3.5 Bolt 74B-A9B, first request after loading, RX 7900 XTX, code / story / t1 / t2 prompts (9.7 / 15.8 / 15.9 / 16.0 against 2.4 / 4.5 / 5.5 / 12.9 tok/s). The cells without a number say why. The tables are on the [Benchmarks](Benchmarks) page.
+- **An engine that keeps its speed as the context grows.** On `d85535a`, Qwen4-35B-A3B on one 24 GB card still writes 102.7 tok/s after more than half a million tokens of input, and recalls 10 of 10 planted facts from a 467,827-token prompt ([Benchmarks](Benchmarks)).
 - **One GUI for the whole machine.** 1,165 features and 59 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
 - **Local by design.** Prompts, models and data stay on the machine.
 - **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
-- **Security that is tested.** About 3,800 tests exist to prove that something is refused (counted on `3a376f8`). The source of `f13f84e` holds 23,684 test functions.
+- **Security that is tested.** About 3,800 tests exist to prove that something is refused (counted on `3a376f8`). The source of `d85535a` holds 29,531 test functions.
 
 ## Flash-Next against Strata (older version `d484004`)
 
