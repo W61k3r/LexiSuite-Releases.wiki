@@ -4,23 +4,6 @@
 
 ## The current version (`d85535a`, December 14, 2026)
 
-**Against llama.cpp.** LexiEngine `d85535a` (December 14, 2026) against the last measured llama.cpp, b13132 (December 10, 2026): one Radeon RX 7900 XTX capped at 291 W, the same Qwen4-35B-A3B UD-IQ4_XS file on both, one request at a time. Drafting: both engines draft one token ahead with the model's own draft head; on LexiEngine the text is the same as without it. From 129,877 tokens up a 4-bit cache of the same size on both, rotated (q4_0h) on LexiEngine, q4_0 on llama.cpp.
-
-| Writes after a prompt of | LexiEngine, drafting | llama.cpp, drafting | LexiEngine, plain | llama.cpp, plain |
-|---:|---:|---:|---:|---:|
-| 45 tokens (65,536-token context) | **198.7 tok/s** | 109.1 tok/s | 162.7 tok/s | 98.0 tok/s |
-| 3,659 tokens | **189.4 tok/s** | 110.9 tok/s | 155.0 tok/s | 96.5 tok/s |
-| 14,339 tokens | **188.3 tok/s** | 108.5 tok/s | 151.5 tok/s | 93.9 tok/s |
-| 57,549 tokens | **181.1 tok/s** | 100.2 tok/s | 145.7 tok/s | 85.0 tok/s |
-| 129,877 tokens (262,144-token context) | **168.1 tok/s** | 89.3 tok/s | | 78.4 tok/s |
-| 250,348 tokens (262,144-token context) | **138.3 tok/s** | 82.4 tok/s | 124.4 tok/s | 67.9 tok/s |
-
-| Reading the prompt | First token: LexiEngine | llama.cpp | Reads: LexiEngine | llama.cpp |
-|---:|---:|---:|---:|---:|
-| 57,549 tokens | **20.6 s** | 31.8 s | **2,796 tok/s** | 1,812 tok/s |
-| 129,877 tokens | **57.7 s** | 164.6 s | **2,289 tok/s** | 792 tok/s |
-| 250,348 tokens | **117.8 s** | 429.0 s | **2,151 tok/s** | 586 tok/s |
-
 **Accuracy on `d85535a`.** Measured on December 14, 2026 on the engine as shipped in the image (Qwen4-35B-A3B UD-IQ4_XS, one Radeon RX 7900 XTX):
 
 | Check | LexiEngine `d85535a` |
@@ -38,24 +21,27 @@
 
 Recall rows: 262,144-token context (524,288 for the 467,827-token prompt) with the rotated 4-bit cache (q4_0h). Agent and structured rows: 65,536-token context, q4_1 cache.
 
-**Long context on `d85535a`.** Measured on December 14, 2026 on the engine as shipped in the image, model files read from NVMe, one Radeon RX 7900 XTX capped at 291 W, nothing else running. Qwen4-35B-A3B UD-IQ4_XS, 262,144-token context (524,288 for the last row), rotated 4-bit cache (q4_0h), 256 tokens written, one run a cell; `f13f84e` measured the same way on December 12:
+**Speed on `d85535a`.** Measured on the engine as shipped in the image, model files read from NVMe; one Radeon RX 7900 XTX capped at 291 W, one request at a time, nothing else running. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, 256 tokens written after each prompt, medians of 3 runs. LexiEngine drafts one token ahead with the model's own draft head, and the text is the same as without it. LexiEngine `d85535a` on December 14, 2026 and `f13f84e` on December 12.
 
-| Prompt tokens | First token: `d85535a` | `f13f84e` | Reads: `d85535a` | `f13f84e` | Writes: `d85535a` | `f13f84e` | Writes, drafting: `d85535a` | `f13f84e` |
+| Writes after a prompt of | LexiEngine `d85535a`, drafting | plain | LexiEngine `f13f84e`, drafting | plain |
+|---|---:|---:|---:|---:|
+| 45 tokens | 198.7 tok/s | 162.7 tok/s | 199.1 tok/s | 162.4 tok/s |
+| 3,659 tokens | 189.4 tok/s | 155.0 tok/s | 189.5 tok/s | 154.7 tok/s |
+| 14,339 tokens | 188.3 tok/s | 151.5 tok/s | 188.9 tok/s | 152.2 tok/s |
+| 57,549 tokens | 181.1 tok/s | 145.7 tok/s | 178.6 tok/s | 147.0 tok/s |
+
+LexiEngine `d85535a` reads prompts of 3,659, 14,339 and 57,549 tokens at 2,783, 2,851 and 2,796 tok/s (`f13f84e`: 2,452, 2,462 and 2,432). Large Q8_0 weight products now take 64 prompt tokens per GPU workgroup, which is where the faster reading against `f13f84e` comes from.
+
+**Long context on `d85535a`.** LexiEngine and llama.cpp b13335, the newest release, one after another on December 15, 2026, on the same card and model file: 262,144-token context, 256 tokens written, one run a cell, a 4-bit cache on each: rotated q4_0h on LexiEngine, q4_0 on llama.cpp. First token and reads are from the runs without drafting. Against `f13f84e` (December 12), `d85535a` gives the first token sooner: 57.7 s instead of 63.8 after 129,877 tokens, 117.8 instead of 129.1 after 250,348 and 261.2 instead of 291.5 after 503,973 (December 14).
+
+| Prompt tokens | First token: LexiEngine | llama.cpp | Reads: LexiEngine | llama.cpp | Writes, drafting: LexiEngine | llama.cpp | Writes: LexiEngine | llama.cpp |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 129,877 | **57.7 s** | 63.8 s | **2,289 tok/s** | 2,052 tok/s | | 136.9 tok/s | 168.1 tok/s | 169.1 tok/s |
-| 250,348 | **117.8 s** | 129.1 s | **2,151 tok/s** | 1,947 tok/s | 124.4 tok/s | 125.3 tok/s | 138.3 tok/s | 146.1 tok/s |
-| 503,973 | **261.2 s** | 291.5 s | **1,956 tok/s** | 1,760 tok/s | 102.7 tok/s | 102.4 tok/s | 116.9 tok/s | 115.4 tok/s |
+| 31,093 | 12.8 s | **11.4 s** | 2,440 tok/s | **2,770 tok/s** | **184.7 tok/s** | 104.8 tok/s | **149.6 tok/s** | 93.3 tok/s |
+| 62,383 | 26.3 s | **24.4 s** | 2,388 tok/s | **2,591 tok/s** | **183.6 tok/s** | 102.4 tok/s | **145.9 tok/s** | 91.5 tok/s |
+| 129,877 | 56.3 s | **54.5 s** | 2,316 tok/s | **2,400 tok/s** | **164.4 tok/s** | 99.1 tok/s | **136.6 tok/s** | 87.9 tok/s |
+| 250,348 | **115.1 s** | 115.2 s | **2,188 tok/s** | 2,184 tok/s | **150.0 tok/s** | 88.0 tok/s | **125.5 tok/s** | 80.4 tok/s |
 
-**Short and mid prompts on `d85535a`.** 65,536-token context, 256 tokens written after each prompt, medians of 3 runs; the draft head runs at depth 1:
-
-| Prompt | Writes: `d85535a` | with the draft head | `f13f84e` | with the draft head | Reads: `d85535a` | `f13f84e` |
-|---|---:|---:|---:|---:|---:|---:|
-| 45 tokens | 162.7 tok/s | **198.7 tok/s** | 162.4 tok/s | 199.1 tok/s | | |
-| 3,659 tokens | 155.0 tok/s | **189.4 tok/s** | 154.7 tok/s | 189.5 tok/s | **2,783 tok/s** | 2,452 tok/s |
-| 14,339 tokens | 151.5 tok/s | **188.3 tok/s** | 152.2 tok/s | 188.9 tok/s | **2,851 tok/s** | 2,462 tok/s |
-| 57,549 tokens | 145.7 tok/s | **181.1 tok/s** | 147.0 tok/s | 178.6 tok/s | **2,796 tok/s** | 2,432 tok/s |
-
-Large Q8_0 weight products now take 64 prompt tokens per GPU workgroup, which is where the faster reading comes from; writing is the same as `f13f84e`.
+After a 503,973-token prompt (524,288-token context, December 14, 2026) LexiEngine gives the first token in 261.2 s and writes 116.9 tok/s with the draft head (102.7 without it).
 
 **MedGemma 2 E4B on `d85535a`.** Q4_K_M, 65,536-token context, December 15, 2026, the better of two runs:
 
