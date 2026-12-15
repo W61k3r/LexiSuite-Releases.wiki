@@ -674,6 +674,8 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Export a verified copy | Copy a supported final artifact after the worker validates its receipt and recorded content digest. | /rust/train |
 | Deploy GGUF LoRA | Attach a verified compatible adapter and restart the target instance; active requests may be interrupted. | /rust/train |
 | Detach and restart | Remove a selected adapter and restart its instance; existing requests may be interrupted. | /rust/train |
+| Load adapter | Ask a running instance's engine to load an adapter file of its adapter folder; the engine checks it against the loaded model and answers. | /rust/train |
+| Unload adapter | Ask a running instance's engine to stop serving an adapter; the page then shows the engine's own list again. | /rust/train |
 | Native training matrix | Read the worker's reported operation matrix without inferring device or quality qualifications. | /rust/training/matrix |
 | Lexification | Inspect topology-bound search jobs, progress and receipt evidence without applying unverified results. | /rust/lexification |
 | Start Lexification | Search candidate settings on this instance; a restart may interrupt active requests. | /rust/lexification |
