@@ -27,11 +27,11 @@ Local AI is usually assembled from separate projects: a Linux distribution, an i
   - An **agent swarm**: a lead agent splits a task among workers on the same engine, with a Swarm page.
   - **Knowledge and Tables** for LexiAgent, **Skills and Prompts** pages.
   - **Fit and abliteration from a model of any precision**, with an advisory below full precision.
-  - Speed: measured on `d85535a` (December 14, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B reads long prompts 10 to 16% faster than `f13f84e`: after a 250,348-token prompt, with the rotated 4-bit cache, the first token in 117.8 s (129.1 before) and 124.4 tok/s writing; after 503,973 tokens, 261.2 s and 102.7 tok/s ([Benchmarks](Benchmarks)).
+  - Speed: measured on `d85535a` (December 14, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B reads long prompts 10 to 16% faster than `f13f84e`: after a 250,348-token prompt, with the rotated 4-bit cache, the first token in 117.8 s (129.1 before); with the draft head it writes 138.3 tok/s after that prompt and 116.9 tok/s after 503,973 tokens ([Benchmarks](Benchmarks)).
 
   [Release notes](Release-Notes), [every change](Changes-d85535a).
 
-- **An engine that keeps its speed as the context grows.** On `d85535a`, Qwen4-35B-A3B on one 24 GB card still writes 102.7 tok/s after more than half a million tokens of input, and recalls 10 of 10 planted facts from a 467,827-token prompt ([Benchmarks](Benchmarks)).
+- **An engine that keeps its speed as the context grows.** On `d85535a`, Qwen4-35B-A3B on one 24 GB card still writes 116.9 tok/s with its draft head after more than half a million tokens of input, and recalls 10 of 10 planted facts from a 467,827-token prompt ([Benchmarks](Benchmarks)).
 - **One GUI for the whole machine.** 1,165 features and 59 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
 - **Local by design.** Prompts, models and data stay on the machine.
 - **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
