@@ -6,7 +6,7 @@
 
 ## Before touching firmware
 
-1. [Download, check and flash](Install-From-USB) the newest `LexiSuite-<id>-secureboot-dev.img.xz` image. It carries `EFI/LEXIOS/OWNER.DER` on the `LEXIOS` volume.
+1. [Download, check and flash](Install-From-USB) the newest developer image, `LexiSuite-<id>-developer.img.xz`. It carries `EFI/LEXIOS/OWNER.DER` on the `LEXIOS` volume.
 2. If the PC has BitLocker or similar disk encryption, **secure the recovery key first**. Modifying firmware Secure Boot policy can trigger recovery at the next start. On Windows an administrator can temporarily suspend BitLocker for one restart using `manage-bde -protectors -disable C: -RebootCount 1`; do not proceed without a recovery route.
 3. Identify the expected certificate by its display name `CN=LexiSuite Development Secure Boot` and **SHA-256 fingerprint**:
 
@@ -42,7 +42,7 @@ Only the MSI path above has a device-specific walkthrough in the project context
 
 ## Expected boot and proof
 
-1. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4** (7.4-rc6). Before enrollment, the unknown development signature should be rejected.
+1. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4** (7.4-rc7). Before enrollment, the unknown development signature should be rejected.
 2. On the first LexiKernel Secure Boot, the signed loader creates its anti-rollback variable from the verified owner-signed file and logs `LK:UEFI:ROLLBACK-FIRST-CREATION:VERIFIED:V1`; subsequent starts reuse it. No operator command is needed.
 3. The console status should include **`DEVELOPMENT-signed image; NOT production qualified`** and **`Secure Boot: ON; firmware verified boot chain (dev certificate in db)`**. This is a reported state, not a substitute for independently checking firmware configuration.
 4. Continue [First Boot](First-Boot) on a trusted network. The presence of a setup-code field depends on configuration; it is not present by default.

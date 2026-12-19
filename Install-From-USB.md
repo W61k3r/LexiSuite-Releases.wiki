@@ -4,7 +4,7 @@
 
 ## Prepare and verify
 
-1. From the [download page](https://lexipanel.com/download/) (newest images, `d85535a`, December 14, 2026: LexiSuite and LexiSuite Developer), from [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-secureboot-dev.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**. The one exception is the all-in-one image of the earlier version `ad31b74` with Inkling-2-Mini inside (none is made for `f13f84e`), at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA): it is written the same way and needs a **32 GB or larger** stick.
+1. From the [download page](https://lexipanel.com/download/) (newest image, the developer image of `780bccb`, December 19, 2026), from [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-developer.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**. All-in-one images, which carry `d85535a` with a model in their model folder, are listed on the [download page](https://lexipanel.com/download/) and in [Getting Started](Getting-Started): they are written the same way and need the larger stick each one names.
 2. Identify the **entire removable device**, not a partition. Writing the wrong target destroys whatever is on it.
 
 ## Open the stick without booting
@@ -59,7 +59,7 @@ It verifies the image against its `.sha256` file, offers only USB disks, refuses
 
 ## Option C — Linux command line (`dd`)
 
-Verify the archive first with `sha256sum -c LexiSuite-<id>-secureboot-dev.img.xz.sha256`, then identify the device:
+Verify the archive first with `sha256sum -c LexiSuite-<id>-developer.img.xz.sha256`, then identify the device:
 
 ```sh
 lsblk -o NAME,SIZE,MODEL,TRAN,RM,MOUNTPOINTS
@@ -68,7 +68,7 @@ lsblk -o NAME,SIZE,MODEL,TRAN,RM,MOUNTPOINTS
 **Replace `/dev/sdX` only after independently verifying its model, capacity and removable status.** `/dev/sdX` is a descriptive placeholder, **not** a real drive to copy literally. Unmount partitions of the selected stick if they were automounted, and check the selected whole-disk destination again. Then run:
 
 ```sh
-xz -dc LexiSuite-<id>-secureboot-dev.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+xz -dc LexiSuite-<id>-developer.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 sync
 ```
 
@@ -76,7 +76,7 @@ Because this is a pipe, `dd` can finish after `xz` fails. For a safer script, en
 
 ```bash
 set -o pipefail
-xz -dc LexiSuite-<id>-secureboot-dev.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
+xz -dc LexiSuite-<id>-developer.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
 For extra integrity assurance, compare the SHA-256 of the decompressed `.img` stream with the release's `.img.sha256` file *before flashing*. Do not confuse it with the archive's `.img.xz.sha256` digest.

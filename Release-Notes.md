@@ -1,14 +1,83 @@
 # Release notes
 
+## `780bccb` · December 19, 2026 · Testing Image 31
+
+**380 changes since Testing Image 30 (`d85535a`, December 14), a security and feature release: 67,078 more lines of Rust and 8 new crates. LexiAgent runs on other Linux machines, reaches an engine on another machine over a pinned link, and uses GPIO, I2C, SPI, serial and PWM. The Panel lists every engine switch and passes every launch parameter on. The engine gives the same answers at the same speed as `d85535a`.**
+
+The complete list of changes is on [Every change in 780bccb](Changes-780bccb).
+
+#### LexiAgent on other Linux machines
+
+- The image's `LEXISUITE` volume carries LexiAgent for 64-bit ARM Linux (`agent/linux-arm64/`) and 64-bit Intel/AMD Linux (`agent/linux-x86_64/`): the program, `install.sh`, an AppArmor profile, a udev rule for PWM, a short guide and checksums.
+- `install.sh` installs for one account or for all, and `--uninstall` takes it away again. See [LexiAgent](LexiAgent).
+
+#### An engine on another machine
+
+- `lexi-engine --tls-auto` makes the engine's own identity once, keeps it, and serves TLS 1.3 with hybrid post-quantum key exchange only. The start line prints the pin.
+- LexiAgent reaches it with `--endpoint https://HOST:PORT/v1 --endpoint-pin HEX` and reads the engine's key from a file only its owner can read (`--model-key-file`).
+- In the Panel, the Model connection section of the LexiAgent page sets it up. See [LexiEngine on the network](Engine-Network-Access).
+
+#### GPIO, I2C, SPI, serial and PWM
+
+- LexiAgent reads and drives the lines, buses and ports that the person's allow-list names, and nothing else. Every output change is asked first and recorded.
+- The Panel's LexiAgent page edits the allow-list and reads the lines.
+
+#### Languages
+
+- 4,256 more interface texts translated across 44 languages, so far more of the Panel follows the chosen language. Texts that are not translated yet stay in English.
+
+#### Engine switches and launch parameters
+
+- An **Engine switches** page lists every switch the engine reads, with its help, default and running value, and saves the operator switches; `lexi-ctl parameters switches` does the same from the terminal.
+- A launch parameter outside the checked range is passed on with a warning, by the Panel and by the engine, instead of being refused. A short memory estimate is a warning too.
+
+#### Placement in memory and on disk
+
+- `--tensor-placement auto|ram|file` for Qwen4 on the processor and on Vulkan and for Gemma 4 on Vulkan; Qwen4 on Vulkan keeps the experts that do not fit in a packed file.
+- `--prefix-archive-mib`: Qwen4 on the processor keeps prompt prefix states in files on disk and restores them exactly.
+
+#### For agent clients
+
+- A request with fields the engine does not use is served, with a notice that names each field.
+- A reasoning-loop guard ends a reply that repeats itself, and control tokens inside a message are read as text.
+
+#### The Panel and lexi-ctl
+
+- `lexi-ctl` covers the whole Panel; the [Panel command line](Panel-Command-Line) page lists its topics.
+- Development tools pages over the `lexi-dev` kit: Rust projects, objects, shaders and the Loom compiler.
+- Crash messages from other machines: a Fleet setting chooses which machines are heard, fleet machines only by default.
+
+#### Speed
+
+The engine gives the same answers and the same speed as `d85535a`: checked December 19, 2026 on the same card and model file, 62 of 62 test answers identical, reading and writing speed within 1%. The figures on [Benchmarks](Benchmarks) stand, labeled `d85535a`.
+
+#### Tested
+
+380 changes since `d85535a`. 3,142,138 lines of Rust in 769 crates. 26,503 tests passed on this version, none failed:
+
+| Workspace | Passed | Failed |
+|---|---|---|
+| LexiEngine | 9,795 | 0 |
+| Panel | 7,682 | 0 |
+| LexiOS with LexiKernel | 9,026 | 0 |
+
+The image passed all nine boot checks, Secure Boot included.
+
+#### Download
+
+- `LexiSuite-780bccb-developer.img.xz`, the image, 1,423 MiB, SHA-256 `f54b4d8b1f971f310b98515799b8b9312eafec6a506fbd1f11b06207f3d3c719`. It is on the [download page](https://lexipanel.com/download/) and on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite).
+- All-in-one images carry `d85535a` (see below and the [download page](https://lexipanel.com/download/)).
+- Secure Boot: the image is signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
+
 ## `d85535a` · December 14, 2026 · Testing Image 30
 
-**446 changes since Testing Image 29 (`f13f84e`, December 12), the largest release so far: 464,015 more lines of Rust and 207 new crates. A second edition, LexiSuite Developer, carries a complete offline Rust development kit. LexiAgent gains an agent swarm, Knowledge and Tables. Fit and abliteration take a model of any precision. Qwen4 reads long prompts 10 to 16% faster, with the same answers.**
+**446 changes since Testing Image 29 (`f13f84e`, December 12), the largest release so far: 464,015 more lines of Rust and 207 new crates. The image is the developer image: it carries a complete offline Rust development kit. LexiAgent gains an agent swarm, Knowledge and Tables. Fit and abliteration take a model of any precision. Qwen4 reads long prompts 10 to 16% faster, with the same answers.**
 
 The complete list of changes is on [Every change in d85535a](Changes-d85535a).
 
-#### LexiSuite Developer
+#### The developer image
 
-- A second image of the same version with a development kit on board: a Rust toolchain, an offline crate store and the `lexi-dev` tools, 30 command families to build, test, format, lint, search, edit, document, benchmark and version Rust projects on the machine itself, with no network.
+- The image carries a development kit: a Rust toolchain, an offline crate store and the `lexi-dev` tools, 30 command families to build, test, format, lint, search, edit, document, benchmark and version Rust projects on the machine itself, with no network.
 - Turn it on in the Panel under LexiAgent; the Terminal and LexiAgent then use it in your own project folders.
 - The kit is written in LexiSuite's own Rust: 341,576 lines, including its own version control, HTTP client, regular expressions, linker planning and image tools.
 
@@ -51,10 +120,9 @@ The image passed all nine boot checks, Secure Boot included.
 
 #### Download
 
-- `LexiSuite-d85535a-secureboot-dev.img.xz`, 1,024 MiB, SHA-256 `172830ecaf22fbffbd5831403384f5569997dabbabfd132633decbd0dc90625d`.
-- `LexiSuite-d85535a-developer.img.xz` (LexiSuite Developer), 1,369 MiB, SHA-256 `b68cfa3e7f014eef4ee5c190ee575e1a848361a10a65109d93b4d8f0365ca367`.
-- `LexiSuite-d85535a-qwen4-developer.img.xz` (LexiSuite Developer with Qwen4-35B-A3B in its model folder), 36.3 GB, 44.6 GB when written (a 64 GB stick or larger), SHA-256 `6c35fe7e0c8b21ea4d94ad13ef4289ade02d30e7a9809ff6774204d693468776`.
-- The first two are on the [download page](https://lexipanel.com/download/); all three are on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite), and the Qwen4 one is also in its own repository, [Qwen4-35B-A3B-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image).
+- The image of this version is replaced by the developer image of `780bccb`.
+- `LexiSuite-d85535a-qwen4-developer.img.xz` (the developer image with Qwen4-35B-A3B in its model folder), 36.3 GB, 44.6 GB when written (a 64 GB stick or larger), SHA-256 `6c35fe7e0c8b21ea4d94ad13ef4289ade02d30e7a9809ff6774204d693468776`.
+- It is on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and in its own repository, [Qwen4-35B-A3B-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image).
 - Secure Boot: the images are signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
 
 ## `f13f84e` · December 12, 2026 · Testing Image 29
@@ -128,5 +196,5 @@ The image passed all nine boot checks, Secure Boot included.
 
 #### Download
 
-- `LexiSuite-f13f84e-secureboot-dev.img.xz`, 1012 MiB, SHA-256 `78483dbd365aa2dcd1249d03fa09327771a74ea9516975e2aaed3dcb7f6b04f8`. It is on the [download page](https://lexipanel.com/download/), on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases).
+- The image of this version is replaced by the developer image of `d85535a`.
 - Secure Boot: the image is signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.

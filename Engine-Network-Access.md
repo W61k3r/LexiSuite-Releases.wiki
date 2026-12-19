@@ -1,12 +1,16 @@
 # LexiEngine Network Access
 
-LexiEngine is loopback-only by default. A public TCP bind is refused with the same diagnostic as before:
+LexiEngine listens on loopback (127.0.0.1) by default. An address that is not loopback (`--host 0.0.0.0`, or a LAN
+address) never stops the start; what the engine does depends on the options given with it:
 
-```
-invalid request: cleartext engine HTTP may bind only loopback; use a TLS reverse proxy for remote access
-```
+- With TLS (`--tls-cert`/`--tls-key`, or `--tls-auto`): it serves TLS on that address.
+- Without TLS, with an API key the engine accepts (for example `--api-key-file`): every route, health and metrics
+  included, needs the key, and the start log warns that the traffic is not encrypted. `--allow-cleartext-lan` asks
+  for this mode by name; it needs `--api-key` or `--api-key-file` and cannot be combined with TLS.
+- Without TLS and without a key: it serves plain HTTP open to that network, and the start log says so in a warning
+  line before the model loads (`listening on ... with plain HTTP and NO API KEY`). Set a key or listen on 127.0.0.1.
 
-A remote client has two explicit transport choices. The choices apply to the native single-model serving entry point (including its composed image and media routes).
+A remote client has three explicit transport choices. The choices apply to the native single-model serving entry point (including its composed image and media routes).
 
 ## TLS in the engine
 
@@ -22,6 +26,57 @@ Use an HTTPS base URL in the client. Trust the issuing CA or explicitly trust th
 The TLS key file must be regular, must not be a symlink, and must be owner-readable and inaccessible to other users on Unix systems. The server validates both files and their matching key **before binding**. Invalid or incomplete credentials refuse startup; one TLS flag without the other is an error. TLS traffic terminates in the engine using the first-party TLS state machine, then passes to the engine's existing bounded HTTP/1.1 router via a loopback-only internal transport. Clients must use HTTPS on the configured listener, not HTTP.
 
 **Current restriction:** the implemented server-side handshake supports **TLS 1.3 only**. It rejects TLS 1.1 and TLS 1.2 handshakes, including TLS 1.2 clients that omit extended master secret. Client-side TLS 1.2 support in the shared TLS crate is a separate feature.
+
+## Secure link between LexiAgent and LexiEngine (optional)
+
+When LexiAgent on one machine uses a LexiEngine on another, the two can talk over a link that both ends of LexiSuite
+build themselves. It is optional: an engine serves it only when started with `--tls-auto`, and nothing else changes
+for other clients of other engines.
+
+What the link is:
+
+- **TLS 1.3 only**, in LexiSuite's own implementation. Older protocol versions are not offered.
+- **Hybrid post-quantum key exchange only** (X25519MLKEM768). The session key is safe unless both the classical and
+  the post-quantum part are broken, which also covers traffic that is recorded today and attacked later.
+- **A second, hash-based signature** (SLH-DSA) on the engine's certificate beside the ordinary one.
+- **Trust by pin, not by certificate authority.** The engine makes its own identity once. The agent accepts exactly
+  that identity and no other; public certificate authorities play no part, so a certificate issued by someone else
+  for the same name is refused.
+- **The API key travels inside the tunnel**, and only after the pin has matched.
+
+On the engine machine:
+
+```
+lexi-engine ... --host 0.0.0.0 --port 8443 --api-key-file KEYFILE --tls-auto ~/.config/lexiengine/tls
+```
+
+The first start makes the identity in that folder (the key file is readable by its owner only) and every later start
+reuses it, so the pin stays the same. The start log prints the pin and the matching agent options:
+
+```
+lexi-engine: TLS 1.3 with X25519MLKEM768 required, certificate pin <64 hex digits> (new); agent: lexi-agent --endpoint https://HOST:PORT/v1 --endpoint-pin <64 hex digits>
+```
+
+On the agent machine, use those two options (or `model_endpoint` and `model_endpoint_pin` in the person's own
+`config.json`; a project folder cannot set them):
+
+```
+lexi-agent --endpoint https://ENGINE-HOST:8443/v1 --endpoint-pin <64 hex digits> run "..."
+```
+
+When the engine also has a key (`--api-key-file FILE`), put the key on the first line of a file on the agent machine
+that only its owner can read (`chmod 600`), outside the folder the agent works in, and add
+`--model-key-file /path/to/engine.key` (or `model_key_file` in `config.json`). The key is sent only inside this link
+and never appears in the session record or output. Plain `http://` to another machine is refused, with or without a
+key.
+
+A wrong pin, a missing pin, or an engine that does not offer the hybrid exchange each stop the connection with one
+line that names the fix. To give an engine a new identity, move its `--tls-auto` folder aside and start it again; the
+new pin then has to be given to its agents.
+
+Who can use it: LexiAgent. An engine started with `--tls-auto` does not accept ordinary OpenAI-style clients, which
+do not speak this link; serve those from an engine started with `--tls-cert`/`--tls-key` or the keyed LAN mode below.
+`--tls-auto` cannot be combined with either of those on the same engine.
 
 ## Authenticated cleartext LAN
 

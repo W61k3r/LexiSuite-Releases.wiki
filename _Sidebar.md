@@ -45,6 +45,7 @@
 
 ## APIs and reference
 - [Panel API](Panel-API)
+- [Panel command line (lexi-ctl)](Panel-Command-Line)
 - [OpenAI-compatible API](API-OpenAI-Compatible)
 - [LexiEngine launch options and API behavior](Engine-API)
 - [LexiEngine on the network (TLS, API keys)](Engine-Network-Access)
@@ -65,5 +66,6 @@
 - [License](License)
 - [Third-party credits](Third-Party-Credits)
 - [Release Notes](Release-Notes)
+- [Every change in 780bccb](Changes-780bccb)
 - [Every change in d85535a](Changes-d85535a)
 - [Every change in f13f84e](Changes-f13f84e)

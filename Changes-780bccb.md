@@ -1,0 +1,411 @@
+# Every change in `780bccb`
+
+This page lists every change between the published version `d85535a` (Testing Image 30, December 14, 2026) and `780bccb` (Testing Image 31, December 19, 2026): 380 changes in 794 files, 181,726 lines added. The summary is in the [release notes](Release-Notes).
+
+| Product | Changes |
+|---|---:|
+| LexiEngine | 80 |
+| LexiAgent | 74 |
+| LexiPanel | 143 |
+| LexiSuite Developer kit | 23 |
+| LexiOS and LexiKernel | 10 |
+| Documentation | 50 |
+| **All** | **380** |
+
+## LexiEngine (80)
+
+- A card measurement for decode planning: read rate by grid size, the cost of a dependent dispatch and joining steps in one dispatch. `65f5747a9`
+- GSQ step budgets and held-back calibration rows, joined and taken out again before the release by `32b334c9d`. `b12f249fd`
+- Quantize job: per-class conversion policy, resumable GGUF writing, a job score, streamed large-tensor adapter merge and a Q8_0 n-gram table on Vulkan, joined and taken out again before the release by `6e38fa65f`. `12f23070b`
+- The server example now compares split Flash-Next requests against one uninterrupted prompt using a fixed token limit to verify output consistency. `6a933d43e`
+- The Inkling backend gains a comparison path that checks continuation and split prompts against fresh logits and replies for correctness. `d70243294`
+- Inkling continues from the last complete prompt pass when an extension turns a short tail into a full pass. `1584c3963`
+- Drafted tokens are verified when every sequence slot is busy too. `bb78a2c00`
+- Wide decode batches now share packed mixing weights between rows, reducing redundant work during multi-sequence inference. `0d8760c3d`
+- Recurrent state columns are reused across wide decode batches on qualified cards, improving throughput for multi-sequence generation. `28fd55410`
+- Wide decode is a setting of each Qwen4 instance, used for batches of four sequences or more on the cards it is qualified for. `f654c8083`
+- inkling-convert writes a converted Inkling 2 file straight from a checkpoint, repacking NVFP4 experts and mapping tensor names itself. `e82ada0b0`
+- The cache-type options now select the packed cache for Gemma 4 and Qwen 3.5 on Vulkan, falling back to f16 with a notice for unsupported types. `506ddd7ac`
+- Inkling on Vulkan now falls back to the nearest stored cache row format with a notice instead of refusing an unsupported cache type. `b98658258`
+- A single loaded model now answers requests for any model name, and out-of-range sampling values, zero parallel, and zero context start with a notice instead of failing. `078c084d4`
+- A network listen address starts the engine: with a key the engine requires it, without one it serves that network and says so in a warning line before the model loads; the Panel shows the same line in the launch plan. `604fd4a63`
+- A request without an output limit now runs until the model stops instead of being cut at 256 tokens, and a limit larger than the remaining context is reduced to fit rather than refused. `aea65ec3a`
+- A request without an output limit or with zero now defaults to half the model context, and a limit above the server ceiling or context is reduced to fit instead of being refused. `a03c16830`
+- Tests verify that an omitted or zero output limit resolves to half the context and that a limit exceeding the remaining room is reduced rather than rejected. `5b1ad707e`
+- A prompt that fills the entire context now returns a context_length_exceeded error code so that agent clients can shorten the conversation and retry automatically. `b4460c87e`
+- Requests from agent clients naming a different model, sending unsupported reasoning levels, or including extra fields are now served correctly instead of being refused. `a608a5f20`
+- A reply that reaches its output limit inside a tool call is now served as text with a length finish reason instead of returning an error that causes the client to retry. `50d3ce8c7`
+- Gemma 4 on Vulkan now places buffers that exceed card memory into system RAM, and the planner reports card, RAM, and projected SSD byte usage. `c06a34718`
+- Host memory short at admission is an alert that names the bytes needed, the headroom and what is free, and the engine starts. `d16de6c66`
+- Loom native turns the engine's kernel plans into GFX11 code objects offline (`lexi-engine-quantize loom native`). `ba1783b43`
+- JSON-mode grammar masks are reused across tokens and the device sampler uses a bit per vocabulary entry, cutting host time per JSON token significantly. `4b7194011`
+- A JSON answer cut at the output limit is now served as written instead of returning a 500, and each constrained generation logs its kind and prompt length. `a3ed93a93`
+- Shader variant lists for Vulkan operations, matrix multiplication, training kernels, and two model families move into a shared shader-table crate that every build script consumes. `0da313093`
+- Constrained grammar requests now reuse token tries and kept masks across requests sharing the same grammar, and each request logs a detailed cost breakdown when it finishes. `b8de3a1af`
+- Listening sockets now open before the model loads so that incoming requests queue instead of being refused with a connection error during startup. `7ac9d200e`
+- Qwen4 on Vulkan spills experts to a packed file when they exceed resident slots, Gemma 4 shares the tensor placement policy, and Qwen4 on CPU restores complete state at a saved prefix boundary. `9bf1aba3f`
+- Operator options are declared in a single table and exposed through the options-json flag and the accelerator capabilities report, with a test that catches undeclared switches. `f6bbb1cce`
+- Health endpoints answer immediately with a 503 status and loading state while the model is still loading, instead of blocking until the load finishes. `4df9f8986`
+- Lock files: the placement crates the server now links; no outside crate added. `9b3b28c43`
+- The shader build switch class table now lives in the shader table crate after a merge. `93ddb302e`
+- Switch classes now use the option table's area names for consistent labelling. `dbff36f98`
+- The switch inventory calls a switch unused only when no linked crate reads it in running code. `cb160d99b`
+- A reasoning-loop guard detects repeated cycles in every reply lane, logs a notice, exposes a metric counter, and marks the reply's usage with loop details on all API endpoints. `66856ffcb`
+- The thinking controller, off unless an environment setting turned it on, is taken out of the sampler with its tests and switch. `e1da7b1a7`
+- The reasoning-loop detector looks for periods up to 1,048,576 tokens or lines, whatever the settings ask, with saturating counts. `6dcd94e3f`
+- The swarm registry keeps at most 4,096 finished sequences, evicting the oldest first, and a group with all sequences gone responds as unknown. `3f46420c5`
+- Waiting group requests now share a single fair ordering that is computed once and kept until the waiting set or charges change. `e336a0d12`
+- A request's place in the loop-guard table ends with the request, however it ends. `264a58956`
+- A request with fields the engine does not use is served, with a notice that names each field. `05d8f269c`
+- The engine contract test now verifies that an output limit within the context window is served as sent. `5d1e39e11`
+- Qwen4 quantization now refuses a token table that is not two-dimensional by reading it through a rank check before processing. `cb78bf7dc`
+- The qremake fit refuses a fit with no rows or columns before the solver runs. `3a5f09b09`
+- The engine now plans shared Qwen4 cache pools and per-rank host buffers to improve memory layout during inference. `ddbf5d92a`
+- The prefix cache archive now supports device snapshots and automatic invalidation to keep cached state consistent. `fbe11b1b3`
+- The serve and plan command help text now describes Qwen4 placement options for clearer operator guidance. `e321555d2`
+- Shader admission counts workgroup invocations with checked multiplication. `898b91793`
+- Qwen4 on the processor pages dense weights and attention rows beyond the memory it has, from packed matrix tiles, with cache rows in files of its own. `cad49ea71`
+- Cold dense projections in Qwen4 checkpoints are now read through a bounded reference reader, and large convolution vectors are tiled to keep rows intact across reads. `77cafd40b`
+- Qwen4 CPU plans now respect an explicit memory ceiling before a supervised allowance, report the full working set including transactional copy and expert cache, and warn when paging leaves a shortfall. `d72b31dbf`
+- Shader build now starts compilation based on available free memory, can rerun a stopped build, and never fails solely for lack of room. `d24719452`
+- The engine slot endpoint now reports is_processing and the current token count in real time while a request is actively generating. `984de20bf`
+- Qwen4 Vulkan inference now routes on the device with partial expert caching by spilling uncached experts to host memory and fetching them over the bus during decode. `72c3a8b01`
+- When part of each expert block is cached on the card and the rest is spilled, a hot-swap mechanism promotes frequently accessed spilled experts into cached slots to improve decode throughput. `4b053b9dc`
+- A self-made TLS identity can now be pinned by its authority certificate digest using hybrid X25519MLKEM768 key exchange for stronger connection verification. `9ac6b7c0f`
+- The engine can generate its own pinned TLS identity with a single flag, serve TLS 1.3 with X25519MLKEM768 required, and print the pin and agent connection options. `abb581dde`
+- The reasoning-loop guard now defaults to a recover action that closes thinking, retries once without it, and stops on a second loop, with metrics and log reporting. `1da683de3`
+- A malformed environment variable for an engine setting now produces a warning and falls back to the default instead of stopping the engine at startup. `bbe90bc5f`
+- Client text that spells a control token is now read as plain text by default so chat markers inside pasted code or tool results stay as text rather than being interpreted as control tokens. `1a42c8043`
+- State parts beside a control spelling are now placed correctly in the marked prompt instead of being refused, and a malformed swaps-per-token value logs a warning and falls back to the default. `53822d5f9`
+- Constrained sampling now sends allow-lists to the device in their shortest form using kept buffers written only when changed, reducing per-token upload bytes. `6c285608a`
+- The Qwen4 expert spill file is placed beside the model and reports its size, free space, and host memory, falling back to model-file reads when the folder is too small. `e56f47a6f`
+- The GSQ change of `b12f249fd` is taken out again; GSQ works as in T30. `32b334c9d`
+- The quantize job changes of `12f23070b` are taken out again; the quantization tool works as in T30. `6e38fa65f`
+- The engine help text now shows the expert folder default as located beside the model file, matching the actual runtime behavior. `b00b09112`
+- The engine warns instead of refusing on invalid wide-decode, Qwen4 cache cell, or device list values, and the expert SSD directory default in help text is corrected. `e8a8d5179`
+- Paged Qwen4 projections on the processor check the length of a short dense tile before they read it. `b96d3f151`
+- The plan budget taken from the memory budget setting is computed with saturating arithmetic. `c945da728`
+- Scheduler tests for full-length runs now choose the notice loop-guard action so every token is served while the loop is recorded. `1ccdaaf8d`
+- Embedding test: a request that names another model is served by the loaded model. `89aaab8ee`
+- Two test fixture library names used in the agent package reader test are registered in the data-only linkage table. `f29ed3bf8`
+- A memory budget out of range or not a number gives a warning, and the engine starts with the default. `823cf95cf`
+- The plan command now warns about out-of-range limits and continues with default values instead of refusing to produce a plan. `b5ebe96e9`
+- An unreadable cache-cells or write-workers environment variable now warns and uses the default instead of stopping the Vulkan model load. `da364f0c2`
+- One tensor placement policy, `--tensor-placement auto|ram|file`, for Qwen4 on the processor, Qwen4 on Vulkan and Gemma 4 on Vulkan; the plan reports it; Panel setting `TENSOR_PLACEMENT`. `c789a8b06`
+- Host cache settings (`--cache-ram-mib`, `--cache-reuse-tokens`, `--ram-floor-mib`) outside the expected range give a warning and are used as given. `69d9e7c2c`
+- A prefix archive (`--prefix-archive-mib`) keeps the prompt prefix states of Qwen4 on the processor in files, checks them and restores them exactly; Panel setting `PREFIX_ARCHIVE_MIB`. `4b76750d1`
+
+## LexiAgent (74)
+
+- The xz reader gains branch-filter decoders for x86, PowerPC, IA-64, ARM, ARM Thumb, SPARC and ARM64 instruction encodings. `cbfdde336`
+- Tests cover the new branch filters with hand-derived vectors, round-trip checks, four-filter chains, refusals and seeded property checks. `73ee2c284`
+- xz reader: an xz SquashFS block behind the x86 branch filter decodes. `f93238bc7`
+- LexiAgent on 64-bit ARM Linux: file reading, the key and secret stores, sandbox binds, desktop start settings and pairing use the ARM values of O_NOFOLLOW and O_DIRECTORY. `c7cfce5f7`
+- LexiAgent: model reply lengths and file line counts saturate on 32-bit targets. `ec0c6171b`
+- A setup command saves the engine address and model name in the user's config, and a client role unit runs the companion on the first console as its own unprivileged account. `b29e6b2a1`
+- Swarm: a worker run reads the time with the controller or supervisor lock held, so the supervisor never sees an older time. `9bb9465b2`
+- LexiAgent: the desktop operator parts (computer, ui-tree, vision, remote-console) are linked and can be chosen; each needs a confirmation at the physical keyboard and an approval per action. `1150c1979`
+- `lexi-agent doctor` reports the screen and input states from the checks of this machine, naming each check that failed. `a3be59520`
+- LexiAgent: a start test on a real display, run on request only. `1faa71369`
+- A DEFLATE member's compressed data in a ZIP archive is now bounded by its declared size before being loaded into memory. `44cb55526`
+- A gzip header name or comment is now capped at 4,096 bytes; the rest is read and checked but not held in memory. `c58f286ed`
+- An XZ or LZMA dictionary size that is never allocated is no longer charged against the member budget. `e1b101484`
+- A Zstandard window size that is never allocated is no longer charged against the member budget. `dd32c58c0`
+- Agent tools: no number of calls ends a session; the call book forgets its oldest entry when full. `c11ec15d9`
+- The ZIP reader now bounds a DEFLATE member's compressed data by its declared size before loading it into memory. `4c876084b`
+- The gzip reader keeps only the first 4,096 bytes of a header name or comment and reads the rest without holding it in memory. `e14611cce`
+- The XZ and LZMA readers no longer charge a dictionary size that is never allocated against the member budget. `de7e437d8`
+- The archive reader bounds names held for duplicate and case checks by the member budget and reports when the check was partial. `d322916b5`
+- A full-decode test verifies gzip, ZIP, xz and zstd files against the original and measures decoding speed. `d6e813d3d`
+- Decoders now read the deadline clock once every 4,096 calls instead of several times per output byte, improving throughput without changing output. `6f497f0fb`
+- Once a clock read finds the deadline passed, every later check in the decoder meter refuses immediately without reading the clock again. `85452d612`
+- The capture reader now reports and counts damaged packets, unparsed messages, and unknown block types as warnings and continues reading instead of stopping. `19700e4f9`
+- The image reader no longer repeats the file's own text in the error message when it encounters an unknown media type. `c04df9de5`
+- XAR reader: a stop for an unknown heap encoding or member type is given in fixed text. `d06b28422`
+- RPM reader: a stop for an unknown payload format or compressor is given in fixed text. `7839b80c0`
+- Text reader: XML attributes and elements with a credential name are reported by kind and length, and connection strings join the credential names. `895fe87a7`
+- The filesystem reader now treats filenames as case-sensitive on ext volumes, so files differing only by letter case are listed and read correctly. `5a274c17c`
+- Optical image reader: stop messages and warnings name the offset or field in fixed text, never text from the image. `e57db8f56`
+- Reader memory budgets now follow free host memory minus the engine reserve, removing the fixed read and deadline ceilings. `df1c9c6d6`
+- The capture reader now counts packets instead of charging them as members, and TCP prefix extraction stops at half the output budget and continues reading. `27e56aedb`
+- The scanner now counts ordinary entropy windows in the summary and records only high-entropy runs. `0f546293d`
+- Image file bookkeeping and compare names now follow free host memory instead of fixed limits of 64 MiB and 262,144 names. `7fb429841`
+- The development suite tools now refuse to run from a folder that any account can change. `b9c9cc0bd`
+- The memory reader now checks held bookkeeping through a read so that tracked allocations are correctly accounted for during analysis. `4e5e74d3d`
+- XAR reader: counted items are not charged as members, and held bookkeeping follows free memory. `7c5071c8d`
+- SQLite reader: counted items are not charged as members, and held bookkeeping follows free memory. `a5a1c607a`
+- Hex record reader: counted items are not charged as members, and held bookkeeping follows free memory. `2318f5968`
+- SquashFS reader: counted items are not charged as members, and held bookkeeping follows free memory. `598bf80a0`
+- Text reader: counted items are not charged as members, and held bookkeeping follows free memory (text and plist). `918ed6714`
+- ASN.1 reader: counted items are not charged as members, and held bookkeeping follows free memory (DER and PEM). `15740509c`
+- Log reader: counted items are not charged as members, and held bookkeeping follows free memory (auditd, EVTX and journal logs). `80069ba2a`
+- Windows archive reader: counted items are not charged as members, and held bookkeeping follows free memory (CAB, CFB, MSI and 7z). `56f927798`
+- Filesystem reader: counted items are not charged as members, and held bookkeeping follows free memory (disk, ext and FAT images). `0679d86bc`
+- Package payloads: .deb data and RPM payloads are read as a stream. `c48366cb5`
+- Swarm worker gate: a command that is a script of more than plain words matches no allowed prefix. `7f08576a3`
+- A line with nothing on it in a CSV file is no longer treated as a data row when building a table. `eb484307f`
+- A blank line in a single-column CSV file is now preserved as an empty value instead of being dropped. `d01c4460a`
+- The header record in a CSV table is now explicitly named with its type for clarity. `7d975ae35`
+- A PEM block of an undecoded kind is now noted and the rest of the bundle continues to be read. `fab85c521`
+- Linux package and hex record readers: a test for counted record lines. `0d3fd08bb`
+- Skill folders: a file is read only at the size that was checked; a file that grew in between is refused as changed. `61fbb83ef`
+- A full undo store now evicts its oldest entries and reports the eviction instead of refusing the file write. `d3346cfbc`
+- A swarm worker waiting for the engine or having its prompt read is no longer marked as stalled, and progress events are surfaced in structured output. `5037c6a1c`
+- The ZIP reader now provides an archive handle with whole-member reads within a size limit and true prefix reads. `733d1ecd5`
+- The embedded-object scanner now uses an identification table with header signatures and their confirmation to recognise file types. `48c11abd1`
+- Extension packages now open through the ZIP reader before plain ZIP, the scanner uses the identification table with each reader's own check, and certificates receive SHA-256 fingerprints. `5dbdac04e`
+- File writes: a full read store forgets its oldest reads instead of refusing, and a change to a forgotten file asks the agent to read it again. `a761ebf55`
+- When a sequence is cancelled in swarm-cancel, its children are reparented to the parent sequence instead of being orphaned. `5764f74a5`
+- The raw reader now counts windows and records consecutive windows of one entropy band as a single span for more compact output. `6ba5e48ee`
+- The coding agent now reports when a read discards older reads, surfacing that information directly in its answer. `2e730b91f`
+- Package reader: a ZIP opener, and the development tool crate names. `be6e3e8d6`
+- Text search and file search now work inside linked worktrees and submodules, and a failed call displays its error text on the terminal line. `111a593b8`
+- When auto mode asks a question that an allow rule would normally approve, the prompt now names the rules file so the user knows how to grant permission. `04def3d83`
+- A model endpoint address written with a trailing /v1 or /v1/ path is now accepted and normalized automatically instead of being refused. `c45dda5ee`
+- Auto mode is now the default for every session, with a folder lock that confines actions to the session folder; both switches are set at startup and shown in an advisory note. `97d6db6b5`
+- LexiAgent reaches an engine started with `--tls-auto` at `--endpoint https://HOST:PORT/v1` with `--endpoint-pin HEX`; plain http to another machine is named as such. `b91bcc79d`
+- The agent setup flow now proposes a secure link when connecting to an engine on another machine, accepts a pasted agent line, and saves the address and pin together. `a2c5623c1`
+- LexiAgent reads the key of an engine on another machine from a file only its owner can read (`--model-key-file`), and the paired model route is wired into sessions. `08c1ee0cb`
+- New bench and redteam commands run qualification tasks and the red team corpus against the configured model through the agent's own session loop. `ddf061d0c`
+- `lexi-agent skill inspect` and `skill install`: a packed skill is checked hash by hash and installed for its owner only, never over an installed skill. `844d6a224`
+- A new board crate gives the agent access to GPIO, I2C, SPI, serial and PWM through an allow-list, with every output change recorded in the session. `aa9ae9102`
+- LexiAgent board: `board release` (and `gpio_write` with `"release"`) returns lines to inputs; a PWM file the account cannot write names the udev rule that opens it; a busy line says how a line this program drives is read back. `84e45c54f`
+- The image carries LexiAgent for other Linux machines on its LEXISUITE volume: `agent/linux-arm64/` (64-bit ARM) and `agent/linux-x86_64/` (64-bit Intel/AMD), each with the program, `install.sh` (install for one account or all, `--uninstall`), an AppArmor profile, a udev rule for PWM, `README.txt` and `SHA256SUMS`. `9414f5d0e`
+
+## LexiPanel (143)
+
+- Panel language packs: 4,256 more interface texts translated across 44 languages, so far more of the Panel follows the chosen language. `b125e90db`
+- Panel language packs: three superseded phrases keep their corrected English in every pack. `780bccb9e`
+- Graph Gauntlet now has a server-side leaderboard showing the top ten scores per chart, a cross-chart best-run tab, and the player's rank, with server-validated scores and per-user rate limits. `4b3bfeebc`
+- The Panel gains repository and search routes that call development front ends for status, log, diff, show, branches, fsck, search, and file listing, with input validation and structured error responses. `77ee49c1a`
+- Add routes for build, test, check and agent-work operations in a work tree, including listing runs, starting test or lint runs, and viewing agent tasks and evaluations. `9f8c9b9af`
+- Add routes for shader compilation and validation, object file symbol and address lookup, and disk image recipe plans with partition table inspection. `4ca7b79e0`
+- Add routes that list every development front end with its commands and run a single command in a work tree, restricting mutating commands to administrators. `808f4f531`
+- Serve 34 development routes under /api/dev/ for administrators, running front ends inside the Panel process against work trees in the development suite. `eb5e8b6ad`
+- Add a Repository page showing work tree changes grouped as staged, changed and new, commit history with a chart, diffs, branches, and a repository check. `16695f1ca`
+- Add a Build and test page displaying recorded test, lint and format runs with compiler messages, a pass/fail chart per run, and a form to start new runs. `881bed27d`
+- Add a Search work tree page with literal and pattern text search, case options, file globs, highlighted matches, and a file name search. `8da855e32`
+- Add an Objects page showing a program or library's format, sections and symbols, with a section size chart and address lookup in symbols and debug lines. `abcdca879`
+- Add an Images page displaying an image recipe's plan, stored image checks with a partition space chart, and a disk's partition table. `5f33a920a`
+- Add a Development tools page listing every front end and its commands, with a form to run one command in a work tree, restricted to administrators for mutating commands. `1f7e0a0c7`
+- Add an Agent work page showing recorded agent session tasks with steps and checks, searchable transcripts, and evaluation runs with a steps-per-run chart. `e69b25f99`
+- Development pages now load their own stylesheets and scripts correctly, a missing work tree shows a helpful creation hint, and the page navigation links are spaced as buttons with the current page marked. `25bcc0608`
+- The repository history and diff routes now pass the correct arguments to the underlying commands, and the path filter field is removed from the page since the command does not support it. `6501984f8`
+- The repository status view no longer lists untracked files a second time under the unmodified section. `32fe70889`
+- Launch settings outside the checked range now produce a warning and are passed to the engine as typed instead of being refused. `677863909`
+- Panel tests are updated to expect warnings and pass-through values for launch settings instead of refusals. `87d96776a`
+- A read that fails before any answer is asked again twice before it is shown as a failure. `157dcd378`
+- The memory estimate now accounts for the rotated 4-bit cache, so starting the engine with q4_0h is no longer refused. `2049e9cb1`
+- A cache type the memory estimate does not recognize now produces an alert instead of stopping the engine start. `8add25142`
+- Launch warnings now appear on every page that saves, creates or switches in the page's language, and saved profiles pass vision projector and image token bounds correctly to the engine. `c7ab6737d`
+- Instance creation, device changes, recommendations, Fit, the optimizer baseline and engine saves now warn about out-of-range values instead of refusing them outright. `9dea58a80`
+- The main page of a Lexi Engine instance shows its own engine, folder, unit and launch plan, and empty option values are left out. `ecc9a8563`
+- The command-line control tool gains named commands from command tables, including backup commands for managing instance data. `c5c74cdf0`
+- The command-line control tool gains instance management and managed-restart commands. `4847fd35c`
+- The command-line control tool gains launch parameter, plan and template commands for configuring instance startup. `baf5c4d03`
+- The command-line control tool gains profile, instance profile and fallback tier commands for managing engine profiles. `33b1dd6bd`
+- The command-line control tool gains commands for engine builds, engine releases and the router, for managing engine programs and routing. `836ecf6df`
+- The command-line tool now supports model location, download, hub browsing, and Camelid management commands for interacting with models from the terminal. `e8b1e6174`
+- The command-line tool gains model library and GGUF commands for managing and inspecting model libraries and GGUF files directly from the terminal. `fdd2b460b`
+- The command-line tool now provides live state and panel information commands so operators can query system health and status from the terminal. `78d4a20f8`
+- The command-line tool adds storage location and model cache commands for inspecting and managing storage paths and cached models. `df347ade7`
+- The command-line tool introduces benchmark recording, comparison, depth curve analysis, evaluation, optimizer, and qualification commands for model performance assessment. `9f7a09555`
+- The command-line tool adds tuning, speculative decoding, factory, and benchmark tool commands for configuring and running inference optimization workflows. `9a0c8f13a`
+- The command-line tool gains a comprehensive set of Fit commands for running and managing model fitting operations from the terminal. `235647225`
+- The command-line tool now includes chat commands that allow users to interact with models conversationally directly from the terminal. `5f1c2da4c`
+- The command-line tool adds fleet commands for managing and coordinating groups of inference hosts from the terminal. `057b6e9b6`
+- lexi-ctl: host power, GPU cap, GPU tuning, governor and host restart commands; fields of whole-body requests are joined as the route reads them. `5e5a97cec`
+- lexi-ctl: training, adapter, ternary, TokenGate, refusal check and abliteration commands. `f37bf3d1e`
+- The command-line tool introduces inference fabric, two-machine serving, and OpenJEV commands for orchestrating distributed inference setups. `3c1c710d3`
+- The command-line tool gains host process, address, time, disk, virtual machine, and update commands for managing the system. `6b705c53c`
+- The command-line tool gains host network commands for inspecting and managing network interfaces and connectivity. `f8c68cda5`
+- The command-line tool gains engine build commands for managing and inspecting inference engine builds. `4aab2c9c2`
+- lexi-ctl: decision, decision mode, DLM strategy and Quant Forge commands; a secret field is read from a private file. `1a97c1c72`
+- The command-line tool gains audio, image, and media job commands for managing multimedia processing tasks. `f4f38f7e5`
+- The command-line tool gains agent, file, notification, workload, maintenance, kernel, release, web UI, distribution, and macOS commands. `bf93e579b`
+- The command-line tool gains page helper, quick power, guided machine, appliance, and branding commands for streamlined operations. `33d00ae6d`
+- Host-RAM estimates now produce warnings instead of blocking a save or a start, letting the user proceed with the configured value. `d929f5d76`
+- lexi-ctl: sign-in, token, password store, vault, remote, terminal, debug kit, evidence, license, firewall and fleet peer commands; secrets are read from private files. `6e92e0a20`
+- The port listener check now compares against the engine bind address so a forwarder on another address does not block startup, and engine instances gain default output limit and served model name settings. `74337010b`
+- The listener lookup is restored to Linux-only so that other operating systems retain the port check functionality. `e63401a69`
+- The Parameters page now saves successfully on Lexi Engine when the default output limit field is left empty, treating it as half the context. `69d5e24cf`
+- Tests verify that a backend change on Lexi Engine is saved as typed and that the engine device remarks appear as warnings. `f9ec21746`
+- The Operator section on the LexiAgent page shows each desktop operator part with a state badge, description and switch, with texts in all 45 language packs. `e64c5cfa6`
+- Tool-name-aliases is linked and selectable so session tools are also offered under the convention named in the person's tool-names.json, with a Panel row and localized texts. `7140a4f52`
+- The incidents page now opens with a plain-language summary, shows the log as a table, and keeps 256 records of each kind so frequent events no longer crowd out others. `3d2f16811`
+- The memory watchdog now alerts when RAM drops below the floor without stopping the engine unless WATCHDOG_KILL is set to 1. `54b9249c7`
+- A test verifies that the instance-launch watchdog stops an engine only when the running instance explicitly asks for it. `675c58032`
+- Lock files for the Panel and LexiOS workspaces are updated to include the new path crates introduced by the shader table and Loom native dependencies. `2c48e8cae`
+- The Panel gains a Loom page for quantization Fit jobs and a Shaders page that shows engine shader status and starts compile or validation jobs, with translations in all forty-five language packs. `ce85de0ed`
+- The Parameters page displays the engine's operator options in folded sections, saves them as environment variables, and adds a watchdog kill setting to every engine instance. `1ba237652`
+- The panel lists every engine option with its type, default, allowed values and saved value, lets the operator set one, and the agent page shows all optional parts with their state. `684c6c520`
+- Engine options and the watchdog switch keep a CPU reference profile, and test fields are added for the option table. `c65b6bb6e`
+- The host memory reserve help text is corrected in the declared phrase list. `ba112375d`
+- The Loom and Shaders pages are added to the capability manifest and navigation menus, and record sealing tests wait longer for the sealing thread. `b5c2a3bd1`
+- The Parameters page exposes the reasoning-loop guard action and threshold settings for engine instances, with warnings for unknown values and localized texts in all language packs. `aad159cb8`
+- The capability manifest now classifies the engine's options-json report command alongside its other report commands. `7f1cf604f`
+- Only the home's own Panel takes the home's model folder; test fixtures and sandboxes use their own. `b3e638a3a`
+- Panel tests: each test context is its own home for the model folder rule. `eda8ab9fa`
+- An engine instance started directly by the Panel now reports its state as active instead of unknown on the Status page. `d73a35721`
+- When a VM profile saves a card address in single quotes, the device check now names the value and the file that holds it. `ae13293a7`
+- One-shot runs of a server program such as capability checks and version queries are no longer listed as unmanaged model servers or raise a host-RAM alert. `692910bfd`
+- The new pages on screen: no duplicate engine options, help markers visible in Daylight, one title per panel, and narrow-screen layout. `81deefd97`
+- The Operator section test is updated to read the rows' new CSS classes. `0eaf187be`
+- Viewing the swarm page no longer closes a silent run; a new Cancel all workers action releases the engine group and marks the run ended. `86352880d`
+- Engine options page: saved values whose names hold a key, secret or password are shown to administrators only, as on the Parameters page. `8959c4fbe`
+- Loom and Shaders jobs are now exposed through JSON routes and four new CLI commands for managing and inspecting them. `000078149`
+- Process lines hide the values given with -p, pass: sources, secret-named assignments and prefixed tokens. `8475e4501`
+- Peer, probe, RPC and overlay addresses take any literal IP address, and the probe field has a new label in every language pack. `2a84a55d6`
+- Installer: service data ownership and folder creation go through held folder handles, and sockets and device files are left alone. `da96f1e6d`
+- Installer: the folders it creates are 0755 whatever the umask, so the start routine accepts its own data folder. `1a7f470fd`
+- The engine release record is now renamed into place atomically, and browsers without a save dialog fall back to the browser's own downloader for file retrieval. `0c800ee76`
+- Engine instances started by the Panel now run in their own systemd scope and keep serving through a Panel restart instead of being killed with the Panel's service group. `111ee7aaf`
+- The Loom and Shaders pages are now exposed as JSON API routes and lexi-ctl commands for administrators, covering job listing, starting, status, and running operations. `3b0f93521`
+- The Rain theme is now the default, plain page text is translated on exact pack phrases, line charts draw at their box width, and engine option routes are registered. `8c87d2667`
+- The theme test is updated to expect the Rain theme as the new default. `eeaf5c060`
+- Operators can now configure hot expert swap, swaps per token, and spill routing as engine options with labels and help text in every language pack. `4645a3227`
+- A new instance setting proposes a secure link for a network listen address, and the instance card displays the pin and agent line with a copy control. `025e619b5`
+- The secure link sentences are now translated into all supported languages across every language pack. `f37383854`
+- The Parameters page now lists recover first so an unset value shows the engine default, and thresholds without an action use recover instead of notice. `3efeb15ef`
+- The theme picker shows the active theme with an Apply button, wide status tables scroll inside their card, and power readings over the cap are logged only when sustained. `3ff0676be`
+- Language packs: 857 Panel phrases translated into 17 languages. `3798fbf08`
+- The Live section now agrees with the Running models table, memory-plan byte counts display in GiB, and Crashes cards indicate they are reading the journal when empty. `d6b5c48b4`
+- The wiki generator now reads the engine's own help text, and the reasoning-loop flag is listed in the engine help output. `ade030212`
+- Language packs for Czech, Greek, Hungarian, Romanian, and Swedish are added for the classic page's text. `0a954a0be`
+- At phone width, tables scroll inside their cards without folding, fields stop at the card edge, and checkboxes keep their size. `d9a06a2c7`
+- Alert times display in UTC, speeds are rounded, link separators are corrected, backup readings appear without a request sentence, and the instance is named on media blocks. `91774a275`
+- Unmeasured disks no longer show as full, builds in use from another folder are listed, a live cap equal to the saved one is not marked as not applied, and the Access tab shows its own section. `f494ae754`
+- Language packs for Bulgarian, Danish, Finnish, Hebrew, Croatian, Lithuanian, Norwegian, Slovak, and Slovenian are added for the classic page's text. `46f6c88c7`
+- An engine set to builds kept in another folder now reads Installed on the Engines page, consistent with the Builds tab. `a1d5ce834`
+- Panel readings: an account note is not an error, the agent system page says when it is not in the build, GPU tuning write buttons are off while read-only, and Settings lists the builds in use. `298e1b691`
+- Model profile rows use the setting names shown below them, an empty Chat model list explains why, and amdgpu_top readings are named in words with temperatures in degrees Celsius. `8a5de8b7a`
+- A single word in the Croatian language pack that was written with a Cyrillic letter in Latin text is corrected. `d02251e64`
+- The wide decode test now passes the warnings list correctly to the launch builder so that engine initialization proceeds without mismatched arguments. `9954d9063`
+- The language selection list on every page is now sorted alphabetically by English name, with English remaining the default choice. `99f8b824a`
+- Development pages: language packs for every locale and the route wiring of the artifact routes. `936e4d9b6`
+- Development pages tests now account for 31 tool families and count the copy catalog dev keys separately from the i18n key set. `9dac678b7`
+- Serbian pack: "code" is written in Cyrillic only. `764caf1de`
+- Development page routes in the capability manifest now use the correct registered names, and page addresses are explicitly listed so the server serves only those paths. `30338fc24`
+- The golden route catalog now includes 31 GET and 3 POST development routes under /api/dev/, appended in registration order without removing or reordering existing entries. `5f3b02aa6`
+- Classic page phrases are translated into Latvian, Estonian, Catalan, Marathi, Telugu, Tamil, Swahili, Irish, Maltese and Icelandic. `f5ed121b2`
+- The panel no longer refuses to start when wide decode is set to an invalid value or the engine lacks wide-decode support; it warns and leaves wide decode off. `e87c02246`
+- The chat template JSON and CUDA pool cache byte settings are now operator options shown on the engine parameters page with labels in every language pack. `96cac16c4`
+- Duplicate phrase entries in the Marathi, Swahili, Tamil and Telugu language packs are removed. `7e06b3a88`
+- The classic language switch now selects English when an unknown locale is encountered instead of showing the first language in the list. `787db3967`
+- Classic page phrases are translated into Serbian in Cyrillic, Bengali, and Urdu. `906e8248a`
+- A second translation pass: 1,158 phrases translated across 44 languages. `fcf770008`
+- The ONNX Runtime parity test program compiles again by passing the warnings list the search check requires. `d3a1a17ce`
+- A parity test verifies that an out-of-range search setting is passed through with a warning rather than silently corrected. `a28538e15`
+- A parity test holds the three color help texts to the recorded help output with color enabled and US spelling. `3be611b48`
+- Graph Gauntlet census: the Agent work chart of the development pages is counted. `701c3e690`
+- Engine settings are now saved as typed with a warning when the engine cannot be queried, instead of being refused entirely. `b725d7685`
+- OpenMetrics in single-user mode answers only a caller on this machine that connects directly. `ea2d957e0`
+- Crash messages from other machines (netconsole): a fleet setting chooses which machines are heard, fleet machines only or any machine on the LAN. `7af8ccd03`
+- Crash messages from other machines: fleet machines only by default; a Panel that already took messages from other machines keeps doing so until a choice is saved. `9579ee98c`
+- An ONNX Runtime search setting that cannot be read now warns and uses the provider default instead of blocking the instance launch. `0a1d3f671`
+- An engine option the installed engine does not report is now passed through with a warning instead of being refused outright. `efa1937e5`
+- The priority flag help text now uses the American spelling "favors" instead of the British spelling. `f74ce1306`
+- Settings that the engine does not report now produce a warning and pass validation instead of being rejected outright. `ecc37bd87`
+- Token gate Panel test: options the engine does not report are passed with a warning. `5ff38e00a`
+- A new model connection section on the agent page lets administrators configure the engine address, route, pin and key file with validation and confirmation. `70d2f0af3`
+- A new board section on the agent page provides a feature switch, an allow-list table with add, edit and remove, and read-only GPIO chip inspection. `d630feeec`
+- A new section on the agent page runs bench and red team checks and inspects or installs packed skill archives, with results shown in all language packs. `cbf6083ae`
+- The agent page parts list now includes the board part with its state, switch, terminal command and a link to the board section. `013480f36`
+- The board section output-control check now reads only the board section instead of scanning other sections. `33783f3d2`
+- Command-line agent page commands now keep summaries within 100 characters, require a confirmation flag on every POST, and order fields consistently. `078cf2f4c`
+- A catalog of every engine switch the engine program reads is added, with label, help text, control type, default value, and audience, and the launch environment validates saved switches against it. `bba0e787c`
+- An engine switches page lists every catalog switch for an instance with search, lets operators change operator switches, and exposes JSON routes and command-line commands for reading and setting switches. `dedb7b98e`
+- The engine switches running-value test now waits for the stand-in program, the form route is removed from the feature API list, and wiki reference pages are regenerated. `fa0d1b3e2`
+- The engine switches page path is written out in the web module so the page classification check can find it. `07ea8effc`
+
+## LexiSuite Developer kit (23)
+
+- The agent task and tasks commands now print readable one-line-per-fact output instead of escaped newlines and a debug dump of the task's steps. `3b9d1dd9d`
+- Version control commands now wait up to two seconds for the references gate instead of failing immediately, and entries removed between listing and reading are silently skipped. `31163f3f2`
+- The image command now reports a non-disk file once with a clear bad-argument code instead of repeating the same sector-length error twice. `6cf14a6c4`
+- lexi-dev: a kit can be packed without the LexiSuite source; verify and install accept it. `67128027e`
+- The developer command-line tool gains an engine-shaders family with list, status, compile, and validate subcommands that run the engine's own shader build scripts in parallel. `85cbfe4b4`
+- Shader compiles now wait for sufficient free memory before starting, and the job log reports when and how long a compile waits. `ab647dc28`
+- lexi-dev files: mkdir without a mode keeps the system's mode for a new folder, and a rewritten file keeps its permissions. `f87b701ed`
+- The engine shader table validates SPIR-V 1.5 and 1.6 compute modules. `aa3c21d64`
+- The dev serve command now listens on every address the caller specifies, and the any-address flag remains accepted without changing behavior. `eb3631210`
+- lexi-grep: every control and bidirectional character is escaped in records and in error paths. `ae8a5c741`
+- Lockfile error messages for unknown fields and duplicate metadata now properly quote the offending file text for clarity. `ad8bc4acd`
+- Error messages from the markdown tool now quote file paths so that paths containing spaces or special characters display correctly. `ecc96c3ad`
+- Error messages from the snapshot tool now quote file paths so that paths containing spaces or special characters display correctly. `4e6a1c55a`
+- The terminal interface delivers long bracketed paste content in pieces and stays in paste mode until the paste is fully consumed. `3758eb177`
+- The linter now finds documentation of modifier chains in linear time instead of rescanning, improving performance on large codebases. `828c05e80`
+- Grep tests now check records without their line end and use their own predicate for matching. `67885d0b7`
+- The long chain test bound is set between linear and rescanning cost to better reflect real-world performance expectations. `1a8732358`
+- Build planner: its size bounds hold the product's own workspaces (packages, dependencies and test targets). `38e6ad12d`
+- The step budget for sed and awk processing now grows with the amount of input read, removing the previous ceiling on the base budget. `e736ecaee`
+- The rsync delta tool now uses wider blocks for files over 4 GiB, while files up to 4 GiB keep the previous block widths unchanged. `0759e87d0`
+- The xz-read block memory now follows the declared block size instead of applying a default ceiling, allowing correct decompression of archives with large blocks. `6ab7d0752`
+- The text buffer drops the oldest history entry when the limit is reached instead of refusing further edits, so editing continues seamlessly past the history cap. `e4ee4555a`
+- The SPIR-V engine profile validator now accepts the OpCompositeInsert instruction, which is used by the paired wide-decode mix shaders. `e3b395474`
+
+## LexiOS and LexiKernel (10)
+
+- The image-build kernel dry check now reads the expected Linux tag from an environment variable or tag file instead of a hardcoded version string. `db2f0acd0`
+- LexiKernel: a broadcast signal leaves out its sender, and AMD port exits are decoded by the hardware layout. `524ccd978`
+- Driver domain: the interrupt capability kept from the domain is not writable by offset. `75244e464`
+- VT-d register invalidation now supports read and write draining requested by their own dedicated bits. `131264f4b`
+- GPU root staging: an image path must name a file under /lib/firmware, without dot, dot-dot or empty parts. `5e63b17d8`
+- The image release script now derives the kernel default from the kernel tag and verifies every kernel in an image matches the wanted release. `b588e77bf`
+- Image check: two adjacent messages of the agent program are read as text, not as a name to keep out of the image. `6dcba5cd3`
+- Image release: one public image, the developer image; the plain image is a build step only. `98e73afcf`
+- The lock file is updated to include the agent crates in the workspace dependency graph. `9737d4f51`
+- The largest admitted executable size is raised to 192 MiB to accommodate the control panel with its new pages. `8c4f977c2`
+
+## Documentation (50)
+
+- Wiki: the pages in the source follow the published wiki of an earlier version. `a537a5360`
+- Wiki of an earlier version: HTTPS on the Panel, engine features, installation and security pages. `db7f976a8`
+- Changes list: the entries of an earlier version move into its release notes. `42d31b80f`
+- README of an earlier version, recounted. `9a2f35328`
+- Benchmarks page of an earlier version: which models carry figures of the version before. `eb8cff76f`
+- Release notes of an earlier version: the speed figures name the prompts of the Benchmarks table. `6bef4fe82`
+- Wiki: status lines of the install, stick and carried-over pages of an earlier version. `1067b69db`
+- README and Home: lines and crates counted as the release check counts them. `cad315411`
+- Wiki and README: the setup code is six words. `69d1bec8d`
+- Home: test functions are counted in the shipped tree, as the lines are. `104f75573`
+- Release texts of an earlier version: change record and release notes. `e715b176d`
+- Release texts of an earlier version. `c9bddcd4a`
+- Release texts: Qwen4 page wording and entry layout. `e0da17973`
+- Release texts of an earlier version. `5e6f321bd`
+- Release texts of an earlier version: LexiAgent file inspection, change record and counts. `e164bbb1a`
+- Release texts: LexiAgent file inspection in the summaries, and the test count badge. `d6ffb1057`
+- Release texts: Testing Image 28. `7e5c0678f`
+- Release texts of an earlier version: the Panel page for file inspection. `408107149`
+- Release texts: file inspection limits for container images and packages. `3c6935a48`
+- Release texts of an earlier version. `e97e4c7f4`
+- Release texts of Testing Image 28: image values and test sweeps. `cedb18266`
+- Release pages of an earlier version: its measured figures. `09e0e2dbc`
+- Release texts of an earlier version. `536e7e951`
+- Release pages of an earlier version: Flash-Next figures and the Linux entry. `18252c81f`
+- Release pages of an earlier version: drafting on both engines and hours of work. `93af86296`
+- Release pages of an earlier version: long-context figures. `a254e89fd`
+- Release pages of an earlier version: long context with the same cache on both engines. `a46f3bec2`
+- Release pages of an earlier version: long context with the rotated 4-bit cache and the MedGemma 2 E4B all-in-one image. `adf14e63e`
+- Benchmarks page of an earlier version: accuracy against llama.cpp. `642150f8c`
+- Release pages of an earlier version: image values and the Linux entry. `d49329f36`
+- Each earlier version keeps its own change list, linked from the sidebar. `9b83fb73c`
+- Release pages of an earlier version: accuracy, drafting, structured requests, all-in-one images and its change list. `d62ef30ad`
+- Release pages of an earlier version: the MedGemma 2 26B-A4B all-in-one image. `6420f56e1`
+- Release pages of an earlier version: the Inkling-2-Mini all-in-one image. `3b4ae5d17`
+- Release pages of an earlier version: its speed figures. `c2007064d`
+- README of an earlier version: its speed figures. `42ec44178`
+- Release pages of an earlier version: the MedGemma 2 E4B all-in-one image. `e94970298`
+- Documentation: the Panel command line page (topics, confirmation flags, secrets, examples) and the named commands. `2dc9e02c1`
+- Documentation: the Panel's design system as written rules (tokens, type, layout, components). `123e21b3e`
+- Wiki: the secure link between LexiAgent and LexiEngine. `9aaaef0ec`
+- Wiki: engine and agent options named from the source; the network page says what a network address does. `744f6e45a`
+- Wiki: the engine command-line reference with wide decode and the expert folder. `c0dd4e1c2`
+- Wiki reference pages: the development routes of the Panel and the engine's wide-decode option. `51d2a3ec1`
+- Wiki: the pages in the source follow the published wiki of `d85535a`. `e28c29204`
+- Wiki: the thinking controller switch is gone from the engine options. `c0ba7d452`
+- Fleet page: the feature reference lists the crash messages choice. `d1dab4e76`
+- README: version `d85535a` (Testing Image 30) as published. `a665e4974`
+- Wiki reference pages: the crash messages choice of the fleet. `2ecb011e7`
+- Documentation: one image, the developer image. `a1644b453`
+- Wiki reference pages: the agent sections of the Panel. `3cd4f786d`

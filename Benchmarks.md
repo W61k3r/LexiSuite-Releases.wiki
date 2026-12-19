@@ -2,7 +2,9 @@
 
 **LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the first Qwen4-35B figures of the current line, the list of version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## The current version (`d85535a`, December 14, 2026)
+## The current version (`780bccb`): figures of `d85535a`, December 14, 2026
+
+Version `780bccb` gives the same answers and the same speed as `d85535a`: checked December 19, 2026 on the same card and model file, 62 of 62 test answers identical, reading and writing speed within 1%. The figures below were measured on `d85535a` and keep that label.
 
 **Accuracy on `d85535a`.** Measured on December 14, 2026 on the engine as shipped in the image (Qwen4-35B-A3B UD-IQ4_XS, one Radeon RX 7900 XTX):
 

@@ -4,15 +4,15 @@
 
 ## 1. Download the newest image
 
-The newest images, `d85535a` (December 14, 2026), LexiSuite and LexiSuite Developer, are on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries them as well. All-in-one images have a model already in their model folder, so the stick serves a model with no download. LexiSuite Developer with Qwen4-35B-A3B (this version, 36.3 GB to download, 44.6 GB when written, so a 64 GB stick or larger) is at [Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite). One with MedGemma 2 26B-A4B and its picture encoder (18.8 GB to download, 24.8 GB when written, so a 32 GB stick or larger) is at [Wa1k3r/MedGemma-2-26B-A4B-it-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/MedGemma-2-26B-A4B-it-LexiSuite-AIO-Image). One with Inkling-2-Mini and its image tower (19.4 GB to download, 25.8 GB when written, so a 32 GB stick or larger) is at [Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA](https://huggingface.co/Wa1k3r/Inkling-2-Mini-NVFP4exp-Q8-draft-LexiSuite-AIO-for-AMD-RDNA), where the model files are also published by themselves. One with MedGemma 2 E4B and its picture encoder (6.9 GB to download, 12.1 GB when written, so a 16 GB stick or larger) is at [Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, the developer image of `780bccb` (December 19, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries it as well. All-in-one images have a model already in their model folder, so the stick serves a model with no download. They carry T30 (`d85535a`), each in its own repository: [Qwen4-35B-A3B](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image) (36.3 GB, a 64 GB stick or larger), [MedGemma 2 26B-A4B](https://huggingface.co/Wa1k3r/MedGemma-2-26B-A4B-it-LexiSuite-AIO-Image) (19.1 GB, a 32 GB stick or larger), [Inkling-2-Mini](https://huggingface.co/Wa1k3r/Inkling-2-Mini-LexiSuite-AIO-Image) (19.2 GB, a 32 GB stick or larger), [MedGemma 2 E4B](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image) (7.2 GB, a 16 GB stick or larger) and [Qwythos 9B](https://huggingface.co/Wa1k3r/Qwythos-9B-LexiSuite-AIO-Image) (7.2 GB, a 16 GB stick or larger). The Qwen4 one is also in [Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|
-| `LexiSuite-<id>-secureboot-dev.img.xz` | The USB image (about 1,000 MB compressed, 3 GiB written). `<id>` is the source commit it was built from. |
-| `LexiSuite-<id>-secureboot-dev.img.xz.sha256` | Its checksum. Keep it in the same folder as the image. |
+| `LexiSuite-<id>-developer.img.xz` | The USB image, the developer image (about 1,400 MB compressed, 6.4 GB written). `<id>` is the source commit it was built from. |
+| `LexiSuite-<id>-developer.img.xz.sha256` | Its checksum. Keep it in the same folder as the image. |
 | `install-to-usb.sh` | The Linux installer script (when the release includes it). |
 
-The image contains LexiOS on Linux 7.4 and LexiKernel, the Panel and LexiEngine. It contains no models; you add your own in step 5. What changed in each image is on [Release Notes](Release-Notes).
+The image contains LexiOS on Linux 7.4 and LexiKernel, the Panel, LexiEngine and an offline Rust development kit (`lexi-dev`). It contains no models; you add your own in step 5. What changed in each image is on [Release Notes](Release-Notes).
 
 ## 2. Write it to a USB stick
 

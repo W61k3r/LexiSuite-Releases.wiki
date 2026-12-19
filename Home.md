@@ -1,8 +1,8 @@
 # LexiSuite: a complete local AI platform, in Rust, from the kernel up
 
-**Current version: `d85535a`, December 14, 2026 (Testing Image 30), in two editions: LexiSuite and LexiSuite Developer.** The USB images, the download and the change list are this version. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the same benchmark results, each labeled with its version and date ([Benchmarks](Benchmarks)).
+**Current version: `780bccb`, December 19, 2026 (Testing Image 31).** The USB image, the download and the change list are this version; the all-in-one images carry `d85535a`. These pages, the README and [lexipanel.com](https://lexipanel.com/) share the same benchmark results, each labeled with its version and date ([Benchmarks](Benchmarks)). They were measured on `d85535a`; `780bccb` gives the same answers at the same speed (62 of 62 test answers identical, December 19, 2026).
 
-**If you used a stick older than `45f8ce5` with Secure Boot on:** Version `d85535a` uses the same certificate as every image since `45f8ce5` (November 29, 2026), so a PC that started one of those needs nothing new. Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expired on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. See [Secure Boot](Secure-Boot).
+**If you used a stick older than `45f8ce5` with Secure Boot on:** Version `780bccb` uses the same certificate as every image since `45f8ce5` (November 29, 2026), so a PC that started one of those needs nothing new. Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expired on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. See [Secure Boot](Secure-Boot).
 
 **LexiSuite is everything needed to run AI models on hardware you own, built as one system:** an operating system that boots into a control panel, an inference engine that runs the models on your GPU, a kernel designed around inference, and the Panel that operates all of it. It boots from one USB image and nothing in it depends on a cloud service.
 
@@ -22,20 +22,21 @@
 
 Local AI is usually assembled from separate projects: a Linux distribution, an inference server, a chat front end, a hypervisor, quantization and training scripts, monitoring. LexiSuite is all of those layers as one product, written to one set of rules and tested together.
 
-- **New in `d85535a` (December 14, 2026), 446 changes since `f13f84e`, the largest release so far:**
-  - **LexiSuite Developer**, a second edition with an offline Rust toolchain, crate store and the `lexi-dev` tools on the image.
-  - An **agent swarm**: a lead agent splits a task among workers on the same engine, with a Swarm page.
-  - **Knowledge and Tables** for LexiAgent, **Skills and Prompts** pages.
-  - **Fit and abliteration from a model of any precision**, with an advisory below full precision.
-  - Speed: measured on `d85535a` (December 14, 2026, one Radeon RX 7900 XTX), Qwen4-35B-A3B reads long prompts 10 to 16% faster than `f13f84e`: after a 250,348-token prompt, with the rotated 4-bit cache, the first token in 117.8 s (129.1 before); with the draft head it writes 138.3 tok/s after that prompt and 116.9 tok/s after 503,973 tokens ([Benchmarks](Benchmarks)).
+- **New in `780bccb` (December 19, 2026), 380 changes since `d85535a`, a security and feature release:**
+  - **LexiAgent on other Linux machines**: packages for 64-bit ARM and 64-bit Intel/AMD Linux are on the image, with an installer that also uninstalls ([LexiAgent](LexiAgent)).
+  - **An engine on another machine**: LexiAgent reaches a LexiEngine over a pinned TLS 1.3 link with post-quantum key exchange ([LexiEngine on the network](Engine-Network-Access)).
+  - **GPIO, I2C, SPI, serial and PWM** for LexiAgent, only what an allow-list names, every output change asked and recorded.
+  - 4,256 more interface texts translated across 44 languages, so far more of the Panel follows the chosen language.
+  - An **Engine switches** page, launch parameters passed on with a warning instead of refused, and [`lexi-ctl`](Panel-Command-Line) for the whole Panel.
+  - The engine gives the same answers at the same speed as `d85535a` (62 of 62 test answers identical, December 19, 2026; [Benchmarks](Benchmarks)).
 
-  [Release notes](Release-Notes), [every change](Changes-d85535a).
+  [Release notes](Release-Notes), [every change](Changes-780bccb).
 
-- **An engine that keeps its speed as the context grows.** On `d85535a`, Qwen4-35B-A3B on one 24 GB card still writes 116.9 tok/s with its draft head after more than half a million tokens of input, and recalls 10 of 10 planted facts from a 467,827-token prompt ([Benchmarks](Benchmarks)).
+- **An engine that keeps its speed as the context grows.** On `d85535a` (the same answers and speed as `780bccb`), Qwen4-35B-A3B on one 24 GB card still writes 116.9 tok/s with its draft head after more than half a million tokens of input, and recalls 10 of 10 planted facts from a 467,827-token prompt ([Benchmarks](Benchmarks)).
 - **One GUI for the whole machine.** 1,165 features and 59 guided tasks in one Panel, from "serve your first model" to "boot an installer with GPU passthrough".
 - **Local by design.** Prompts, models and data stay on the machine.
 - **One image, two kernels.** The development USB image carries LexiOS on Linux 7.4 and LexiKernel side by side, with Secure Boot.
-- **Security that is tested.** About 3,800 tests exist to prove that something is refused (counted on `3a376f8`). The source of `d85535a` holds 29,531 test functions.
+- **Security that is tested.** About 3,800 tests exist to prove that something is refused (counted on `3a376f8`). The source of `780bccb` holds 29,875 test functions.
 
 ## Flash-Next against Strata (older version `d484004`)
 
@@ -86,7 +87,7 @@ Not all functions are available under LexiKernel; the Panel reports unsupported 
 | Control or choice | What it does |
 |---|---|
 | **Boot menu: 1 LexiKernel** | Starts the kernel; requires supported IOMMU, USB and networking. |
-| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current development image's Linux 7.4-rc6 entry; use it for broader hardware support. |
+| **Boot menu: 2 LexiOS on Linux 7.4** | Starts the current image's Linux 7.4-rc7 entry; use it for broader hardware support. |
 | **First-boot setup → Complete first-boot setup** | Creates the administrator account and records setup; do this before exposing the appliance to an untrusted network. |
 | **Models / Instances** | Imports models and configures a running inference service; the image itself ships no model weights. |
 

@@ -59,6 +59,112 @@ Options go before the command: `--folder PATH`, `--json`, `--mode plan|ask|edit|
 `--effort LEVEL`, `--outbound-hosts HOSTS`, and `--enable NAME` / `--disable NAME` for the optional parts that
 `lexi-agent --help` lists. `doctor` names every failed check and says what Git still lacks.
 
+## On other Linux machines
+
+The image's LEXISUITE volume carries LexiAgent for Linux machines that run it on their own, beside the LexiSuite
+installers:
+
+| Folder on the volume | For |
+|---|---|
+| `agent/linux-arm64/` | 64-bit ARM Linux (`aarch64`) |
+| `agent/linux-x86_64/` | 64-bit Intel/AMD Linux (`x86_64`) |
+
+Each folder holds the program `lexi-agent`, `install.sh`, the AppArmor profile `lexi-agent.apparmor`, the udev rule
+`lexi-agent-pwm.rules`, `README.txt` and `SHA256SUMS`. The program runs on Linux with the GNU C library; `README.txt`
+names the version it needs.
+
+### Installing
+
+Copy the folder for the machine from the volume and run the installer with `sh` (the volume keeps no program
+permissions):
+
+```
+cp -r /media/$USER/LEXISUITE/agent/linux-arm64 ~/lexi-agent-package
+cd ~/lexi-agent-package
+sha256sum -c SHA256SUMS
+sh install.sh                # for this account: ~/.local/bin/lexi-agent
+sudo sh install.sh           # or for every account: /usr/local/bin/lexi-agent
+```
+
+`install.sh` checks the files against `SHA256SUMS` and the machine against the folder before it changes anything,
+then prints each step:
+
+- the program goes to `~/.local/bin` (for one account) or `/usr/local/bin` (run as root);
+- the settings folder `~/.config/lexi-agent` is created when it is missing, readable by its owner only;
+- run as root on a system with AppArmor, it installs and loads the profile
+  `/etc/apparmor.d/usr.local.bin.lexi-agent`, which lets the agent confine the commands it runs on systems that
+  allow user namespaces only to programs with a profile;
+- run as root on a system with udev, it installs `/etc/udev/rules.d/60-lexi-agent-pwm.rules`, which gives the group
+  that owns the GPIO, I2C or SPI device nodes write access to the PWM files (`--pwm-group GROUP` names the group).
+
+It keeps a list of what it installed in the settings folder. `sh install.sh --uninstall` (as the same account, with
+`sudo` for a system-wide install) removes exactly those files and folders and leaves anything changed since. A
+program of the same name that `install.sh` did not install is left in place unless `--replace` is given.
+
+### Using an engine on another machine
+
+Start LexiEngine on the engine machine with a key and the secure link
+([Engine network access](Engine-Network-Access)):
+
+```
+lexi-engine ... --host 0.0.0.0 --port 8443 --api-key-file KEYFILE --tls-auto ~/.config/lexiengine/tls
+```
+
+Its start log prints the certificate pin. On the agent machine, put the engine's key on the first line of a file only
+its owner can read, outside the folder the agent works in, and give the engine's address, the pin and that file:
+
+```
+chmod 600 ~/engine.key
+lexi-agent --endpoint https://ENGINE-HOST:8443/v1 --endpoint-pin <64 hex digits> --model-key-file ~/engine.key \
+  --model NAME run "describe this machine"
+```
+
+`lexi-agent setup` saves the address, pin and model in the person's own `config.json` (`model_endpoint`,
+`model_endpoint_pin`; the key file goes in `model_key_file`), so later commands need no options. `lexi-agent doctor`
+then checks the machine and the link.
+
+### GPIO, I2C, SPI, serial and PWM
+
+The `board` part gives the agent the pins and buses of the machine it runs on: GPIO lines, I2C and SPI devices,
+serial ports and PWM channels, and only those named in an allow-list. Two switches, both the person's own:
+
+1. `lexi-agent features on board` (or `--enable board` for one command).
+2. `~/.config/lexi-agent/board.json`, readable by its owner only (`chmod 600`), naming what may be used:
+
+```json
+{
+  "gpio":   [{"chip": "gpiochip0", "lines": [17], "access": "read-write"},
+             {"chip": "gpiochip0", "lines": [27], "access": "read"}],
+  "i2c":    [{"bus": 1, "addresses": ["0x76"], "access": "read"}],
+  "spi":    [{"bus": 0, "chip_select": 0, "access": "read-write", "max_speed_hz": 1000000}],
+  "serial": [{"port": "/dev/ttyUSB0", "access": "read-write", "bauds": [9600, 115200]}],
+  "pwm":    [{"chip": 0, "channels": [0], "access": "read-write", "max_period_ns": 20000000}]
+}
+```
+
+- `access` is `read` or `read-write`. `read` allows reading lines, watching edges, I2C and register reads, SPI
+  transfers that send zeros, serial reads and the PWM state; anything that changes something needs `read-write`.
+- Lines are numbered per chip (`lexi-agent board chips` lists the chips); I2C addresses are `0x03` to `0x77`.
+- Nothing outside the list is reachable. A missing, empty or unreadable list, or one that others can read, means no
+  board tools; the session note and `lexi-agent doctor` say why.
+- Every output change is asked of the person and written to the session record.
+- The account needs access to the device nodes, usually through the group that owns them (often `dialout` or
+  `gpio`). For PWM, install system-wide once (`sudo sh install.sh`) for the udev rule above.
+
+The same list serves the person's own commands:
+
+```
+lexi-agent board info
+lexi-agent board get gpiochip0 27 --bias pull-up
+lexi-agent board set gpiochip0 17=1 --hold-ms 2000
+lexi-agent board release gpiochip0 17      # back to an input, so it can be read again
+lexi-agent board pwm 0 0 --period-ns 20000000 --duty-ns 1500000 --enable
+```
+
+A line stays driven while a command or session holds it. Some GPIO chips keep a released line as an output; `board
+release` (the tool call `gpio_write` with `"release"`) makes it an input again. A line held by a running `board set
+--hold-ms` is read back inside that same command or session.
+
 ## Inspecting files (new in `f13f84e`, off as installed)
 
 LexiAgent can say what a file is and read inside it without running it. This is the optional part

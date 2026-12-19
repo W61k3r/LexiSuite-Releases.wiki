@@ -28,6 +28,31 @@ Native pages place help markers beside registered controls. All operations use t
 
 Remote actions are signed and subject to the receiving member's allowlist. **Queue signed action** queues only an enrolled, online, allowed action; **Cancel pending action** may stop pending work, but not undo an action already applied. **Change gateway routing** prevents new work during a planned restart when set to Drain. **Rotate action key** requires new key delivery and fingerprint confirmation; **Revoke membership** rejects future reports until a member joins again.
 
+## Crash messages from other machines (netconsole)
+
+Every Panel listens on UDP port 6666 for the kernel crash messages (netconsole) of machines set to send them
+there, and keeps them as evidence for the crash page. Netconsole has no sign-in of its own, so the Panel decides
+by sender address. **Crash messages (netconsole) from** in **Fleet membership** sets which senders it takes:
+
+- **Fleet machines only** (the default): on a member, only its primary; on a primary, only its members, at the
+  address each reports with its reports (members on this version do, members on Image 28 or older do not: such a
+  member is heard only at the address of a model it shares until it is updated). A Panel outside a fleet hears no
+  machine and does not open the port.
+- **Any machine on the LAN**: every private, link-local or loopback sender, as before this choice existed. Choose
+  it on a Panel that other machines outside its fleet send their crash messages to.
+
+A Panel from before this choice that had already stored crash messages from machines outside its fleet keeps
+hearing any machine on the LAN until you choose, so nothing it received stops arriving unannounced; the line under
+the choice then starts with "Kept as before". Every other Panel starts with fleet machines only. This default is
+decided once, the first time the Panel starts with this version, and kept in
+`governor/netconsole-senders-default.json`; a saved choice replaces it. The line under the choice says what the
+Panel does now. While any machine on the LAN is heard, fleet machines
+always keep a place among the 32 senders the Panel stores, so other senders cannot crowd them out. A change applies
+to the next message at once; the port opens or closes within half a minute. The API is the `netconsole_senders`
+field (`fleet` or `lan`) of `POST /api/fleet/settings`; `GET /api/fleet` and
+`GET /api/crash-evidence/status` show it with what it does now, whether it was chosen, and whether the default was
+kept from before.
+
 ## Diagnose links and prepare an overlay
 
 1. Open `/rust/fleet/links` to inspect **Local clock and network**, **Members**, and **Configuration drift**. A missing, stale or untrusted clock is not evidence of safe signed action delivery.
@@ -96,6 +121,7 @@ Each action displays the actual owner response. **Queued** means an action was a
 | **Box display name** (`fleet.box-name`) | Set a recognizable label for this box in the enrolled fleet. |
 | **Primary address** (`fleet.primary-address`) | Enter the verified primary address this member will contact for enrollment and reports. |
 | **Single-use join code** (`fleet.enrollment-code`) | Enter the code issued by the primary; it is consumed when this member joins. |
+| **Crash messages (netconsole) from** (`fleet.netconsole`) | Which machines may send kernel crash messages (netconsole, UDP 6666) here: fleet machines only, unless you choose any machine on the LAN. |
 | **Share running instances** (`fleet.share`) | Let the primary gateway route eligible work here when this member is joined. |
 | **Permitted actions** (`fleet.policy-actions`) | Select only the specific signed operations the primary may request on this member. |
 | **Permitted instance IDs** (`fleet.policy-instances`) | Restrict remote actions to listed instance IDs, or use * to allow all. |

@@ -8,9 +8,9 @@
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image is the newest `LexiSuite-<id>-secureboot-dev.img.xz` on the Releases page, with a **Linux 7.4-rc6** boot entry and LexiKernel. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest developer image, `LexiSuite-<id>-developer.img.xz`, on the Releases page, with a **Linux 7.4-rc7** boot entry and LexiKernel. Do not mix artifacts or checksums.
 
-**What size stick do I need?**  **8 GB or larger**. An earlier development image was about **3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
+**What size stick do I need?**  **8 GB or larger**. The developer image of `780bccb` is **6.0 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 
 **Can I use a graphical USB image writer?**  Yes. [balenaEtcher and Raspberry Pi Imager](Install-From-USB) accept the `.img.xz` file; a Linux `dd` pipeline is also documented with target and pipe-failure safeguards.
 

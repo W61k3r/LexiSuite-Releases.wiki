@@ -565,6 +565,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Create media instance | Creates a separate instance with the selected supported image, audio or batching engine. | /rust/builds-and-engines/media |
 | Engine profile | Saves per-instance execution settings without restarting the server. | /rust/lexi-engine |
 | Advanced engine features | Configures requested expert, memory and speculation options; unverified lanes remain disabled. | /rust/lexi-engine/features |
+| Engine switches | Lists every LEXI_ switch the engine reads and saves the ones an operator may choose for an instance's next start. | /rust/lexi-engine/switches |
 | Feature matrix | Shows reported support separately from live measured engine performance. | /rust/lexi-engine/feature-matrix |
 | Pinned llama.cpp build | Installs and probes a pinned source build beside existing releases. | /rust/engines/llama |
 | Llama build selection | Selects or rolls back the pinned build pointer without restarting a process. | /rust/engines/llama |
@@ -1037,6 +1038,7 @@ This reference lists registered controls and their exact help hints. Open **Guid
 | Box display name | Set a recognizable label for this box in the enrolled fleet. | /rust/fleet |
 | Primary address | Enter the verified primary address this member will contact for enrollment and reports. | /rust/fleet |
 | Single-use join code | Enter the code issued by the primary; it is consumed when this member joins. | /rust/fleet |
+| Crash messages (netconsole) from | Which machines may send kernel crash messages (netconsole, UDP 6666) here: fleet machines only, unless you choose any machine on the LAN. | /rust/fleet |
 | Share running instances | Let the primary gateway route eligible work here when this member is joined. | /rust/fleet |
 | Permitted actions | Select only the specific signed operations the primary may request on this member. | /rust/fleet |
 | Permitted instance IDs | Restrict remote actions to listed instance IDs, or use * to allow all. | /rust/fleet |

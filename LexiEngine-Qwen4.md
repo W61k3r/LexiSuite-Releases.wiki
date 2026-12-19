@@ -107,6 +107,8 @@ The Vulkan runtime can load one recovery adapter at start: a GGUF LoRA adapter m
 - **Fit** makes a smaller model file with the suite's own quantizer and plans it against the card. See
   [Fit Lab](Panel-Fit-Lab).
 
+Version `780bccb` gives the same answers and the same speed as `d85535a`: checked December 19, 2026 on the same card and model file, 62 of 62 test answers identical, reading and writing speed within 1%. The figures here were measured on `d85535a` and keep that label.
+
 Speed on version `d85535a` (LexiEngine `d85535a` on December 14, 2026; llama.cpp b13335, the newest release on December 15, 2026; Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context on one Radeon RX 7900 XTX capped at 291 W, the same file on each, 256 tokens written after each prompt, medians of 3 runs; LexiEngine and llama.cpp draft one token ahead with the model's draft head):
 
 | What | LexiEngine, drafting | plain | llama.cpp b13335, drafting | plain |

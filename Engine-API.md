@@ -117,7 +117,6 @@ engine, is given. Rows marked *media* exist only in an engine built with media s
 | GPT-OSS on the processor | `LEXI_GPT_OSS_CPU` |
 | Mistral and Phi on the processor | `LEXI_WIR_MISTRAL_PHI_CPU` |
 | Diffusion language models | `LEXI_DLM` |
-| The thinking controller in the sampler | `LEXI_THINKING_CONTROLLER=1` |
 | Qwen4 prompt products in 16-bit floating point (faster prompts; the output is not bit for bit the same) | `LEXI_QWEN4EXP_PROMPT_MATRIX=1` |
 | Inkling 2's faster prompt attention kernel (not bit for bit the same) | `LEXI_INKLING_ATTN_FLASH=1` |
 | Diffusion image models (*media*) | `LEXI_DIFFUSION_DIT=1` |
