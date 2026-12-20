@@ -66,7 +66,7 @@ The image passed all nine boot checks, Secure Boot included.
 #### Download
 
 - `LexiSuite-780bccb-developer.img.xz`, the image, 1,423 MiB, SHA-256 `f54b4d8b1f971f310b98515799b8b9312eafec6a506fbd1f11b06207f3d3c719`. It is on the [download page](https://lexipanel.com/download/) and on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite).
-- All-in-one images carry `d85535a` (see below and the [download page](https://lexipanel.com/download/)).
+- The Qwen4-35B-A3B all-in-one image carries this version: `LexiSuite-780bccb-qwen4-developer.img.xz`, 36.4 GB, 44.6 GB when written (a 64 GB stick or larger), SHA-256 `25df0dbe69ef90686f289c13012b7160fbae06fd0138daa7aca52beacadcaba8`, in its own repository, [Qwen4-35B-A3B-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image). The other all-in-one images carry `d85535a` (see below and the [download page](https://lexipanel.com/download/)).
 - Secure Boot: the image is signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
 
 ## `d85535a` · December 14, 2026 · Testing Image 30
