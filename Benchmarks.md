@@ -171,7 +171,7 @@ Measured on December 10, 2026 on version `4431349`: Qwen3.8 Flash-Next UD-IQ4_XS
 | 31,997 | 43.0 s | 744 tok/s | 20.5 tok/s | 70.1 s | 456 tok/s | 19.4 tok/s |
 | 63,988 | 80.9 s | 791 tok/s | 15.1 tok/s | 136.4 s | 469 tok/s | 14.6 tok/s |
 
-Flash-Next was also served on the engine binary taken from the published image itself on December 10, 2026, with the same settings: four of four requests were answered correctly (an arithmetic question, a Rust function of 424 tokens, a three-turn conversation, and a tool call returned as a structured call), with no error in the server's log. The first build of this image, `0cb62e8`, could not answer with this model; see the release notes.
+Flash-Next was also served on the engine binary taken from the published image itself on December 10, 2026, with the same settings: four of four requests were answered correctly (an arithmetic question, a Rust function of 424 tokens, a three-turn conversation, and a tool call returned as a structured call), with no error in the server's log.
 
 ### Accuracy against llama.cpp b13132, version `4431349`
 
@@ -205,7 +205,7 @@ Qwen4-35B-A3B UD-Q4_K_M at a 65,536-token context, served over the chat API: 256
 | Reads a 14,339-token prompt | 1,066 tok/s | 1,080 tok/s | **2,566 tok/s** |
 | Reads a 57,550-token prompt | 1,217 tok/s | 1,028 tok/s | **1,808 tok/s** |
 
-LexiEngine writes faster than llama.cpp at every prompt length, without the draft head and more so with it. llama.cpp reads long prompts faster, 1.5 to 2.9 times; prompt reading on this model is the next piece of engine work. Strata 0.2.28 was not run on this model: its general engine does not read this file.
+LexiEngine writes faster than llama.cpp at every prompt length, without the draft head and more so with it. llama.cpp reads long prompts faster, 1.5 to 2.9 times. Strata 0.2.28 was not run on this model: its general engine does not read this file.
 
 ### MedGemma 2 against llama.cpp b13023
 
@@ -221,7 +221,7 @@ The same test as the Qwen4 table: 65,536-token context, Q4_K_M files we converte
 | MedGemma 2 26B-A4B: writes after a 35 / 3,558 / 13,974 / 56,127-token prompt | 94.3 / 90.6 / 85.9 / 70.1 tok/s | **136.3 / 126.1 / 119.8 / 104.0 tok/s** |
 | MedGemma 2 26B-A4B: reads a 3,558 / 13,974 / 56,127-token prompt | 196 / 193 / 182 tok/s | **2,591 / 2,530 / 1,501 tok/s** |
 
-On the small E4B model LexiEngine writes faster up to about 14,000 tokens of prompt. On the 26B mixture-of-experts model llama.cpp is clearly ahead: LexiEngine still computes that model's experts one token at a time while it reads a prompt. Grouping them is the work that closes this gap. Both engines ran the same chat, tool-call and thinking tests to the end.
+On the small E4B model LexiEngine writes faster up to about 14,000 tokens of prompt. On the 26B mixture-of-experts model llama.cpp is clearly ahead: `ad31b74` computes that model's experts one token at a time while it reads a prompt. Both engines ran the same chat, tool-call and thinking tests to the end.
 
 ### Inkling-2-Mini against Strata 0.2.28
 
@@ -386,7 +386,7 @@ Gemma 4 runs with the 4-bit K/V cache at contexts up to the model's 262,144 toke
 
 LexiEngine was ahead in every one of the 8 comparisons in this table that both engines finished.
 
-**Known fault:** a later prompt on the same server at the largest contexts can be refused with an out-of-memory error when it needs a working buffer of a different size. The server stays up and reports the refusal. This is why each prompt above ran on a fresh server.
+Since `5b5d65a` Gemma 4 on Vulkan also answers repeated and long prompts when the model nearly fills the card: what does not fit on the card is read from system memory.
 
 Gemma 4 E4B at its full 131,072-token context with the same cache:
 
@@ -499,11 +499,11 @@ Tokens per second; the highest value of each measure in **bold**:
   0.00000 over 1,024 positions); a second sequence after a reset equals the same sequence alone, and the
   same prompt twice gives the same output.
 - **Pictures.** A file that carries the model's image tower (`Inkling-2-Mini-NVFP4exp-Q8-draft-vision.gguf`, 18,900,312,800 bytes, the file measured above) takes PNG and JPEG pictures in `/v1/chat/completions` and in the Panel chat; the server encodes each picture with the model's own tower on the processor. Details and limits: [the runtime page](LexiEngine-Inkling-2).
-- **New in this version, behind switches that are off by default:** lookup drafts beside the draft head
+- **New in `d484004`, behind switches that are off by default:** lookup drafts beside the draft head
   (`LEXI_INKLING_LOOKUP=1`: when the end of the context repeats an earlier stretch, a step may check the tokens that
   followed it instead of the head's proposals; the output is unchanged) and two more forms of the attention of a
   drafted run (`LEXI_INKLING_ATTN_TOKEN_Y=3` or `=4`, `LEXI_INKLING_ATTN_RUN_BLOCKS=1`; the same sums per token).
-  Neither is measured on the RX 7900 XTX yet, and the default path is unchanged. The runtime also loads on integrated
+  The default path is unchanged. The runtime also loads on integrated
   graphics (its few host buffers fall back to device memory the processor can see; checked for correctness on an
   Intel UHD 630, not for speed), and a forced prompt pass size (`LEXI_INKLING_PASS`) is accepted only when it fits.
 - **Files made with the Panel's own tools:**
@@ -516,7 +516,7 @@ Tokens per second; the highest value of each measure in **bold**:
   per-expert adapter is refused at load with a message saying so. The trainer for this model runs on the processor
   and also trains the routed experts and each pass of the looped layers, as QLoRA on the shipped file; a tool that
   merges an adapter into a model file is included. No trained adapter is published.
-- **Not in this version:** an image encoder on the card; WebP pictures and picture URLs (pictures are sent inline);
+- **Not in `d484004`:** an image encoder on the card; WebP pictures and picture URLs (pictures are sent inline);
   pictures in `/v1/responses`; the vendor's 4-bit inputs to the experts (LexiEngine uses more precise inputs there);
   Quant Forge formats below 8 bits for this model's attention matrices; adapter training on the card; serving across
   several cards. A 1,048,576-token context does not fit a 24 GB card. Numerical accuracy is verified against the

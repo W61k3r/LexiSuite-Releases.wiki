@@ -52,7 +52,7 @@
 
 **Can I switch between engines?**  Yes, the Panel supports managed engine choices and installation of an upstream llama.cpp build. A missing library or unsupported device should yield an explicit start failure. See [Builds and Engines](Panel-Builds-and-Engines).
 
-**How does LexiKernel run GPU work?**  Through a Linux driver-domain guest. LexiKernel's own GPU drivers are included behind switches, off by default: its AMD RDNA3 driver starts a physical RX 7900 XTX (passed through to LexiKernel in a virtual machine) and runs a command buffer with an interrupt-delivered fence, and in `996260c` it runs its self-test jobs and publishes a render node.
+**How does LexiKernel run GPU work?**  Through a Linux driver-domain guest. LexiKernel's own GPU drivers are included behind switches, off by default: its AMD RDNA3 driver starts a physical RX 7900 XTX (passed through to LexiKernel in a virtual machine) and runs a command buffer with an interrupt-delivered fence, and in `996260c` it runs its self-test jobs and publishes a render node. Boot entry **3 LexiKernel (GPU)** is the entry for LexiKernel's own Radeon driver.
 
 **Why do some controls say unavailable?**  The Panel surfaces kernel or hardware restrictions explicitly. LexiKernel lacks some Linux services and current CPU/storage telemetry. Use the Linux entry for missing operations; an unavailable result is not success.
 
