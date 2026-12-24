@@ -57,7 +57,7 @@ The endpoints are `POST /api/training/ternary/plan|start|stop|resume|serve` and
 `GET /api/training/ternary/run?id=...|runs`. The form UI uses the same
 authenticated server-side POST/CSRF protection as other classic training forms.
 
-## Quality and limitations
+## Quality
 
 A completed export must still be supported by the installed LexiEngine ternary backend and pass its load-time memory and format checks.
 

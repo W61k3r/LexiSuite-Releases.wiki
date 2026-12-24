@@ -15,13 +15,21 @@ lexi-engine serve -m /models/model.gguf \
 
 `--alias NAME` is repeatable. The first name is the resident model's public ID; additional names are accepted as exact matches and listed separately by `GET /v1/models`. Omitting `model` from a supported request selects the resident model. Names that were not declared remain a `400` with `requested model is not loaded`. The default name, if no alias is given, is the model identity normally reported by the loader. Aliases are not a second model and cannot be used to bypass authorization.
 
+`GET /v1/models` also names in `chat_template_source` where the chat template in use comes from: `suite` (the engine's edition), `file` (the model file), `option` (`--chat-template-file`) or `none`. `gemma4_tools` and `history_thinking` beside it say what is in effect.
+
+Type options with two hyphens. An option that guards the server ends the start and is named when it is pasted with another dash, such as a long one, or as `api-key=...` with no dash, so that no server starts without its key. These are `--api-key`, `--api-key-file`, `--operator-api-key`, `--operator-api-key-file`, `--decision-credentials-file`, `--host`, `--bind`, `--tls-auto`, `--tls-cert` and `--tls-key`. With no dash, `host=` and `bind=` count only before a listen address. A warning or error shows `value hidden` in place of a key.
+
 `--chat-template-file PATH` overrides the `tokenizer.chat_template` embedded in the GGUF. The file must be valid UTF-8, nonempty, no more than 256 KiB, and syntactically parseable by the sandboxed template renderer. The server validates it before listening and refuses a malformed or unreadable file. This option affects chat prompt rendering and chat input-token counting; it does not replace the model tokenizer or weights.
 
 `--chat-template-kwargs JSON` accepts a JSON object of server-default template variables. Chat request `chat_template_kwargs` overrides matching defaults; reserved message/BOS/EOS keys and invalid value types remain rejected. For example, a template that consumes `reasoning_effort` can receive `"xhigh"` from these variables. An arbitrary variable has an effect only when the chosen template actually uses it. There is no separate mechanism that forces a model to generate hidden reasoning.
 
 Sampling defaults apply to requests that omit the respective field: `--temp` (0–2), `--top-p` (0–1), `--top-k` (0–100000), `--min-p` (0–1) and `--n-predict` (1–131072). Explicit request settings take precedence, including explicit zero values; request generation limits and context ceilings are still enforced. Without these switches, existing server sampling defaults remain unchanged.
 
-LIST names one Vulkan device number per rank, and a number may repeat. The options are refused with any other model, with a list of the wrong length, and when they disagree with the matching environment switches. What is split, what was measured and the limits are on [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
+A request on `/v1/chat/completions`, `/v1/completions`, `/v1/responses` or `/v1/messages` that names no output limit, or 0, is answered until the model ends or the context is full. A server started with `--n-predict` uses that number instead. Where several slots share one smaller cache (`LEXI_QWEN4EXP_CACHE_CELLS`), such a request gets at most half the context. An answer cut at a limit says so (`length`).
+
+LIST names one Vulkan device number per rank, and a number may repeat. The options win over the matching environment switches. A value the engine cannot use is named in a warning at the start and the start goes on: a rank without a readable device number runs on the first device, and a model without tensor parallel runs on one device. What is split, what was measured and the limits are on [LexiEngine-Inkling-2](LexiEngine-Inkling-2).
+
+`--reasoning-loop ACTION[,key=value...]` says what happens when an answer goes round in circles; the Panel has it on Parameters as **Reasoning loop action** and **Reasoning loop thresholds**, and a request can carry its own in `reasoning_loop`, for example `"recover,cut_repeats=on"` or `{"cut_repeats":"on"}`. With `cut_repeats=on` (off by default), an answer that is not streamed and that the guard ended is sent with the repeated text at its end once. It still says `length`, and `usage.reasoning_loop` gives the number of repeats.
 
 ## Reasoning response format
 
@@ -48,11 +56,11 @@ The reasoning separation applies to the native chat-completions route; non-chat 
 
 ## Reasoning level in a request
 
-A chat request may carry `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`; `off` is the same as `none` and `max` the same as `xhigh`). For a model whose chat template has a thinking switch, any level other than `none` turns thinking on and `none` turns it off. A model whose template names its own levels gets them under its own names: Qwen4's are `off`, `low`, `high` and `xhigh`, and for it `minimal` and `medium` are refused with the levels it has. For a model whose template cannot think, a level other than `none` is answered with 501: the engine does not invent reasoning.
+A chat request may carry `reasoning_effort` (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`; `off` is the same as `none` and `max` the same as `xhigh`). For a model whose chat template has a thinking switch, any level other than `none` turns thinking on and `none` turns it off. A model whose template names its own levels gets them under its own names. Qwen4's are `off`, `low`, `high` and `xhigh`; for it `minimal` is read as `low` and `medium` as `high`. Qwen3.8 Flash-Next and Qwen3.8 27B take `low`, `medium` and `xhigh`; for them `minimal` is read as `low`, `high` as `xhigh`, and `none` turns thinking off. For a model whose template cannot think, a level other than `none` is answered with 501: the engine does not invent reasoning.
 
 ## Conversation history
 
-An assistant message in the history may carry the `reasoning_content` it was returned with. It is accepted and left out of the prompt: an earlier turn's thinking is not replayed to the model. On any other role the field is refused. A `tool` message may carry the function's `name` beside its `tool_call_id`; the id is what pairs it with its call.
+An assistant message in the history may carry the `reasoning_content` it was returned with. By default it is accepted and left out of the prompt. In requests with tools, `LEXI_HISTORY_THINKING=on` hands it to the model's chat template, which decides what of it the model sees; `off` leaves it out, and `auto`, the default, leaves it out for every model. On any other role the field is refused. A `tool` message may carry the function's `name` beside its `tool_call_id`; the id is what pairs it with its call. Results sent without an id are taken in their order, each for the next call without a result.
 
 ## Tools
 
@@ -111,6 +119,11 @@ engine, is given. Rows marked *media* exist only in an engine built with media s
 | Part | Switch |
 |---|---|
 | Decision backends for a fleet | `LEXI_FLEET_DECISIONS` |
+| Scores at given prompt positions, `POST /v1/score`, and reasoning traces, `/v1/om/trace` (Qwen4 and Inkling 2 on Vulkan) | `LEXI_QUALITY_SCORES=1` |
+| Requests of other agent programs, taken as they send them | `LEXI_AGENT_HTTP_COMPAT=1` |
+| Tool calls that a model writes as text | `LEXI_TEXT_TOOL_COMPAT=1` |
+| Tool calls whose opening tag has lost its start | `LEXI_CUT_TOOL_TAG=1` |
+| The text model and the picture, sound and video jobs of one engine take turns on the card (*media*) | `LEXI_MEDIA_CARD_QUEUE=1` |
 | LexiOS placement | `LEXI_LEXIOS_PLACEMENT` |
 | Experts read from an SSD | `LEXI_MOE_SSD` |
 | Picture input for Gemma 4 | `LEXI_GEMMA4_VISION=1` |
@@ -122,10 +135,34 @@ engine, is given. Rows marked *media* exist only in an engine built with media s
 | Diffusion image models (*media*) | `LEXI_DIFFUSION_DIT=1` |
 | Image editing (*media*) | `LEXI_IMAGE_EDIT` |
 | Video generation (*media*) | `LEXI_VIDEO_OUTPUT` |
-| Video input in chat (*media*) | `LEXI_VIDEO_INPUT=1` |
+| Video input in chat (*media*): MP4 without sound, up to 30 seconds and 120 pictures, of complete pictures or as LexiSuite writes them | `LEXI_VIDEO_INPUT=1` |
 | Sound input in chat (*media*) | `LEXI_AUDIO_UNDERSTAND=1` with `LEXI_AUDIO_PROJ` |
 | Speech codec (*media*) | `LEXI_TTS_CODEC` |
-| Voice sessions (*media*) | `LEXI_VOICE_SESSION` |
+| Spoken conversations (*media*): a transcribing model, a speaking model and an access key are needed; `LEXI_VOICE_NAME` picks the voice; `LEXI_VOICE_THINKING=1` lets the model think first, which can cost 10 seconds of silence or more. Speech is made on the processor: on 8 cores, 3 seconds of speech take about 17 seconds | `LEXI_VOICE_SESSION=1` |
+
+[Engine switches](Reference-Engine-Switches) lists every switch an operator can set, with its values and its default.
+
+### Scores and traces
+
+`POST /v1/score` takes `application/json` and gives the model's own probabilities at chosen prompt positions; other
+requests wait while it runs. The `quality-ladder` tool uses it. `/v1/om/trace` answers one question with the reasoning, the answer and the probability of
+every answer token; the `trace-factory` tool uses it.
+
+### Requests from other agent programs
+
+With `LEXI_AGENT_HTTP_COMPAT=1` the chat, Responses and Messages routes take what other agent programs send. Tools
+always run in the client, never in the engine. What the engine does not do (a server's own tools, stored history,
+padding, log probabilities) is left out and named once in the engine's log; where content is missing, the model is told
+so. With `LEXI_TEXT_TOOL_COMPAT=1` the engine also reads calls some models write as text (Python call lists, JSON with
+single quotes or a trailing comma) when its own reader finds none. Only functions of the request are taken, and a
+repaired call is marked. With `LEXI_CUT_TOOL_TAG=1` it reads a call whose opening tag has lost its start
+(`<tool_call>=NAME>`) in the same way. Without these two, such replies come back as text.
+
+### Figures of a swarm
+
+`GET /v1/swarm/steps` gives the steps of an engine that serves several agents at once. `lexi-engine swarm-figures
+--model FILE --steps FILE` reads that answer, saved to a file, and the model file, and prints the time per step, the
+tokens per second of device time and the rate of expert reads. It opens no device.
 
 ## Waiting for a busy slot
 

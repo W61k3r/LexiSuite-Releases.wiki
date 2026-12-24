@@ -4,7 +4,7 @@
 
 ## Prepare and verify
 
-1. From the [download page](https://lexipanel.com/download/) (newest image, the developer image of `780bccb`, December 19, 2026), from [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-developer.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**. All-in-one images, which carry `d85535a` with a model in their model folder, are listed on the [download page](https://lexipanel.com/download/) and in [Getting Started](Getting-Started): they are written the same way and need the larger stick each one names.
+1. From the [download page](https://lexipanel.com/download/) (the newest image; the [release notes](Release-Notes) give its exact file name), from [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) or the newest release on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases), download `LexiSuite-<id>-developer.img.xz` and its matching `.img.xz.sha256` file into one folder (`<id>` is the commit the image was built from; the newest release has the newest image). Choose an **8 GB or larger** USB stick. The image includes **no model weights**. All-in-one images, which have a model in their model folder, are listed on the [download page](https://lexipanel.com/download/) and in [Getting Started](Getting-Started): they are written the same way and need the larger stick each one names.
 2. Identify the **entire removable device**, not a partition. Writing the wrong target destroys whatever is on it.
 
 ## Open the stick without booting
@@ -13,8 +13,8 @@ Newly assembled distribution images expose a separate **LEXISUITE** FAT32 volume
 
 | Computer | What appears when the stick is inserted | What to open |
 |---|---|---|
-| macOS | `LEXISUITE` volume in Finder | `README.html`. On image `d85535a` the `macos/` folder holds only a note: the macOS installer is not on it yet ([Install-On-macOS](Install-On-macOS)) |
-| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then `linux/lexisuite-install` (on image `d85535a`; [Install-On-Linux](Install-On-Linux)) |
+| macOS | `LEXISUITE` volume in Finder | `README.html`. On this image the `macos/` folder holds only a note; the macOS installer is still to come ([Install-On-macOS](Install-On-macOS)) |
+| Linux | `LEXISUITE` FAT32 volume in the file manager or mount list | `README.html`, then copy `linux/lexisuite-install` to your home folder and start it there (on this image; the commands are in [Install-On-Linux](Install-On-Linux)) |
 
 The image builder **does not create native installer executables**: they and the portable program files must already exist in the release's staging directory. The volume contains `windows/`, `macos/`, `linux/`, `suite/` and `docs/` only when those folders were supplied. The builder creates `README.html`, `MANIFEST.json` (build identity, optional pinned source commit, version, relative paths, sizes and SHA-256 digests) and `SHA256SUMS`. Paths with invalid FAT32 names, symlinks and files of 4 GiB or more are rejected. Large model files belong on **LEXIDATA**, not FAT32.
 
@@ -85,7 +85,7 @@ For extra integrity assurance, compare the SHA-256 of the decompressed `.img` st
 
 1. Reboot into the machine's **UEFI boot-device menu** and choose the USB entry, not the internal system disk.
 2. With Secure Boot enabled, the development certificate must first be [appended to the trusted `db`](Secure-Boot). Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expires on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. A refusal before enrollment is expected and protects against unknown signing keys.
-3. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4**. Start with **2** on a new machine.
+3. Choose **1 LexiKernel**, **2 LexiOS on Linux 7.4** or, where the menu shows it, **3 LexiKernel (GPU)**. Entry 3 is the entry for a Radeon RX 7900 series card; without one it runs on the processors. Start with **2** on a new machine; it also starts by itself after 5 seconds.
 4. On first boot the `LEXIDATA` partition and filesystem grow to fill the stick; this behavior was verified on a physical stick and in a virtual machine.
 5. Continue to [First Boot](First-Boot) and create the administrator account immediately. Enter the setup code if the machine's screen shows one.
 
@@ -97,6 +97,6 @@ For extra integrity assurance, compare the SHA-256 of the decompressed `.img` st
 | **Select target / Storage** | Picks the device to erase; recheck model and size before confirmation. |
 | **Flash / Write** | Destroys the selected device's existing data and installs the disk image. |
 | **UEFI boot menu** | Starts the USB's loader rather than the installed internal operating system. |
-| **1 LexiKernel / 2 LexiOS on Linux 7.4** | Selects the or Linux-backed runtime. |
+| **1 LexiKernel / 2 LexiOS on Linux 7.4 / 3 LexiKernel (GPU)** | Selects the LexiKernel or Linux-backed runtime. Entry 3, where the menu shows it, is the entry for a Radeon RX 7900 series card. |
 
 If a device is not detected, fails to boot, or will not enroll a key, see [Troubleshooting](Troubleshooting), [Hardware](Hardware) and [Secure Boot](Secure-Boot).

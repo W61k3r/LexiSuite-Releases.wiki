@@ -16,7 +16,7 @@ The Power and hardware page displays **Current evidence** (CPU/temperature sampl
 - **Processes**: the busiest 30, with **Show all**; sortable by every column, with a filter. A process that belongs to a model instance carries the instance's name. Command lines are collected and shown for administrators only.
 - **Readers**: which readers are on or off, and how to turn an off reader on.
 
-The same data is available as `GET /api/system/monitor` and `GET /api/system/processes`. The **Power and hardware** page no longer prints the sampler's raw series: it says how many readings the sampler takes, opens the System monitor, and offers **Download raw readings (JSON)**. The **Hardware** page keeps its live readings in closed groups.
+The same data is available as `GET /api/system/monitor` and `GET /api/system/processes`. The **Power and hardware** page says how many readings the sampler takes, opens the System monitor, and offers **Download raw readings (JSON)**. The **Hardware** page keeps its live readings in closed groups.
 
 ## The Hardware page
 
@@ -37,6 +37,16 @@ The main page links to three native pages; use its guided tasks when changing ho
 7. **Back up GPU firmware (read only)** and **Inspect local ROM without flashing** do not flash the card. A saved firmware image can be retrieved from **Download ... (read-only)**. A ROM check may advise against flashing; do not treat inspection as authorization to install it.
 
 All the owner routes shown on the native pages remain subject to authentication, authorization and their own device-specific checks. Any failed readback or unrecognized device must be investigated before the next action. No GPU or UPS sensor data is synthesized for display.
+
+## Card test and displays
+
+**Card test** (`/rust/card-test`, administrators) runs the card test of the LexiSuite image on every graphics card
+as a Fit job and shows each check. A result can be compared with the last one that no card failed. Where the two
+programs it needs are not installed, the page says so. From a terminal: `lexi-ctl gpu card-test` and
+`lexi-ctl gpu card-test-results`.
+
+**Displays** (`/rust/system/displays`) lists the outputs of the graphics cards, and the modes, size, HDR and variable
+rate the display on each reports. From a terminal: `lexi-ctl system displays`.
 
 ## Guided task: cap a GPU and measure the speed cost
 

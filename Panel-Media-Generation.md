@@ -34,6 +34,13 @@ This guide is also registered as `media.transcribe-and-reply`. A transcription r
 | **Transcribe** (`/rust/lexi-engine/transcribe`) | `Transcribe`, `Translate`, `Diarize` | Input WAV, language and optional text fields |
 | **Audio** (`/rust/lexi-engine/audio`) | `Separate`, `Enhance`, `Vad`, `TextToMusic`, `TextToSfx` | Input WAV or prompt, voice and language as applicable |
 
+Sound jobs work on one WAV file and run on the processor. `lexi-noise-reduction` takes steady noise out of a recording
+(its first half second must hold only the noise) and `lexi-voice-detection` finds the parts that are loud enough to be
+speech; both are built in and are used by naming them among the instance's media models. Separating sources and telling
+speakers apart need a trained model in the media models folder.
+
+A clip you already have needs no model: `video-convert` on the **Offline tools** page (`/rust/fit/tools`; `lexi-engine tools video-convert INPUT OUTPUT` in a terminal) says what it holds, or writes it as MP4, Motion JPEG (`.avi`), animated PNG or Y4M, two or four times as large (`--upscale`) or with pictures added between the pictures (`--smooth`, which needs interpolation weights). It reads Motion JPEG, PNG, GIF, uncompressed pictures, and H.264 whose pictures are complete or repeat parts of the picture before, as in the MP4 files LexiSuite writes; it does not read the H.264 of most phones and web videos. MP4 is written without loss, so its files are large and big pictures at a high rate do not fit the format.
+
 Every form is bound to an explicit local instance. **Model** and **Task** are selected only from live capabilities; an unavailable executor is never substituted with a different one. Files used as image, mask, or audio inputs must have approved types and absolute paths within the selected instance's `media-inputs` directory. Audio inputs are WAV, inpainting masks are PNG. An empty image or audio library does not imply that conversion is available.
 
 For image or video jobs, **Width (64-4096)** and **Height (64-4096)** are subject to stricter executor limits, **Steps (1-250)** selects iterations, **Seed (blank for random)** gives reproducibility, and **Guidance** supports values from zero to 100. **Edit strength (0-1)** is for image editing. Video also has **Frames (1-512)**, **FPS (1-120)** and **Video output** (`y4m` or `apng`). The native video path refuses durations over 120 seconds, frame dimensions above 2048 or not divisible by 32, and outputs exceeding its 32 MiB retention allowance. Recorded still images and audio also have file-size limits.
@@ -59,6 +66,8 @@ The classic image generation and audio task panels use their existing instance-b
 | `POST /api/lexi/media/status` | Native programmatic job status |
 | `POST /api/lexi/media/result` | Native programmatic result retrieval |
 | `POST /api/lexi/media/cancel` | Native programmatic cancellation |
+| `GET /v1/audio/voice-session` | The browser's socket for a spoken conversation on the **Speech** page, passed on to the instance's engine |
+| `POST /api/media/voice-turn` | One recorded question (a WAV file) and the spoken answer |
 | `POST /api/sd/generate` | Classic external image generation |
 | `POST /api/sd/cancel` | Classic external image cancellation |
 | `GET /api/sd/gallery` | Classic external image gallery |

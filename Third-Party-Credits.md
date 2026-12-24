@@ -24,7 +24,7 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 | What | License | Notice in the image |
 |---|---|---|
-| Linux kernel v7.4-rc7, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (license text and source offer) |
+| Linux kernel v7.4, unmodified upstream, with its modules | GPL-2.0-only | `/usr/share/licenses/linux/` (license text and source offer) |
 | linux-firmware (GPU, network and wireless firmware) | per file, see WHENCE | `/usr/share/licenses/linux-firmware/` |
 | Mesa Vulkan drivers (RADV, ANV, NVK) | MIT | `/usr/share/licenses/Mesa .../` |
 | Vulkan loader | Apache-2.0 | `/usr/share/licenses/Vulkan loader/` |
@@ -35,7 +35,7 @@ are not in the programs. Notices: `/usr/share/licenses/rust-dependencies/`.
 
 ## Source of the Linux kernel
 
-The kernel in the image is built from the unmodified upstream tag `v7.4-rc7` (commit `0c2bc7e77f8a46125d6da37a048612fe7dd4be24`)
+The kernel in the image is built from the unmodified upstream tag `v7.4` (commit `87b69755cfd30f028f8f8822a7f1ea88036f7d88`)
 (<https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git>). The complete corresponding source, with the
 build configuration and build scripts, is provided on request for at least three years after an image was last
 distributed: write to `source@lexipanel.com`. The offer, with the exact commit and configuration hash, is in the
@@ -49,8 +49,7 @@ under its own license.
 
 ## Comparison engines in the benchmarks
 
-**Comparison engines are not part of LexiSuite.** The benchmarks run llama.cpp and Strata on the test machine beside LexiEngine; no code of either is in the image, the source or any LexiSuite program. Which build was used for each table is stated with the table on [Benchmarks](Benchmarks).
-is part of LexiSuite.
+**Comparison engines are not part of LexiSuite.** The benchmarks run llama.cpp and Strata on the test machine beside LexiEngine; no code of either is in the image, the source or any LexiSuite program (the codebook data and option descriptions from llama.cpp in the table above are not program code). Which build was used for each table is stated with the table on [Benchmarks](Benchmarks).
 
 ## Earlier images
 

@@ -54,6 +54,8 @@ On the **2 LexiOS on Linux 7.4** boot entry and on a disk installed from the ima
 
 **Other machines and entries.** A Panel started by hand serves TLS when `LEXI_TLS=1` is set or a certificate and key are given. Without TLS, a Panel listening on another address than the machine itself refuses to start in clear text unless multi-user sign-in is on and `LEXI_ALLOW_PLAINTEXT_LAN=1` is set. Use that only on an isolated network. The **1 LexiKernel** entry of this version starts the Panel with `LEXI_ALLOW_PLAINTEXT_LAN=1`, in clear text on the local network.
 
+**Behind a reverse proxy.** Turn on multi-user sign-in before a proxy on the same machine passes other people's requests to the Panel, and let the proxy send the visitor's address and the host name the visitor asked for; in nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` and `proxy_set_header Host $http_host;`.
+
 ## Native account and security settings
 
 On `/rust/access`, **Access roles** shows the current authentication mode and signed-in role. The **Users** card provides **Create account**, **Save account changes**, and **Delete account**, with type and instance permissions validated by the existing account owner. Only the local root account may manage protected administrators; a regular administrator cannot override that restriction. The **API keys** card offers **Create key**, **Create scoped key**, and **Revoke** through native forms. Revoke and delete require explicit confirmation. The key is shown only in the immediate creation result.
@@ -105,6 +107,68 @@ The new scoped-token API uses `/api/tokens/create`, `/api/tokens/list`, `/api/to
 4. The guided version is **Add a user with limited permissions** at `/rust/access/guides/access.limited-user`: **Review account policy** and **Create read-only user**. Until an account is relied on, the guide offers a delete undo through the same account owner.
 
 Read-only users cannot issue or rotate tokens, change the firewall, or create accounts through the access forms.
+
+Accounts and the sign-in mode are changed by an administrator who is signed in with name and password, not with an API key. The last account cannot be deleted, and the last person's account cannot be changed into an API account: make another account first.
+
+An API key makes, rotates and revokes only keys of its own account, with its own role or less, and what it makes or
+rotates ends when that key ends at the latest; the answer and the page say so. For a longer time, or for the keys of
+another account, sign in with name and password. In a terminal that is `lexi-ctl --sign-in NAME` before the command.
+
+## Paired devices
+
+**System > Network > Paired devices** (`/rust/agent/pairing`) says whether LexiAgent devices can pair with this Panel,
+lists what pairing needs and names the next step. It shows a pairing code, revokes a device, installs a pad volume and
+takes in a signed LexiAgent release for the devices. From a terminal: `lexi-ctl pairing state`.
+
+**Pairing starts only after this machine's TPM has passed `lexi-tpm-anchor qualify`.** Without the owner's setting pairing is
+off and the Panel works as before. When something is missing, the page and `lexi-ctl pairing state` name it, no device can
+connect, and the rest of the Panel keeps working.
+
+What pairing needs, in this order (`lexi-tpm-anchor --help` and `lexi pairing --help` list the commands):
+
+1. A TPM 2.0 chip, turned on in the firmware setup. Linux shows it as `/dev/tpmrm0`.
+2. The chip's identity: a salt key at `0x81010020` and a pin file in `/etc/lexios/tpm-pins`. As root, once:
+   `lexi-tpm-anchor enroll /dev/tpmrm0 0x01500084`. If the TPM has an owner password, add the name of a file that holds it
+   (mode 0600, no line end). A key or pin file that is there and differs is refused and left alone.
+3. Two private folders for the Panel's service, named in `LEXI_TPM_STATE_DIR` and `LEXI_TPM_AUTH_DIR`.
+4. An index in the TPM, made by `lexi-tpm-anchor provision`. It needs the TPM's platform password, which many computers
+   lock before Linux starts.
+5. The check: `lexi-tpm-anchor qualify /dev/tpmrm0 0x01500084`. The Panel accepts the chip only after this check has
+   passed on the same chip, firmware and index.
+6. The Panel folder: `lexi pairing setup ADMINISTRATOR IP:PORT NAME` in a local terminal, as the account the Panel runs as,
+   with the Panel stopped. It writes the setting below, `pairing.lock`, `pairing-checkpoints` and the four files of
+   `pairing-keys`, and prints the pin of the new certificate. It never changes a file that is there. The certificate is good
+   for ten years. To replace it, unpair the devices, stop the Panel, move `pairing-keys` and `pairing-startup.json` away, run the
+   command again, and enroll and pair each device with the new `suite-chain.pem`.
+7. The device registry: `lexi pairing provision-registry` in a local terminal, once. Then start the Panel again.
+
+On the device, the first five steps are the same with index `0x01500083` and the account of the person. Then, with
+`lexi-agent features on pairing` and the Panel's `pairing-keys/suite-chain.pem` copied over: `lexi-agent enroll suite-chain.pem
+NAME`. It prints the certificate's pin; compare it with the one the Panel printed. `suite-chain.pem` holds no secret; never copy
+the other three files. After that, `lexi-agent pair https://IP:PORT`.
+
+The setting is `pairing-startup.json`, mode 0600, owned by the account the Panel runs as:
+
+```json
+{
+  "enabled": true,
+  "owner": "root",
+  "tpm_device": "/dev/tpmrm0",
+  "tpm_index_base": 22020228,
+  "address": "192.0.2.10:8445",
+  "tls_name": "panel.example",
+  "gateway_host": "panel.example",
+  "gateway_address": "192.0.2.10:8445",
+  "gateway_pin": "64 hexadecimal digits"
+}
+```
+
+`owner` is an administrator of the Panel. `address` is where devices connect. `gateway_host` and `gateway_address` repeat
+`tls_name` and `address`, and `gateway_pin` is the SHA-256 of the first certificate in `suite-chain.pem`; `lexi pairing setup`
+writes them so. They are for the Panel's models over the pairing link, which this version does not offer yet: LexiAgent
+refuses `--model-route paired`, and the Panel gives no device access to its models. For a model on another machine use
+`lexi-agent --endpoint https://HOST:PORT/v1 --endpoint-pin HEX`.
+`22020228` is index `0x01500084`; LexiAgent uses `0x01500083`. Give each service its own index. Optional fields: `release_keys`, `pad_store_root` and `pad_volume_root`.
 
 ## Time, services, identity and distribution
 

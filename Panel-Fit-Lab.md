@@ -66,6 +66,34 @@ calibration matrix. **Advanced options** sets the output file name and the proce
 appears in **Models** under `fit`; the original file stays as it was. Without a CPU quantizer the card says to install
 or select one in **Builds**, and without a full-precision GGUF it says what it needs.
 
+## Measured quantization
+
+**Measured quantization** (`/rust/fit/remake`) makes a Qwen4 model smaller on your own text. It fits each tensor in
+several formats, chooses the formats for the size you ask for, writes the file and scores it against the original. A
+build that was stopped carries on where it was. It starts from a file that is not quantized yet and takes hours.
+From a terminal: `lexi-ctl remake`, or `lexi-engine-quantize qremake remake` on the machine itself.
+
+## Checkpoint import
+
+**Checkpoint import** (`/rust/fit/import`) turns a safetensors checkpoint of Qwen4 or another known family into one
+GGUF file, or compares a GGUF file with the checkpoint it came from. It runs as a Fit job. From a terminal:
+`lexi-ctl checkpoint`.
+
+## Offline tools
+
+**Offline tools** (`/rust/fit/tools`) runs the programs of `lexi-engine tools`: they measure, convert and prepare
+models, as Fit jobs with the arguments you type. [Offline tools of LexiEngine](Reference-Offline-Tools) lists them.
+Under LexiKernel the engine is built without the media parts, and six of the tools are not in it: `shards-merge`,
+`speech-parts`, `denoise`, `speakers`, `video-convert` and `media-fit`. From a terminal: `lexi-ctl tools`.
+
+## Compute kernels
+
+**Compute kernels** (`/rust/nx-compute`) checks the engine's exact matrix kernels against a reference on your card and times
+them beside the kernels that serve. It is a measurement only: answers never come from the exact kernels. The self-test
+on the same page runs 21 fixed cases of the serving kernels twice and compares every byte; two saved results can be
+compared, for example before and after a driver update. From a terminal: `lexi-ctl kernels`, or `lexi-engine bench nx`
+with `selftest` or `memory` (how fast the card reads its memory).
+
 ## Abliterate models
 
 Open **Fit**, then **Abliteration lab**. The first section, **Abliterate models**, lists every full-precision

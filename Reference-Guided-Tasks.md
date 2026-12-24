@@ -11,6 +11,7 @@ Set up access, download a file, create and start an instance, verify health, the
 This task requires administrator permissions.
 
 1. **Set up the administrator** — On a new install, complete the one-time setup page and sign in as administrator; existing installations can skip this step.
+2. **Download a model** — Submit the exact file URL to the existing download owner; a file is complete only when its download has finished.
 3. **Verify the local model** — Wait for the download to finish, then refresh the model library; do not continue until a model file is listed.
 4. **Create an instance** — Bind the chosen local file, installed engine, device, backend and port. Creation does not start the process.
 5. **Confirm starting** — Starting a runtime allocates compute resources. Confirm that the correct model and instance are selected.
@@ -353,6 +354,7 @@ Select a compatible instance, launch bounded local measurements, wait for a comp
 
 This task requires administrator permissions.
 
+1. **Confirm bounded measurement** — The search may restart local inference and does not automatically deploy its results.
 2. **Start local Lexification** — Use the normal eligibility gate and topology-verified route to create a separate local job.
 3. **Wait for completed measurements** — Recheck the durable job; unfinished searches keep this step open.
 4. **Check recorded receipts** — A completed search without a qualifying receipt cannot be treated as validated.
@@ -384,6 +386,7 @@ This task requires administrator permissions.
 1. **Register the first worker** — Record the first worker's advertised snapshot. A registry entry does not start a process.
 2. **Register the second worker** — Record another independent worker using a separate endpoint.
 3. **Inspect heartbeats and worker state** — Read the registered worker list from the real state route before planning capacity.
+4. **Plan two replicas** — Calculate where replicas fit using operator-supplied representative device slots in place of live memory readings.
 
 ### Find a prefill bottleneck and apply a routing hint
 
@@ -567,6 +570,7 @@ This task requires administrator permissions.
 3. **Inspect capture readiness** — Read available pstore, watchdog, netconsole and crash-dump capture status.
 4. **Correlate hard stops** — Do not treat an absent capture marker as a confirmed cause.
 5. **Review bounded logs** — Compare engine and launch logs against the previous boot history.
+6. **Review results** — Inspect timeline and parameter history; request refresh manually if evidence is stale.
 
 ## Fleet
 

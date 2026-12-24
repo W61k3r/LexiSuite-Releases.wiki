@@ -1,6 +1,6 @@
 # Write a LexiSuite stick
 
-> **Status, 12/14/2026 (image `d85535a`): the Linux and Windows writers are on the image.** `linux/lexisuite-flash` and `windows/lexisuite-flash.exe` are on the `LEXISUITE` volume.
+> **Status: the Linux and Windows writers are on this image.** `linux/lexisuite-flash` and `windows/lexisuite-flash.exe` are on the `LEXISUITE` volume.
 
 `lexisuite-flash` is the command-line image writer distributed on the `LEXISUITE` volume. It checks a downloaded image, lists eligible USB disks, asks for a typed confirmation, writes the image, and reads it back to check its SHA-256 digest. **The selected USB disk will be erased.**
 
@@ -8,13 +8,13 @@
 
 1. Put `LexiSuite-*.img` or `LexiSuite-*.img.xz` and its matching `*.sha256` file in the same folder. Verify that the checksum comes from a trusted release channel.
 2. Connect a removable USB stick larger than the **uncompressed** image. On Linux, unmount all partitions before running the tool; on Windows the native writer attempts to lock and dismount every volume associated with the chosen disk (and refuses the operation if any lock or dismount fails). Never select the disk running the system or holding a system folder.
-3. Run `lexisuite-flash --list`, then `lexisuite-flash --image LexiSuite.img.xz --target DEVICE --dry-run` to validate the image and disk selection without writing.
+3. On Linux, copy `linux/lexisuite-flash` from the volume to your home folder, run `chmod +x ~/lexisuite-flash`, and start it as `~/lexisuite-flash`. Run `lexisuite-flash --list`, then `lexisuite-flash --image LexiSuite.img.xz --target DEVICE --dry-run` to validate the image and disk selection without writing.
 4. Run `lexisuite-flash --image LexiSuite.img.xz --target DEVICE` with administrative privileges. Type the exact serial displayed in the confirmation prompt, or the disk capacity in bytes if it has no serial.
 5. Remove the stick only after the writer reports that it finished flushing and the complete readback matched. If any stage fails after writing starts, the stick is **not** verified and must not be booted.
 
 `DEVICE` is the disk identifier listed by the utility, not a partition (Linux `sdb`, macOS `disk2`, Windows `PhysicalDrive2`). Never substitute the internal disk. The program does not download or execute remote images and does not require a temporary extracted image. The SHA-256 sidecar authenticates transmission integrity, **not** the provenance or signature of the release.
 
-## Platform support and limitations
+## Platform support
 
 - **Linux:** Enumerates removable USB whole disks through sysfs, correlates active mounts and swaps, and verifies the opened block-device identity before writing. Run with the required block device access (usually `sudo`). Mounted disks are refused; unmount them separately first. The legacy script remains available until all release images ship the new binary.
 - **macOS:** Discovers external physical disks using `diskutil ... -plist`, checks disk properties and attempts `diskutil unmountDisk` before opening `/dev/rdiskN`. Run with administrator permissions. Use only USB/removable devices, and unmount mounted volumes before running.

@@ -2,9 +2,17 @@
 
 **LexiEngine is measured against llama.cpp and Strata on the same card, with the same model files and the same settings; every table says on which version, when, and against which build.** This page has the first Qwen4-35B figures of the current line, the list of version `ad31b74` (December 5–6, 2026: Qwen4-35B and MedGemma 2 against llama.cpp b13023, Inkling-2-Mini against Strata 0.2.28, Flash-Next), the short lists of versions `996260c` (December 1, 2026), `2922c5c` (November 30, 2026) and `45f8ce5` (November 29, 2026), the full release list of version `d484004` (November 27–28, 2026), the cases where other engines are ahead, and the method.
 
-## The current version (`780bccb`): figures of `d85535a`, December 14, 2026
+## The current version (`5b5d65a`)
 
-Version `780bccb` gives the same answers and the same speed as `d85535a`: checked December 19, 2026 on the same card and model file, 62 of 62 test answers identical, reading and writing speed within 1%. The figures below were measured on `d85535a` and keep that label.
+Version `5b5d65a` gives the same Qwen4 answers as `780bccb`: 151 of 151 test answers identical, December 23, 2026, on the same card and model file. It reads and writes faster. Qwen4-35B-A3B UD-IQ4_XS on one Radeon RX 7900 XTX capped at 291 W, a prompt of 30,105 tokens, 200 tokens written, the same file and settings on both versions, `5b5d65a` measured on an engine built from the engine source of this version, the rotated 4-bit cache q4_0h, in tokens a second:
+
+| Context and mode | Reads, `780bccb` | Reads, `5b5d65a` | Writes, `780bccb` | Writes, `5b5d65a` |
+|---|---:|---:|---:|---:|
+| 262,144, plain (mean of two runs) | 1,616 | **2,165** | 130 | **137** |
+| 131,072, plain (one run) | 1,817 | **2,276** | 131 | **137** |
+| 131,072, drafting one token (one run) | 1,618 | **2,259** | 168 | **177** |
+
+The figures below were measured on `d85535a` and keep that label.
 
 **Accuracy on `d85535a`.** Measured on December 14, 2026 on the engine as shipped in the image (Qwen4-35B-A3B UD-IQ4_XS, one Radeon RX 7900 XTX):
 
@@ -23,7 +31,7 @@ Version `780bccb` gives the same answers and the same speed as `d85535a`: checke
 
 Recall rows: 262,144-token context (524,288 for the 467,827-token prompt) with the rotated 4-bit cache (q4_0h). Agent and structured rows: 65,536-token context, q4_1 cache.
 
-**Speed on `d85535a`.** Measured on the engine as shipped in the image, model files read from NVMe; one Radeon RX 7900 XTX capped at 291 W, one request at a time, nothing else running. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, 256 tokens written after each prompt, medians of 3 runs. LexiEngine and llama.cpp draft one token ahead with the model's own draft head; on LexiEngine the text is the same as without it. LexiEngine `d85535a` on December 14, 2026 and `f13f84e` on December 12; llama.cpp b13335, the newest release, on December 15, 2026, with the same file, card and prompts.
+**Speed on `d85535a`.** Measured on the engine as shipped in the image, model files read from NVMe; one Radeon RX 7900 XTX capped at 291 W, one request at a time, nothing else running. Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context, 256 tokens written after each prompt, medians of 3 runs. LexiEngine and llama.cpp draft one token ahead with the model's own draft head; on LexiEngine the text is the same as without it. LexiEngine `d85535a` on December 14, 2026 and `f13f84e` on December 12; llama.cpp b13335 on December 15, 2026, with the same file, card and prompts.
 
 | Writes after a prompt of | LexiEngine `d85535a`, drafting | plain | LexiEngine `f13f84e`, drafting | plain | llama.cpp b13335, drafting | plain |
 |---|---:|---:|---:|---:|---:|---:|
@@ -34,7 +42,7 @@ Recall rows: 262,144-token context (524,288 for the 467,827-token prompt) with t
 
 LexiEngine `d85535a` reads prompts of 3,659, 14,339 and 57,549 tokens at 2,783, 2,851 and 2,796 tok/s (`f13f84e`: 2,452, 2,462 and 2,432; llama.cpp b13335: 2,561, 2,726 and 2,527). Large Q8_0 weight products now take 64 prompt tokens per GPU workgroup, which is where the faster reading against `f13f84e` comes from.
 
-**Long context on `d85535a`.** LexiEngine and llama.cpp b13335, the newest release, one after another on December 15, 2026, on the same card and model file: 262,144-token context, 256 tokens written, one run a cell, a 4-bit cache on each: rotated q4_0h on LexiEngine, q4_0 on llama.cpp. First token and reads are from the runs without drafting. Against `f13f84e` (December 12), `d85535a` gives the first token sooner: 57.7 s instead of 63.8 after 129,877 tokens, 117.8 instead of 129.1 after 250,348 and 261.2 instead of 291.5 after 503,973 (December 14).
+**Long context on `d85535a`.** LexiEngine and llama.cpp b13335, one after another on December 15, 2026, on the same card and model file: 262,144-token context, 256 tokens written, one run a cell, a 4-bit cache on each: rotated q4_0h on LexiEngine, q4_0 on llama.cpp. First token and reads are from the runs without drafting. Against `f13f84e` (December 12), `d85535a` gives the first token sooner: 57.7 s instead of 63.8 after 129,877 tokens, 117.8 instead of 129.1 after 250,348 and 261.2 instead of 291.5 after 503,973 (December 14).
 
 | Prompt tokens | First token: LexiEngine | llama.cpp | Reads: LexiEngine | llama.cpp | Writes, drafting: LexiEngine | llama.cpp | Writes: LexiEngine | llama.cpp |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|

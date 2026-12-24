@@ -1,15 +1,17 @@
 # Install LexiSuite on Linux from the LEXISUITE volume
 
-> **Status, 12/14/2026 (image `d85535a`): on the image, lightly tested.** `linux/lexisuite-install` and the Linux programs it installs (`suite/linux-x86_64/lexi`, `suite/linux-x86_64/lexi-engine`) are on the `LEXISUITE` volume, and the installer's tests pass in every release gate (against temporary folders).
+> **Status: on this image, lightly tested.** `linux/lexisuite-install` and the Linux programs it installs (`suite/linux-x86_64/lexi`, `suite/linux-x86_64/lexi-engine`) are on the `LEXISUITE` volume, and the installer's tests pass in every release gate (against temporary folders).
 
-The portable Linux installer runs on x86_64 and aarch64 Linux hosts with systemd. It does not install GPU drivers, erase disks, or require a source checkout. Open the `LEXISUITE` USB volume and use the binary in `linux/` matching the host CPU. From another directory, pass `--media /path/to/LEXISUITE` or `--payload /path/to/suite/linux-<arch>`.
+The portable Linux installer runs on x86_64 and aarch64 Linux hosts with systemd. It does not install GPU drivers, erase disks, or require a source checkout. Open the `LEXISUITE` USB volume, copy the program in `linux/` that matches the host CPU to your home folder, mark it executable, and start it there. `--media` names the volume; `--payload /path/to/suite/linux-<arch>` names a program folder instead.
 
 ```sh
-/path/to/LEXISUITE/linux/lexisuite-install doctor
-/path/to/LEXISUITE/linux/lexisuite-install install --scope user
-/path/to/LEXISUITE/linux/lexisuite-install upgrade --scope user
-/path/to/LEXISUITE/linux/lexisuite-install rollback --scope user
-/path/to/LEXISUITE/linux/lexisuite-install uninstall --scope user
+cp /path/to/LEXISUITE/linux/lexisuite-install ~/
+chmod +x ~/lexisuite-install
+~/lexisuite-install doctor
+~/lexisuite-install install --scope user --media /path/to/LEXISUITE
+~/lexisuite-install upgrade --scope user --media /path/to/LEXISUITE
+~/lexisuite-install rollback --scope user
+~/lexisuite-install uninstall --scope user
 ```
 
 On aarch64, use `lexisuite-install-aarch64`. The same commands are available as `lexipanel-installer linux <action> --media DIR`, so the Linux front end does not replace the older source/deployment installer. Running with no action in a terminal asks for a choice; in scripts specify an action and flags. Use `--help` to see all flags. Only `--scope system` requests sudo; `--scope user` never does.
@@ -33,12 +35,14 @@ The Engine needs an actual local GGUF model before its server can start. Pass `-
 ## Run directly from the stick
 
 ```sh
-/path/to/LEXISUITE/linux/lexisuite-install run --data-dir "$HOME/Documents/LexiSuite" --model /path/to/model.gguf
+cp /path/to/LEXISUITE/linux/lexisuite-install ~/
+chmod +x ~/lexisuite-install
+~/lexisuite-install run --media /path/to/LEXISUITE --data-dir "$HOME/Documents/LexiSuite" --model /path/to/model.gguf
 # Or start the Panel alone:
-/path/to/LEXISUITE/linux/lexisuite-install run --no-engine --no-browser
+~/lexisuite-install run --media /path/to/LEXISUITE --no-engine --no-browser
 ```
 
-Run-from-stick invokes the binaries in `suite/linux-<arch>` directly and writes logs and runtime state **only to the chosen external data directory**, not to installed program folders or the LEXISUITE volume. It does not install systemd services or desktop shortcuts. The Panel is opened in a browser when a graphical session is present, unless `--no-browser` is set. The Engine requires `--model`; otherwise the command refuses before launching a partial deployment. The volume must permit executable files (a `noexec` mount cannot run its binaries).
+Run-from-stick checks the signature of `suite/linux-<arch>`, copies its programs into the data directory, starts them there, and writes logs and runtime state **only to the chosen external data directory**, not to installed program folders or the LEXISUITE volume. It does not install systemd services or desktop shortcuts. The Panel is opened in a browser when a graphical session is present, unless `--no-browser` is set. The Engine requires `--model`; otherwise the command refuses before launching a partial deployment. The data directory must be on a file system that permits executable files.
 
 ## Uninstall and diagnostics
 

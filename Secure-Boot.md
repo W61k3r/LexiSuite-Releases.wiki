@@ -42,12 +42,12 @@ Only the MSI path above has a device-specific walkthrough in the project context
 
 ## Expected boot and proof
 
-1. Choose **1 LexiKernel** or **2 LexiOS on Linux 7.4** (7.4-rc7). Before enrollment, the unknown development signature should be rejected.
+1. Choose **1 LexiKernel**, **2 LexiOS on Linux 7.4** (it starts by itself after 5 seconds) or, where the menu shows it, **3 LexiKernel (GPU)**. Entry 3 is the entry for a Radeon RX 7900 series card; without one it runs on the processors. Before enrollment, the unknown development signature should be rejected.
 2. On the first LexiKernel Secure Boot, the signed loader creates its anti-rollback variable from the verified owner-signed file and logs `LK:UEFI:ROLLBACK-FIRST-CREATION:VERIFIED:V1`; subsequent starts reuse it. No operator command is needed.
 3. The console status should include **`DEVELOPMENT-signed image; NOT production qualified`** and **`Secure Boot: ON; firmware verified boot chain (dev certificate in db)`**. This is a reported state, not a substitute for independently checking firmware configuration.
 4. Continue [First Boot](First-Boot) on a trusted network. The presence of a setup-code field depends on configuration; it is not present by default.
 
-The recorded virtual-machine qualification included successful boots on both entries, repeat rollback-variable creation/use, refusal without enrollment, refusal after rollback-file tampering and refusal after kernel tampering. **Do not generalize that to every physical motherboard.**
+The recorded virtual-machine qualification included successful boots on entries 1 and 2, repeat rollback-variable creation/use, refusal without enrollment, refusal after rollback-file tampering and refusal after kernel tampering. **Do not generalize that to every physical motherboard.**
 
 ## If your PC does not verify the stick
 
@@ -68,4 +68,4 @@ Return to **Key Management → Authorized Signatures (`db`)** and select **only*
 | **Standard mode** | Re-enable only if the appended certificate persists unchanged. |
 | **Delete LexiSuite certificate** | Revokes trust in that development key, without intentionally removing other entries. |
 
-The certificate has a **30-day stated validity**; the supplied procedure notes firmware ignores that date. A future build signed by a different key must be enrolled separately. See [Security](Security), [Troubleshooting](Troubleshooting) and [Release Notes](Release-Notes).
+The current certificate is valid until **November 29, 2031** (the one before it had 30 days); firmware ignores that date. A future build signed by a different key must be enrolled separately. See [Security](Security), [Troubleshooting](Troubleshooting) and [Release Notes](Release-Notes).

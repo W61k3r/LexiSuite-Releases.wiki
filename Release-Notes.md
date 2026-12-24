@@ -1,5 +1,75 @@
 # Release notes
 
+## `5b5d65a` · December 24, 2026 · Testing Image 32
+
+**921 changes since Testing Image 31 (`780bccb`, December 19): 270,893 more lines of Rust and 95 new crates. Qwen4 reads a long prompt 34% faster at a 262,144-token context and writes 5% faster, with the same answers. The Panel opens as a web desktop. Several LexiAgent agents work at once on one engine. Gemma 4 answers on cards it nearly fills. The Linux entry is Linux 7.4.**
+
+The complete list of changes is on [Every change in 5b5d65a](Changes-5b5d65a).
+
+#### Speed
+
+Qwen4-35B-A3B UD-IQ4_XS on one Radeon RX 7900 XTX, a prompt of 30,105 tokens, the same model file and settings on both versions, 4-bit cache, December 23, 2026, `5b5d65a` measured on an engine built from the engine source of this version, in tokens a second:
+
+| | `780bccb` | `5b5d65a` |
+|---|---:|---:|
+| Reads, 262,144-token context | 1,616 | 2,165 |
+| Writes, 262,144-token context | 130 | 137 |
+| Reads, 131,072-token context | 1,817 | 2,276 |
+| Writes, 131,072-token context | 131 | 137 |
+| Reads, 131,072-token context, with the draft head | 1,618 | 2,259 |
+| Writes, 131,072-token context, with the draft head | 168 | 177 |
+
+The answers are the same: 151 of 151 test answers identical to `780bccb`, among them 90 of 90 structured requests, 48 of 48 agent coding tasks and all planted facts from prompts of up to 235,009 tokens.
+
+#### Web desktop
+
+- The Panel's pages open as windows on a desktop (`/rust/desktop`) with workspaces, a menu that finds every page, widgets and keys you can choose. On a phone it is a full-screen launcher. The classic Panel stays the start page.
+- Windows of its own for Files, Terminal, Chat, Models, Instances and Updates. A notice tells when a model is loaded, a download ends or an answer is complete.
+- **Remote screens** shows the screen of another computer that runs a VNC server, and the desktop of this one, in a window.
+
+#### LexiAgent
+
+- `lexi-agent swarm start` and the Swarm page run several agents at once on one engine, each with its own task or its own part of one.
+- **Plug-ins** and **Hooks and rules** have Panel pages: every part of a plug-in is shown before it is installed, and **Try a call** says what a session would decide and why.
+- **Agent launcher**: define an agent once, start it as a session, and have its answer judged against its own success list.
+- On a Raspberry Pi the GPIO tools take header pins, show which pins a bus uses, and list the I2C addresses that answer.
+
+#### Engine and models
+
+- Gemma 4 E4B and MedGemma 2 E4B answer on a 6 GB card, and Gemma 4 31B with a 262,144-token context on a 24 GB card: what does not fit on the card is read from system memory.
+- Gemma 4 and MedGemma 2 see tool calls and their results where Google's own chat template puts them, on every API route and in LexiAgent.
+- Qwen3.8 Flash-Next and Qwen3.8 27B think as long as the request's effort level asks.
+- A request that names no output limit is answered until the model ends or the context is full.
+- **Spoken conversations** (`LEXI_VOICE_SESSION=1`): talk with the model on the Speech page and hear its answer.
+- **Measured quantization** makes a Qwen4 model smaller on your own text, and 34 offline tools run from the Panel as jobs.
+- Training on chat data works for every model the trainer can train.
+
+#### LexiOS and the image
+
+- The Linux entry is Linux 7.4, unmodified.
+- The boot menu has a third entry, **3 LexiKernel (GPU)**, the LexiKernel entry for a Radeon RX 7900 series card. Without such a card it runs on the processors.
+- **Card test** (GPU menu) checks every graphics card with the image's own programs and compares the result with the last one.
+- The `LEXISUITE` volume carries the files of a LexiKernel memory card for the Raspberry Pi 4 and 5 (`raspberry-pi/`).
+- Accounts, plug-ins and the approval of an agent's call belong to an administrator who signed in with a password, or to the local user of single-user mode. An API key cannot change them.
+
+#### Tested
+
+921 changes since `780bccb`. 3,405,779 lines of Rust in 863 crates. 30,230 tests passed on this version, none failed:
+
+| Workspace | Passed | Failed |
+|---|---|---|
+| LexiEngine | 10,059 | 0 |
+| Panel | 10,748 | 0 |
+| LexiOS with LexiKernel | 9,423 | 0 |
+
+The image passed all ten boot checks, Secure Boot included.
+
+#### Download
+
+- `LexiSuite-5b5d65a-developer.img.xz`, the image, 1,537 MiB, SHA-256 `141dfaaaf32f664af38fb5831fe86c35da279fe3c12181d61f48eb076bbc75f3`. It is on the [download page](https://lexipanel.com/download/) and on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite).
+- The Qwen4-35B-A3B all-in-one image carries `780bccb`, the other all-in-one images `d85535a` (see below and the [download page](https://lexipanel.com/download/)).
+- Secure Boot: the image is signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
+
 ## `780bccb` · December 19, 2026 · Testing Image 31
 
 **380 changes since Testing Image 30 (`d85535a`, December 14), a security and feature release: 67,078 more lines of Rust and 8 new crates. LexiAgent runs on other Linux machines, reaches an engine on another machine over a pinned link, and uses GPIO, I2C, SPI, serial and PWM. The Panel lists every engine switch and passes every launch parameter on. The engine gives the same answers at the same speed as `d85535a`.**
@@ -65,7 +135,7 @@ The image passed all nine boot checks, Secure Boot included.
 
 #### Download
 
-- `LexiSuite-780bccb-developer.img.xz`, the image, 1,423 MiB, SHA-256 `f54b4d8b1f971f310b98515799b8b9312eafec6a506fbd1f11b06207f3d3c719`. It is on the [download page](https://lexipanel.com/download/) and on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite).
+- The image of this version is replaced by the developer image of `5b5d65a`.
 - The Qwen4-35B-A3B all-in-one image carries this version: `LexiSuite-780bccb-qwen4-developer.img.xz`, 36.4 GB, 44.6 GB when written (a 64 GB stick or larger), SHA-256 `25df0dbe69ef90686f289c13012b7160fbae06fd0138daa7aca52beacadcaba8`, in its own repository, [Qwen4-35B-A3B-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image). The other all-in-one images carry `d85535a` (see below and the [download page](https://lexipanel.com/download/)).
 - Secure Boot: the image is signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
 

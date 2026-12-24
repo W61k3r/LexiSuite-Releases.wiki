@@ -32,7 +32,7 @@ The engine also has a CPU lane (and Metal on macOS builds), but CPU speed and av
 | USB CDC ECM / NCM Ethernet | USB networking | ECM tested with emulated USB network device; **NCM not hardware-tested**. |
 | Realtek RTL8125B 2.5G, RTL8168/8169 | Ethernet | **RTL8125B on a physical MSI X570 board (11/12/2026):** address over DHCP, Panel served to another machine, ping answered. RTL8168/8169: emulated/unit tests only. RTL8125B rejects unsupported chip revisions. |
 | xHCI and USB mass storage | USB host / media | **Physical ThinkPad P71** boot and storage test (Nov 3, 2026). |
-| Native AMD Navi 31 (RDNA3) GPU | Firmware, power, memory hubs, scheduler firmware, queues, interrupts, render-node components | **Physical RX 7900 XTX passed through to LexiKernel (11/11/2026):** firmware loaded, power controller up, scheduler firmware maps a compute queue, a command buffer from a user address space completes with an interrupt. No shader, no native Vulkan yet; GPU work still uses a Linux driver-domain guest. In `996260c` the AMD driver (RDNA 2 to 4 and APUs) is in the kernel behind `lk.amdgpu=native`; on a physical RX 7900 XTX passed through to a virtual machine it runs its self-test jobs and publishes a render node (11/30/2026). Mesa has not opened it yet. |
+| Native AMD Navi 31 (RDNA3) GPU | Firmware, power, memory hubs, scheduler firmware, queues, interrupts, render-node components | **Physical RX 7900 XTX passed through to LexiKernel (11/11/2026):** firmware loaded, power controller up, scheduler firmware maps a compute queue, a command buffer from a user address space completes with an interrupt. No shader, no native Vulkan yet; GPU work still uses a Linux driver-domain guest. In `996260c` the AMD driver (RDNA 2 to 4 and APUs) is in the kernel behind `lk.amdgpu=native`; on a physical RX 7900 XTX passed through to a virtual machine it runs its self-test jobs and publishes a render node (11/30/2026, carried over). Mesa has not opened it yet. |
 | Native NVIDIA (GSP, nouveau interface), Turing to Blackwell; native Intel Xe | Driver code linked into the kernel | Images `d484004` to `996260c`: linked in behind `lk.nouveau=native` and `lk.xe=native`, staged on the boot candidate. **Not run on a card yet.** |
 
 The ThinkPad P71 is a **specific tested machine**, not a guarantee that all laptops of its generation or all NIC revisions work. A boot with Secure Boot verified by a physical PC's firmware remains open.
@@ -46,15 +46,16 @@ LexiKernel was first started on an MSI X570 board with a Ryzen 9 5900X on 11/08/
 - When the PC does not verify the stick, a development image now asks before starting unverified (see [Secure Boot](Secure-Boot)).
 
 - Both NVMe drives bind (the driver had refused NVMe 1.3; it needs nothing newer than 1.2).
-- The RTL8125B binds, takes its address over DHCP, serves the Panel to another machine and answers ping. Two faults were found on the chip and fixed: its registers read as all ones because firmware had left memory decoding off, and receive stopped after 64 frames because the chip overwrites a descriptor's buffer address.
+- The RTL8125B binds, takes its address over DHCP, serves the Panel to another machine and answers ping.
 - The USB keyboard works on the local console: type a letter and Enter. `N`, `U` and `Y` answer on the screen; `R` and `P` ask for a typed confirmation. The other actions are done from the Panel.
 
 ## Boot decision and inventory
 
-1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; the current image uses **7.4-rc7**.
+1. Prefer **2 LexiOS on Linux 7.4** for first contact, GPU support and wider operating-system services; it runs the released **Linux 7.4**, unmodified.
 2. For **1 LexiKernel**, check IOMMU and supported USB/networking in firmware and local device documentation *before* boot. If the kernel refuses unsupported hardware, do not disable protection simply to reach the Panel.
-3. After boot, consult **System / Hardware** and **Power** for available telemetry; compare selected GPU and memory against the intended GGUF and context. [Fit Lab](Panel-Fit-Lab) can estimate whether a quantization fits.
-4. Record successful kernel, device model/revision, engine lane and any **unavailable** status when reporting a compatibility problem. A missing telemetry counter is not a zero reading.
+3. **3 LexiKernel (GPU)**, where the menu shows it, is the entry for a Radeon RX 7900 series card and needs the same IOMMU as entry 1. Without such a card it runs on the processors.
+4. After boot, consult **System / Hardware** and **Power** for available telemetry; compare selected GPU and memory against the intended GGUF and context. [Fit Lab](Panel-Fit-Lab) can estimate whether a quantization fits.
+5. Record successful kernel, device model/revision, engine lane and any **unavailable** status when reporting a compatibility problem. A missing telemetry counter is not a zero reading.
 
 ## Device controls
 

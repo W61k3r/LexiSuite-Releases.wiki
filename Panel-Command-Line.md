@@ -52,11 +52,29 @@ requests between fleet members) are sent whole from a private file with `--body-
 Long texts that are not secret (a chat export, a command line, a chat template, a license receipt) are read from a
 file the same way with their `-file` option; `-` reads standard input.
 
+## Signing in with a password
+
+A few commands take a person's own sign-in and never a token: those that need the root role (disk changes, applying an
+update, installing a pad volume, taking in a LexiAgent release), the `pairing` actions, the terminal, opening a remote screen, `desktop program-save` and `desktop program-remove`,
+the account commands `accounts users`, `accounts user-delete`, `accounts mode` and `accounts migrate`, and installing, updating or turning on
+a LexiAgent plug-in. A token makes, rotates and revokes only keys of its own account, with its own role or less. `backup preview` and `backup restore`
+take a token too, but bring the accounts and trust settings of the backup back only with a sign-in. Name the user, and give the password in a private file or
+type it when asked:
+
+```
+lexi-ctl --sign-in root pairing state
+lexi-ctl --sign-in root --sign-in-file ~/.lexi-password pairing start --name laptop --confirm-start
+```
+
+`LEXIPANEL_SIGN_IN` and `LEXIPANEL_SIGN_IN_FILE` do the same from the environment. As with a token, a password is not
+sent over plain http to another machine.
+
 ## Option names
 
 An option is named after the field the Panel reads, with `_` written `-`: the field `every_hours` is
 `--every-hours`. A few names belong to `lexi-ctl` itself and keep their meaning in every command: `--output` (where a
-download is saved), `--url`, `--token`, `--token-file`, `--timeout`, `--tls-fingerprint`, `--allow-plain-http` and
+download is saved), `--url`, `--token`, `--token-file`, `--sign-in`,
+`--sign-in-file`, `--timeout`, `--tls-fingerprint`, `--allow-plain-http` and
 `--help`. A field with one of those names gets `--body-` (or `--query-`) in front: a Panel field named `output` is
 `--body-output`, a field named `url` is `--body-url`, and a secret field named `token` is `--body-token-file`.
 
@@ -93,6 +111,8 @@ lexi-ctl passwords unlock --password-file - --confirm-unlock
 
 ## Topics
 
+[Commands of lexi-ctl](Reference-Commands) lists every command of every topic with its options and its Panel page.
+
 | Topic | Commands | What it covers |
 |---|---|---|
 | `backup` | 18 | Full Panel backups, portable settings files, export and import, restore and recovery |
@@ -107,7 +127,7 @@ lexi-ctl passwords unlock --password-file - --confirm-unlock
 | `router` | 3 | Models of a llama.cpp router instance: list, load, unload |
 | `fit` | 27 | Fit a model to this machine: source, solve, plan, build, convert, importance matrix, recipes, verify |
 | `fleet` | 19 | The fleet of Panels: members, actions, drains, policy, link checks, campaigns, model sync |
-| `health` | 18 | Live state: devices, sensors, metrics, events, alerts, diagnostics, throughput |
+| `health` | 19 | Live state: devices, sensors, metrics, events, alerts, diagnostics, throughput |
 | `panel` | 5 | The Panel itself: version, languages, the node it runs on, its route list |
 | `inference` | 26 | Inference planning: capabilities, the fabric of workers, schedules and transforms |
 | `multinode` | 6 | Serve one model across two machines: plan, probe the link, start, stop |
@@ -124,13 +144,16 @@ lexi-ctl passwords unlock --password-file - --confirm-unlock
 | `qualify` | 6 | Qualification evidence records: list, show, compare, export, import, delete |
 | `audio` | 12 | Audio models (audio.cpp): catalog, install, models, run, voices, outputs |
 | `sd` | 8 | Image generation (stable-diffusion.cpp): generate, jobs, gallery, presets, model downloads |
-| `media` | 17 | Lexi Engine media and image jobs: submit, status, result, cancel; audio chat and speech |
-| `agents` | 15 | Agents: change ledger and rules, agent permissions and status, the gateway, MCP tools |
+| `media` | 18 | Lexi Engine media and image jobs: submit, status, result, cancel; audio chat, speech and spoken conversation |
+| `agents` | 43 | Agents: change ledger and rules, agent permissions and status, the gateway, MCP tools, LexiAgent's kit, launcher, plugins, rules, secret filter and status line |
+| `swarm` | 4 | Agent swarms: runs, their agents and answers, start several agents, stop a run or one agent |
+| `pairing` | 7 | LexiAgent devices paired with this Panel: state, pairing code, revoke, pad volume, signed releases |
 | `files` | 8 | Files under the Panel's folders: list, usage, download, zip, rename, new folder, paste, delete |
 | `notify` | 8 | Notifications: channels, rules, policy, a test message, the log |
 | `workload` | 7 | Workload tuning: observed traffic, experiments, proposals, rollback, settings |
 | `maintenance` | 5 | Maintenance windows: list, save, delete, history |
-| `kernel` | 4 | The LexiKernel: status, release gates, next boot |
+| `encryption` | 3 | Encryption: algorithms in force, negotiated TLS links, self-test |
+| `kernel` | 9 | The LexiKernel: status, release gates, next boot, build tools, switches, hardware, parity |
 | `release` | 4 | Release evidence: qualification, integration, page symmetry, evidence reuse |
 | `webui` | 4 | The chat web UI front end: status, defaults, flags, reverse proxy snippet |
 | `distro` | 3 | Distribution state: install, security, security qualification |
@@ -140,15 +163,16 @@ lexi-ctl passwords unlock --password-file - --confirm-unlock
 | `camelid` | 4 | Camelid instances: model catalog, local models, pull, a test chat |
 | `network` | 14 | Host networking: inventory, profiles applied with automatic revert, link tuning trials |
 | `pages` | 8 | Page helpers: overview, features, guides, model file checks |
+| `desktop` | 36 | The web desktop: its pages and a search over them, the windows, kept layouts, keys, pins, recent pages, notices and preferences of an account, the record of what was done, the saved screens of other computers, and the programs of this computer's desktop |
 | `quickpower` | 6 | Quick power actions: GPU cap, native cap, performance mode, and their undo |
 | `vmguide` | 7 | Guided virtual machines: prepare, start, stop, inspect, run a command, undo |
 | `appliance` | 9 | The LexiOS appliance: setup, install, lifecycle, install media (license status is read elsewhere) |
 | `branding` | 2 | Branding of the Panel: update the brand and its assets |
-| `parameters` | 13 | Launch parameters of an instance: set, plan, estimate memory, templates, the engine's flags |
+| `parameters` | 19 | Launch parameters of an instance: set, plan, estimate memory, templates, the engine's flags |
 | `powerctl` | 12 | Host power settings: apply, profiles, boot persistence, watchdog, stability, notes |
 | `gputune` | 13 | GPU tuning: apply settings, profiles, boot profile, benchmarks, VBIOS backup and checks |
 | `governor` | 6 | The power governor: status, incidents, settings, the safe profile, evidence bundles |
-| `gpu` | 2 | GPU power caps: set and clear (gpu status, tuning and power show them) |
+| `gpu` | 4 | GPU power caps: set and clear (gpu status, tuning and power show them); the card test |
 | `host` | 2 | Restart or power off the host, after a reviewed preview |
 | `profile` | 10 | Saved settings for a model on an instance: list, new, save, load, copy, rename, delete |
 | `iprofile` | 6 | Instance profiles: reusable whole-instance settings (parameters, tiers, devices) |
@@ -166,16 +190,16 @@ lexi-ctl passwords unlock --password-file - --confirm-unlock
 | `permissions` | 3 | File permission checks of the Panel's folders: status, preview, fix |
 | `license` | 6 | The appliance license: policy, mode, receipts, recovery; the brand license |
 | `firewall` | 4 | The host firewall: preview, apply with a timed revert, confirm, revert |
-| `lexios` | 8 | LexiOS appliance trust: attestation, secure boot, enrollment, development certificate, firewall |
+| `lexios` | 9 | LexiOS appliance trust: attestation, secure boot, enrollment, development certificate, firewall |
 | `guard` | 1 | The guard's state |
 | `fleetpeer` | 13 | Signed requests between fleet members (sent by Panels, rarely by hand) |
 | `storage` | 15 | Where models, uploads, backups, exports and results live: test, apply, remove; the model cache |
-| `system` | 9 | The host: processes, provenance, time, network addresses (system disks, vms, time also read) |
+| `system` | 10 | The host: processes, displays, provenance, time, network addresses (system disks, vms, time also read) |
 | `disks` | 5 | Host disks: preview, apply a layout, format, mount, unmount (root; a privileged helper does it) |
 | `vms` | 8 | Virtual machines: status, metrics, save, start, stop, delete |
 | `update` | 13 | Panel and system updates: check, apply, roll back, approve, the update repository, schedules |
 | `train` | 7 | Training runs: start, stop, evaluate, export, turn into a Lexi model |
-| `adapters` | 13 | LoRA adapter runs: plan, start, stop, resume, evaluate, attach, deploy, detach |
+| `adapters` | 14 | LoRA adapter runs: plan, start, stop, resume, evaluate, attach, deploy, detach |
 | `ternary` | 7 | Ternary model training: plan, start, stop, resume, serve |
 | `tokengate` | 7 | TokenGate: train or import a gate, evaluate it, bind it to an instance |
 | `refusals` | 3 | Refusal checks of an instance's model |
@@ -184,6 +208,14 @@ lexi-ctl passwords unlock --password-file - --confirm-unlock
 | `spec` | 3 | Speculative decoding: capabilities of an engine build, plans for a model, the benchmark matrix |
 | `factory` | 5 | The model factory: plan, check, measure and build model variants |
 | `benchtools` | 5 | Benchmark tool jobs (llama-bench, quantize) and the CPU kernel benchmark |
+| `remake` | 2 | Measured quantization: make a model smaller on your own text and score it against the original |
+| `checkpoint` | 2 | Import a safetensors checkpoint (Qwen4 and others) into one GGUF file, or check one |
+| `tools` | 2 | The engine's offline tools for measuring, converting and preparing models, run as Fit jobs |
+| `kernels` | 2 | The engine's exact matrix kernels measured on the card next to the serving ones; serving never uses them |
+| `loom` | 2 | Loom packages and native Radeon code through the engine's quantizer, run as Fit jobs |
+| `shaders` | 3 | The engine's compute shaders: what is current, stale or missing; compile or validate |
+| `dev` | 34 | The development pages: source, runs, shaders, object files, images, lexi-dev's tools |
+| `gg` | 3 | Graph Gauntlet, the game the charts carry: leaderboard, runs, scores |
 
 The earlier commands keep working as they were: `lexi-ctl status`, `lexi-ctl instance start|stop|restart`,
 `lexi-ctl benchmark status|run|stop|export`, the curated read commands (`lexi-ctl models list`, `lexi-ctl gpu

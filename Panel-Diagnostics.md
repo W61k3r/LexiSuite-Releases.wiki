@@ -64,6 +64,13 @@ The `/rust/diagnostics/health` page distinguishes `/api/health` from `/api/statu
 
 Use `/rust/metrics` to inspect recorded event searches and telemetry, `/rust/qualification` for qualification receipts and `/rust/evidence` for signed evidence. A missing or unverifiable receipt is not proof of qualification.
 
+## Checks made before a release
+
+The health page also lists the checks made before a release of LexiSuite: how programs are linked, the list of
+libraries, the appliance in a virtual machine, the language files and the system calls of other engines. Each has its
+command and its last recorded result. From a terminal: `lexi-ctl health release-checks`. In the source tree,
+`tools/release-checks.py --run` runs them and records what came out.
+
 ## On-demand diagnostic evidence and configuration preservation
 
 1. Open **Diagnostics**. Read **Diagnostic checks and command line**, then **Boot self-test**. A not-available self-test or missing diagnostic check is not a passing result.

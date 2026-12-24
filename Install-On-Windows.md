@@ -90,7 +90,7 @@ LexiSuite-Setup.exe uninstall --scope all --delete-data
 
 For a relocated payload, pass `--media "D:\"` to install or upgrade. Installation is refused if the named media root does not contain the expected Windows payload folder. A current-user installation does not change system firewall rules; use all-users installation for optional LAN reachability.
 
-**Current limitations:** This is a text-mode Windows installer, not a graphical wizard. On Windows, large GPU memory values may be under-reported by the built-in adapter interface. The Linux release programs cannot be copied to Windows; the Windows programs are the ones in `suite/windows-x86_64/`. The programs are not code-signed, so Windows SmartScreen may ask before the first start.
+**Good to know:** The Windows installer runs in text mode. The built-in adapter interface of Windows may report a large GPU memory size as smaller than it is. The Windows programs are the ones in `suite/windows-x86_64/`; the Linux release programs are for Linux. Windows SmartScreen may ask before the first start, as the programs carry no code signature.
 
 ## Build and qualification status
 

@@ -107,9 +107,17 @@ The Vulkan runtime can load one recovery adapter at start: a GGUF LoRA adapter m
 - **Fit** makes a smaller model file with the suite's own quantizer and plans it against the card. See
   [Fit Lab](Panel-Fit-Lab).
 
-Version `780bccb` gives the same answers and the same speed as `d85535a`: checked December 19, 2026 on the same card and model file, 62 of 62 test answers identical, reading and writing speed within 1%. The figures here were measured on `d85535a` and keep that label.
+Version `5b5d65a` gives the same Qwen4 answers as `780bccb`: 151 of 151 test answers identical, December 23, 2026, on the same card and model file. It reads and writes faster. Qwen4-35B-A3B UD-IQ4_XS on one Radeon RX 7900 XTX capped at 291 W, a prompt of 30,105 tokens, 200 tokens written, the same file and settings on both versions, `5b5d65a` measured on an engine built from the engine source of this version, the rotated 4-bit cache q4_0h, in tokens a second:
 
-Speed on version `d85535a` (LexiEngine `d85535a` on December 14, 2026; llama.cpp b13335, the newest release on December 15, 2026; Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context on one Radeon RX 7900 XTX capped at 291 W, the same file on each, 256 tokens written after each prompt, medians of 3 runs; LexiEngine and llama.cpp draft one token ahead with the model's draft head):
+| Context and mode | Reads, `780bccb` | Reads, `5b5d65a` | Writes, `780bccb` | Writes, `5b5d65a` |
+|---|---:|---:|---:|---:|
+| 262,144, plain (mean of two runs) | 1,616 | **2,165** | 130 | **137** |
+| 131,072, plain (one run) | 1,817 | **2,276** | 131 | **137** |
+| 131,072, drafting one token (one run) | 1,618 | **2,259** | 168 | **177** |
+
+The figures below were measured on `d85535a` and keep that label.
+
+Speed on version `d85535a` (LexiEngine `d85535a` on December 14, 2026; llama.cpp b13335 on December 15, 2026; Qwen4-35B-A3B UD-IQ4_XS at a 65,536-token context on one Radeon RX 7900 XTX capped at 291 W, the same file on each, 256 tokens written after each prompt, medians of 3 runs; LexiEngine and llama.cpp draft one token ahead with the model's draft head):
 
 | What | LexiEngine, drafting | plain | llama.cpp b13335, drafting | plain |
 |---|---:|---:|---:|---:|
@@ -123,9 +131,8 @@ LexiEngine `d85535a` reads prompts of 3,659, 14,339 and 57,549 tokens at 2,783, 
 At a 262,144-token context with a 4-bit cache on each, after a 250,348-token prompt and drafting on each, LexiEngine writes 150.0 tok/s against 88.0 on llama.cpp b13335; the first token comes after 115.1 s on LexiEngine and 115.2 s on llama.cpp (December 15, 2026, one after another). All results are on [Benchmarks](Benchmarks).
 
 **Steady prompt times.** On Vulkan the runtime lends spare cache memory to the experts while it reads a prompt and
-takes it back afterwards. A prompt that borrowed nothing now goes straight on instead of waiting for memory it never
-lent. On a Radeon RX 7900 XTX, 9 of 45 prompts in a repeated run paused for about two seconds before this change and
-none of 45 after it, with the same seeded text written in every run.
+takes it back afterwards. A prompt that borrowed nothing goes straight on. On a Radeon RX 7900 XTX, none of 45 prompts in a repeated run
+paused, with the same seeded text written in every run.
 
 ## Engine command line
 

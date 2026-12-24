@@ -14,8 +14,8 @@ This page lists every change between the published version `f13f84e` (Testing Im
 
 ## LexiEngine (55)
 
-- GPU image carries the static Engine for the processors and the Vulkan Engine for the card. `5c7136692`
-- Image build carries LexiKernel (GPU), key 3, through its normal path. `f042ed091`
+- GPU system image build: the static Engine for the processors and the Vulkan Engine for the card. `5c7136692`
+- Image build script: a step for a LexiKernel (GPU) entry, key 3. `f042ed091`
 - Qwen4 Vulkan: serve adapter terms beside the packed matrices. `44d2fa174`
 - cpu-kernels: build the x86 kernel entry points on every architecture. `07832f495`
 - Qwen4 Vulkan: change the served adapter between requests. `b59ec9125`

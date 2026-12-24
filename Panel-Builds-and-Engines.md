@@ -29,6 +29,13 @@ Under **Build from source**, inspect available toolchains and patches before **P
 
 In **Other engine builds**, use **Check published engine releases** to request a release catalogue for the engine, **Select media engine build** to change a verified pointer or **Delete media engine build** after typing `DELETE`. The **Transfers** section includes both upstream and other engine downloads, and shows progress snapshots on page load.
 
+## Installed engine programs
+
+The **Engines** page has a table of the installed engine programs: version, number of options, and state (asking,
+answered, slow, no usable answer). A row fills itself in when its answer arrives; the page does not wait. A program that
+does not answer within its time limit (4 seconds, 45 for vLLM) is shown as slow and asked again after 10 minutes.
+`lexi-ctl engines catalog --status` shows the same.
+
 ## Add a media engine to an instance
 
 1. Open **Install a media engine or create a media instance**. Review **Reported engine inventory** and the installed builds in **Builds** before making changes.

@@ -166,6 +166,10 @@ The no-script form does not upload files or provide real-time token updates. Use
 | **Preview retention** (`chat.admin.preview-retention`) | Counts expired saved conversations without deleting any. | `/rust/chat/retention` |
 | **Prune old chats** (`chat.admin.prune-retention`) | Deletes eligible expired saved conversations after explicit confirmation; this cannot be undone. | `/rust/chat/retention` |
 
+A search key belongs to the provider it was entered for. When you choose another **Search provider** and leave the key
+field empty, the provider is saved, the old key is removed, web search is turned off, and the page says so. Enter the new
+provider's key and turn web search on again.
+
 ## Related pages
 
 See [Panel Overview](Panel-Overview), [Panel Models](Panel-Models), [Panel TokenGate](Panel-TokenGate) and [Reference Guided Tasks](Reference-Guided-Tasks).

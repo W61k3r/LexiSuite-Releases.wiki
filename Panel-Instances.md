@@ -64,10 +64,18 @@ you choose otherwise.
 
 **Settings a model does not use.** Parameters reads the selected model file and its backend and shows only what
 that model's runtime takes. The rest are gathered in one closed group at the end, **Not used by this model (N
-settings)**; each says why it does nothing here (for example "Qwen4 Vulkan serves one inference slot" beside
-`PARALLEL`). Their saved values are kept. A saved value the model does not accept is shown with a one-press
+settings)**; each says why it does nothing here (for example that Qwen4 drafts with its own draft head, beside a
+separate draft model). Their saved values are kept. A saved value the model does not accept is shown with a one-press
 correction. Example: an instance switched from Inkling 2 to Qwen4 keeps its `LORA_ADAPTER` value, but the field moves
 into the closed group, because Qwen4 on Vulkan does not bind adapters.
+
+**A launch option a model cannot use does not stop the start.** The Panel names it when the parameters are saved, the
+engine names it again when it starts, and the start goes on. For Qwen4: another kind of drafting than the model's own
+draft head is left out, a separate draft model (`.gguf`) is not loaded, and more requests at once than the runtime serves
+(16 on Vulkan, 1 on the processor) become that number.
+
+**Warnings of the engine's start.** What the engine warned about at its last start stands on the instance's card on the
+Status page, beside the Panel's own warnings.
 
 **What a Lexi Engine instance's Parameters show.**
 
@@ -183,6 +191,8 @@ Recommendations are only for a fresh Lexi Engine instance: an instance copied fr
 
 Open **Memory and engram tiers** at `/rust/lexi-engine` through the workflow page. **Engram storage tier** chooses automatic, host RAM, storage or a qualified device; slower tiers trade memory for latency. **Expert cache budget**, **Expert placement** and **Prewarmed experts** allocate RAM or device memory to reduce on-demand transfers. **Resident memory budget** and **Host RAM reserve** protect capacity. These are capability-gated: requesting an unsupported adapter or execution path fails rather than silently changing backend. Check the actual engine capabilities and saved-versus-running values after editing.
 
+Qwen4 on Vulkan writes its experts to files when they do not all fit on the card and in memory. **Folder for expert files** on the Parameters page chooses the folder: it needs room for a second copy of the experts and is best on the fastest drive. Blank uses a folder beside the model. Here and in **Slot snapshot path**, a folder whose name starts with a dash is passed as `./NAME`, with a warning.
+
 For measured tuning and automatic fit, see [Panel-Optimizer](Panel-Optimizer).
 
 ## Inkling 2 instances on Lexi Engine (since version `b753bf3`)
@@ -210,6 +220,8 @@ There is no setting for it: a model takes pictures when its engine says it does.
 [Panel LexiChat](Panel-LexiChat#attach-pictures-since-8f6f542).
 
 ## Instance, profile and launch control reference
+
+With **Max tokens per reply** left empty on LexiEngine, a request that names no limit of its own is answered until the model ends or the context is full.
 
 Each row below corresponds to a registered help marker (including the classic control when there is a matching classic selector). A feature's listed routes remain the authoritative paths for validation and persistence. The command-line column is populated only where a documented executable flag exists.
 

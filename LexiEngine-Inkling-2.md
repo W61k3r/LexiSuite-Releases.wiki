@@ -36,9 +36,9 @@ The routed experts of all 24 layers can be split across several ranks. A rank is
 
 - With it off, output is bit for bit as before. With it on, the result is deterministic, but not bit for bit that of one device: the ranks' sums are added in rank order. Checked against one device on version `2922c5c`: same top token on 512 of 512 positions with unrounded caches, KL 0.00008; from one near-tie between two experts on, the two can pick a different expert.
 - Rows cross between ranks through system memory. On one card it is therefore slower than one rank: 1,006 to 1,018 against 2,171 to 2,192 tok/s reading a 16,384-token prompt on a Radeon RX 7900 XTX.
-- Memory is checked for every card before anything is allocated. A card that cannot hold its share refuses the start and names the card, the bytes needed and the bytes free. Also refused: the options with a model other than Inkling 2 or Qwen3.8 Flash-Next, a device list whose length is not the number of ranks, options that disagree with the environment switches `LEXI_INKLING_TP` and `LEXI_INKLING_TP_DEVICES`, and `LEXI_INKLING_W4A8=1` together with tensor parallel.
+- Memory is checked for every card before anything is allocated. A card that cannot hold its share refuses the start and names the card, the bytes needed and the bytes free. The options win over the environment switches `LEXI_INKLING_TP` and `LEXI_INKLING_TP_DEVICES`. A rank without a readable device number runs on the first device, a warning names the value, and the start goes on. `LEXI_INKLING_W4A8=1` has no effect with tensor parallel; a warning says so.
 - The draft head, prompt reuse, pictures, adapters and decisions run on rank 0 as before.
-- Qwen3.8 Flash-Next takes the same options. There the experts are split, each further rank holding the share its card has room for; attention and every cache stay on rank 0. With two and three ranks on one card its output was bit for bit that of one device; across a Radeon RX 7900 XTX and an RTX 2060 it gave the same top token on 32 of 32 positions, not bit for bit. `--devices` naming more than the first rank's device beside tensor parallel is refused. The Qwen3.8 27B is not covered.
+- Qwen3.8 Flash-Next takes the same options. There the experts are split, each further rank holding the share its card has room for; attention and every cache stay on rank 0. With two and three ranks on one card its output was bit for bit that of one device; across a Radeon RX 7900 XTX and an RTX 2060 it gave the same top token on 32 of 32 positions, not bit for bit. `--devices` beside tensor parallel is not used when it names other devices than the ranks; a warning says so. The Qwen3.8 27B is not covered.
 
 ## Cache precision (since `45f8ce5`, November 29, 2026)
 
@@ -428,8 +428,8 @@ sides hold the same row of the same picture there, or neither holds picture rows
   the other way round.
 
 Tested without a device: `a_prompt_that_differs_only_in_the_picture_is_not_the_same`,
-`a_sequence_cut_inside_a_picture_continues_only_with_that_picture`. The scheduler used to switch reuse off for every
-image prompt; it now asks the prefix owner (`PrefixCache::attach_with_vision`, whose default still reuses nothing,
+`a_sequence_cut_inside_a_picture_continues_only_with_that_picture`. For an image prompt the scheduler
+asks the prefix owner (`PrefixCache::attach_with_vision`, whose default still reuses nothing,
 so the other runtimes are unchanged). The server keeps the encoded rows of the previous request's pictures, by the
 digest of their pixels: a conversation's next turn sends its pictures again and does not encode them again
 (tested: `a_picture_request_reaches_the_model_with_a_token_per_cell`).

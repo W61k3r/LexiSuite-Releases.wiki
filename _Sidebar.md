@@ -41,6 +41,7 @@
 - [Virtual Machines](Panel-Virtual-Machines)
 - [LexiOS and Secure Boot](Panel-LexiOS-and-Secure-Boot)
 - [LexiOS agentic development](LexiOS-Agentic-Development)
+- [Development tools](Development-Tools)
 - [macOS](Panel-macOS)
 
 ## APIs and reference
@@ -57,6 +58,9 @@
 - [Typed Decisions API](API-Typed-Decisions)
 - [Guided Tasks](Reference-Guided-Tasks)
 - [Panel Feature Reference](Reference-Panel-Features)
+- [Commands of lexi-ctl](Reference-Commands)
+- [Offline tools of LexiEngine](Reference-Offline-Tools)
+- [Engine switches](Reference-Engine-Switches)
 
 ## Evidence, policy and help
 - [Benchmarks](Benchmarks)
@@ -66,6 +70,7 @@
 - [License](License)
 - [Third-party credits](Third-Party-Credits)
 - [Release Notes](Release-Notes)
+- [Every change in 5b5d65a](Changes-5b5d65a)
 - [Every change in 780bccb](Changes-780bccb)
 - [Every change in d85535a](Changes-d85535a)
 - [Every change in f13f84e](Changes-f13f84e)

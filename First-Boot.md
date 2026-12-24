@@ -4,10 +4,10 @@
 
 ## What appears after selecting a kernel
 
-1. From the USB boot menu select **1 LexiKernel** or **2 LexiOS on Linux 7.4**. The Linux entry in the current image is **7.4-rc7**.
+1. From the USB boot menu select **1 LexiKernel**, **2 LexiOS on Linux 7.4** or, where the menu shows it, **3 LexiKernel (GPU)**; entry 2 starts by itself after 5 seconds. The Linux entry is the released **Linux 7.4**, unmodified. Entry 3 is the entry for a Radeon RX 7900 series card; without one it runs on the processors.
 2. The first boot expands the `LEXIDATA` data partition and filesystem to fill the stick (verified for both kernels).
 3. Read the **local status console**. It reports the signing/Secure Boot state, the **setup code** and the **Panel address**. In the USB appliance the Panel listens on **port 8090**; the actual network address is displayed locally. Do not guess an address. On the **2 LexiOS on Linux 7.4** entry the address starts with `https://`, and below it the console prints `Certificate SHA-256 (compare with the browser's warning):` followed by the fingerprint in two rows of colon-separated pairs.
-4. Use another browser on the **trusted local network** to open that displayed address. The Panel made its own certificate, so the browser warns once: open the certificate details, check that its SHA-256 fingerprint matches the console, and only then continue. A plain `http://` request from another machine is redirected to `https://`; clear text is answered only for the machine itself. On the **1 LexiKernel** entry the Panel still uses plain `http://` on the local network. Before enrollment, the browser shows a standalone **First-boot setup** page with the **Secure enrollment** form, not the normal authenticated dashboard.
+4. Use another browser on the **trusted local network** to open that displayed address. The Panel made its own certificate, so the browser warns once: open the certificate details, check that its SHA-256 fingerprint matches the console, and only then continue. A plain `http://` request from another machine is redirected to `https://`; clear text is answered only for the machine itself. On the LexiKernel entries (1 and 3) the Panel still uses plain `http://` on the local network. Before enrollment, the browser shows a standalone **First-boot setup** page with the **Secure enrollment** form, not the normal authenticated dashboard.
 
 ## The local console keyboard
 

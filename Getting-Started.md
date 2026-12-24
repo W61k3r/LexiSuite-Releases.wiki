@@ -4,11 +4,11 @@
 
 ## 1. Download the newest image
 
-The newest image, the developer image of `780bccb` (December 19, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries it as well. All-in-one images have a model already in their model folder, so the stick serves a model with no download. Each is in its own repository. [Qwen4-35B-A3B](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image) (36.4 GB, a 64 GB stick or larger) carries T31 (`780bccb`); these carry T30 (`d85535a`): [MedGemma 2 26B-A4B](https://huggingface.co/Wa1k3r/MedGemma-2-26B-A4B-it-LexiSuite-AIO-Image) (19.1 GB, a 32 GB stick or larger), [Inkling-2-Mini](https://huggingface.co/Wa1k3r/Inkling-2-Mini-LexiSuite-AIO-Image) (19.2 GB, a 32 GB stick or larger), [MedGemma 2 E4B](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image) (7.2 GB, a 16 GB stick or larger) and [Qwythos 9B](https://huggingface.co/Wa1k3r/Qwythos-9B-LexiSuite-AIO-Image) (7.2 GB, a 16 GB stick or larger). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
+The newest image, the developer image of `5b5d65a` (December 24, 2026), is on the [download page](https://lexipanel.com/download/); [huggingface.co/Wa1k3r/LexiSuite](https://huggingface.co/Wa1k3r/LexiSuite) carries it as well. All-in-one images have a model already in their model folder, so the stick serves a model with no download. Each is in its own repository. [Qwen4-35B-A3B](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image) (36.4 GB, a 64 GB stick or larger) carries T31 (`780bccb`); these carry T30 (`d85535a`): [MedGemma 2 26B-A4B](https://huggingface.co/Wa1k3r/MedGemma-2-26B-A4B-it-LexiSuite-AIO-Image) (19.1 GB, a 32 GB stick or larger), [Inkling-2-Mini](https://huggingface.co/Wa1k3r/Inkling-2-Mini-LexiSuite-AIO-Image) (19.2 GB, a 32 GB stick or larger), [MedGemma 2 E4B](https://huggingface.co/Wa1k3r/medgemma-2-E4B-it-LexiSuite-AIO-Image) (7.2 GB, a 16 GB stick or larger) and [Qwythos 9B](https://huggingface.co/Wa1k3r/Qwythos-9B-LexiSuite-AIO-Image) (7.2 GB, a 16 GB stick or larger). Earlier images are on the [Releases page](https://github.com/W61k3r/LexiSuite-Releases/releases); there, take the newest release. It has three kinds of file:
 
 | File | What it is |
 |---|---|
-| `LexiSuite-<id>-developer.img.xz` | The USB image, the developer image (about 1,400 MB compressed, 6.4 GB written). `<id>` is the source commit it was built from. |
+| `LexiSuite-<id>-developer.img.xz` | The USB image, the developer image (about 1,537 MiB compressed, 6.3 GiB written). `<id>` is the source commit it was built from. |
 | `LexiSuite-<id>-developer.img.xz.sha256` | Its checksum. Keep it in the same folder as the image. |
 | `install-to-usb.sh` | The Linux installer script (when the release includes it). |
 
@@ -30,10 +30,10 @@ The script checks the image against its checksum, lists only USB disks, refuses 
 
 Restart the PC, open its boot-device menu (often F12, F11 or Esc) and choose the USB stick.
 
-- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and every image since uses the same one (`d85535a` included); a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
+- **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and every image since uses the same one (`5b5d65a` included); a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
 - **Secure Boot off:** the stick boots as it is. A development image asks before starting LexiKernel unverified.
 
-The boot menu offers two systems. Start with **2 LexiOS on Linux 7.4**: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. [Kernels](Kernels) compares them.
+The boot menu offers LexiOS and LexiKernel. Start with **2 LexiOS on Linux 7.4**, which also starts by itself after 5 seconds: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. Where the menu shows it, **3 LexiKernel (GPU)** is the entry for a Radeon RX 7900 series card; without one it runs on the processors. [Kernels](Kernels) compares them.
 
 On the first boot the data partition grows to fill the stick.
 

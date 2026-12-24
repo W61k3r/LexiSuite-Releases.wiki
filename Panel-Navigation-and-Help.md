@@ -35,6 +35,47 @@ are reached from the pages that link to them, from **System overview**, and from
 
 **Find a feature** submits a read-only search to `/rust/search`. It searches registry names, tooltips, native paths, API descriptions and command descriptions, and also guided-task titles and summaries. Administrative tasks do not appear in results for viewers. Select a result to open its real page or guided task. A direct `/rust/help/features` registry finder is also available.
 
+## Web desktop
+
+`/rust/desktop` shows the Panel as a desktop. The bar holds the application menu (**Alt+Space**), the open windows,
+four workspaces, the overview and a way back to the classic Panel. A Panel page opens in a window without its header;
+it is the same page with the same permissions. The desktop has windows of its own:
+
+| Window | What it does |
+| --- | --- |
+| File manager | Two panes over the Files root: open, preview, rename, copy, move, upload, download. **Move to trash** moves into the folder `Trash` there; nothing is deleted. |
+| Terminal | A shell of the Panel's computer, for an administrator signed in with a password. It starts with **Start**, one for each administrator; closing the window asks first and ends it. |
+| Chat | The chats of the account, one of them with its other versions, and a message with its answer as it is written, formatted as on the chat page. An answer goes on while the window is minimized, and a notice tells when it is complete. Pictures, files, tools and settings are on the chat page. |
+| Models | Every model file with size, type and folder, sorted and searched, and the downloads with speed and time left. It deletes nothing. |
+| Instances | What runs, with Start, Stop and Restart. Stop and Restart ask first. |
+| Updates | How the system stands, and a check when you ask for one. Approving and installing stay on the updates page. |
+| Text editor | Opens and saves UTF-8 text files below the Files root. A file with Windows line ends opens read-only. |
+| Log viewer | The engine's log and the launch log, followed live, with filters and export. |
+| Task center | The Fit Lab's jobs; the running one can be cancelled. |
+| Live monitor | Engines, memory and graphics cards as the Overview reads them. |
+| Desktop settings | Theme, spacing, accent color, bar position, movement, and whether windows reopen. |
+
+Layout, pins and settings are kept for each account on the Panel's computer. On a narrow screen the desktop is a
+launcher with one window at a time. The classic Panel stays the start page.
+
+### Layouts and remote screens
+
+**Web desktop layouts** (`/rust/desktop/manage`) keeps window layouts and lets each person choose the keys of the
+desktop.
+
+**Remote screens** (`/rust/desktop/screens`, administrators) shows and controls the screen of another computer that
+runs a VNC server, in a browser window of the web desktop. Only changed parts of the picture are sent, and a screen
+without input for five minutes is closed. The same page opens the desktop of this computer itself, drawn without a
+display or a graphics card. From a terminal: `lexi-ctl desktop screens`, `screen-save`, `screen-check` and
+`screen-local`.
+
+**Programs** on the same page is the list of programs in the menu of this computer's desktop. It is empty as installed.
+Give each a name, its whole path and its arguments; a program that speaks Wayland and draws without the graphics card
+opens in a window, on Linux. Such a program runs with all the rights of the Panel's account, so only an administrator who
+signed in with name and password adds, changes, removes or starts one, and a Panel of the root account starts none. The
+menu shows a new program when the desktop is opened again. From a terminal: `lexi-ctl desktop screens` lists them, and
+`lexi-ctl --sign-in NAME desktop program-save` and `program-remove` change the list.
+
 ## Themes
 
 The **Theme** list in the header changes the whole Panel at once, and the choice is kept:
@@ -97,6 +138,9 @@ The read-only feature catalog is `GET /api/ux/features`, with `features` and `ar
 | API navigation (`overview.nav-api`) | Opens advanced inference interfaces and route information. | `/rust/advanced/inference` | — | — |
 | System navigation (`overview.nav-system`) | Opens system administration, access, network, storage, and updates. | `/rust/system` | — | — |
 | Help navigation (`overview.nav-help`) | Opens offline Help, topic links, the feature finder, and guided tasks. | `/rust/help` | — | — |
+
+A channel's token belongs to the server it was entered for. When you move a channel's address to another server and leave the
+token field empty, the channel is saved without the old token and the page says so; enter the new server's token.
 
 ## Related guides
 

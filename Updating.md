@@ -1,6 +1,6 @@
 # Updating LexiSuite
 
-> A disk installed from image `45f8ce5` (11/29/2026) or later has no updater configuration: its Update page reports "Not configured". Writing a new image remains the tested way to update.
+> A disk installed from image `45f8ce5` (11/29/2026, carried over) or later has no updater configuration: its Update page reports "Not configured". Writing a new image remains the tested way to update.
 
 The classic Panel's **Status** page shows the **version, short source commit and UTC build date** of the Panel binary currently serving the page. The same fingerprint appears in the classic footer. A manually compiled development binary may display `commit unknown` or `built unknown`: this is not evidence of an approved release. `/api/version` provides the longer machine-readable build identity.
 

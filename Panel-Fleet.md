@@ -53,6 +53,17 @@ field (`fleet` or `lan`) of `POST /api/fleet/settings`; `GET /api/fleet` and
 `GET /api/crash-evidence/status` show it with what it does now, whether it was chosen, and whether the default was
 kept from before.
 
+## Watch for boxes that stop answering
+
+1. On the primary, open **Fleet**, check **watch for boxes that stop answering** and save. In a terminal:
+   `lexi-ctl fleet settings --failover-watch on --confirm-settings`.
+2. On a box that has a stopped instance ready for the same model, check the same option and list that instance under
+   **Instances of this box that may stand in for another**. In a terminal: `--standby spare`.
+3. **Boxes that stop answering** on the primary then lists every box with how fresh its report is. For a box that
+   stopped, it names each instance that was running there and the stopped one that could take over.
+
+The watch only reports. It starts, stops and moves nothing.
+
 ## Diagnose links and prepare an overlay
 
 1. Open `/rust/fleet/links` to inspect **Local clock and network**, **Members**, and **Configuration drift**. A missing, stale or untrusted clock is not evidence of safe signed action delivery.

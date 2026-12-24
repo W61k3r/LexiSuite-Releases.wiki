@@ -5,7 +5,7 @@ Train on a local dataset, evaluate measured results, export receipt-verified art
 ## Fine-tune a LoRA, evaluate it and deploy
 
 1. Open **Training** (`/rust/train`) and select **Base GGUF from model library**. Use [Panel Models](Panel-Models) to import a valid GGUF first if none appears.
-2. Open **Browse or upload a dataset**, place a file in the approved Models or Uploads directory, and supply **Dataset file path (under Models or Uploads)**. Select **Dataset format** to match the file.
+2. Open **Browse or upload a dataset**, place a file in the approved Models or Uploads directory, and supply **Dataset file path (under Models or Uploads)**. Select **Dataset format** to match the file. In a chat file (`.jsonl`, one conversation a line) only the answers are trained on. The model file needs a chat template. An answer may carry its reasoning as `reasoning_content` or between `<think>` tags before it; it is trained on where the template writes it. A `.jsonl` file that holds no conversations is trained on as plain text, with a warning. The log says how much reasoning was left out, how many earlier answers are only read, and how many conversations were longer than the sequence length.
 3. Set **Training mode** to LoRA, then configure **LoRA rank**, **LoRA alpha**, **LoRA dropout (0..1)** and **LoRA targets (comma separated: q,k,v,o,gate,up,down)**. Full training does not use these adapter settings.
 4. Set **Optimizer steps**, **Batch size**, **Sequence length**, **Learning rate**, **Checkpoint every N steps**, **Evaluation fraction (0 to 0.5)** and **Seed**. To enforce a quality requirement at deployment, enter **Target evaluation loss (optional)**. A held-out fraction greater than zero is required for later evaluation.
 5. Choose **Precision (reported by lexi-train)** and **Executor (reported by lexi-train)**. Only worker-advertised options are offered; if the worker is unavailable, the page explains why no new run can start. Optionally select **Resume verified managed checkpoint (only an identical job configuration is accepted)**.
@@ -16,6 +16,8 @@ Train on a local dataset, evaluate measured results, export receipt-verified art
 10. Use **Detach and restart** when finished. Confirm the action; this removes the selected adapter and restarts the instance. Do not confuse an attached-adapter record with uninterrupted inference.
 
 The matching guided task is **Fine-tune a LoRA, evaluate it and deploy** at `/rust/training/guides/lora-deploy` (also `/rust/guides/training.lora-deploy`). The guide requires an explicit verified managed checkpoint for its trained-adapter evaluation, uses registered routes, reports each JSON result, and waits for confirmed completion rather than assuming it. It provides a real stop reversal for a newly queued job and a detach reversal for a deployed adapter. If a browser session closes, open Training to inspect durable runs; the guide's input handoff is not a separate persistence system.
+
+The form for a Qwen4 adapter has optional limits: it stops the run and keeps the last good checkpoint when the loss, the gradient, or the change of an adapter matrix in one step passes the number you give. On the processor, **Most memory for a step** makes a run keep less and compute the rest again; the adapter comes out the same, and a run that needs more than the limit ends and says how much. On a Vulkan card, the first step can be checked against the processor before the run. In a terminal these are the fields `stop_loss`, `stop_gradient`, `stop_change`, `replay_memory_mb` and `card_check` of `lexi-ctl train start --body`.
 
 ### Adapters on Inkling 2 (since version `b753bf3`)
 
@@ -36,6 +38,16 @@ multiple of 4. The trainer on this page does not train Inkling 2 adapters. Since
 The guided task **Lexify a model on its instance** is at `/rust/training/guides/lexify-model` (also `/rust/guides/training.lexify-model`). It checks the job's recorded `state = completed` and requires digest-verified receipts (`has_receipts`) before allowing you to treat an outcome as verified. It can request the registered cooperative stop when a newly started search is still active.
 
 For a joined fleet, **Per-node Lexification status** on `/rust/fleet` shows the member's reported topology, latest receipt and active configuration. **Run Lexification there** queues a signed request for an online permitted member. It does not copy another member's settings or measurement evidence.
+
+## Limits and checks of a run
+
+- A Qwen4 adapter run can stop by itself when its loss, its gradient or its change from the start passes a limit. The
+  limits are on the Training page and are kept with the run.
+- A LoRA run on the processor can be held to a memory limit for each step. It computes again what it does not keep;
+  the adapter is the same, byte for byte.
+- A LoRA run on a Vulkan card can first check one step against the processor, forward and backward, and says how many
+  operations matched.
+- Preference data is accepted for DPO, ORPO, SimPO and choosing the right answer out of several.
 
 ## Native worker operations
 
