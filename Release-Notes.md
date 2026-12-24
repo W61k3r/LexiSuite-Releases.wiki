@@ -191,8 +191,7 @@ The image passed all nine boot checks, Secure Boot included.
 #### Download
 
 - The image of this version is replaced by the developer image of `780bccb`.
-- `LexiSuite-d85535a-qwen4-developer.img.xz` (the developer image with Qwen4-35B-A3B in its model folder), 36.3 GB, 44.6 GB when written (a 64 GB stick or larger), SHA-256 `6c35fe7e0c8b21ea4d94ad13ef4289ade02d30e7a9809ff6774204d693468776`.
-- It is on [Hugging Face](https://huggingface.co/Wa1k3r/LexiSuite) and in its own repository, [Qwen4-35B-A3B-LexiSuite-AIO-Image](https://huggingface.co/Wa1k3r/Qwen4-35B-A3B-LexiSuite-AIO-Image).
+- The Qwen4-35B-A3B all-in-one image of this version is replaced by the one of `780bccb`.
 - Secure Boot: the images are signed with the same development certificate as the earlier testing images, so a PC that started one of those with Secure Boot on starts this one as it is.
 
 ## `f13f84e` · December 12, 2026 · Testing Image 29

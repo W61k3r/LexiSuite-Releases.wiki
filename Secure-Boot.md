@@ -12,7 +12,7 @@
 
    `29:27:71:94:3A:D9:40:C7:F0:2F:9D:B8:D6:9C:47:BF:E6:F8:8F:8B:6C:42:E7:BC:D3:8E:6E:DF:4D:48:3D:8C`
 
-   Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expires on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. The earlier certificate (images up to `d484004`) had the fingerprint `6C:EF:94:48:63:C1:F2:31:AA:CF:59:DF:9C:47:13:B8:17:CA:B8:0D:91:FB:E7:58:E2:81:C9:7B:7E:9D:59:44`; it can stay in `db` beside the new one.
+   Images from `45f8ce5` on are signed with a new development certificate (valid November 29, 2026 to November 29, 2031; the earlier one expired on December 5, 2026). A PC that enrolled the earlier certificate refuses these images with Secure Boot on (tested in a virtual machine, November 29, 2026) until the new certificate is appended to `db` once, by the same steps. The earlier certificate (images up to `d484004`) had the fingerprint `6C:EF:94:48:63:C1:F2:31:AA:CF:59:DF:9C:47:13:B8:17:CA:B8:0D:91:FB:E7:58:E2:81:C9:7B:7E:9D:59:44`; it can stay in `db` beside the new one.
 
    Use the fingerprint as a cross-check against the release instructions. It is **not** an independent trust anchor if the release source is compromised.
 

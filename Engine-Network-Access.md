@@ -99,5 +99,3 @@ All registered endpoints are protected in this mode, including `/health`, `/v1/h
 - TLS currently uses HTTP/1.1, not HTTP/2. Use a valid server certificate and configure the client to verify it.
 - Authentication is scoped to the configured instance. An API key for one service does not automatically grant access to another.
 - A private ephemeral loopback port is created for the TLS-to-HTTP transport. Local processes on the same host can access the loopback HTTP transport while the TLS listener is active; enforce host-local trust accordingly.
-- The Panel's instance-launch code is unchanged; it can forward the new engine command-line flags when its own control is wired.
-- Hardware and external-client interoperability still require testing on the target system. The provided TLS tests use in-memory Unix socket pairs rather than physical or LAN networking.

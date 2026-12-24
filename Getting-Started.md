@@ -33,7 +33,7 @@ Restart the PC, open its boot-device menu (often F12, F11 or Esc) and choose the
 - **Secure Boot on:** enroll the LexiSuite development certificate first (images from `45f8ce5`, November 29, 2026, on use a new certificate, and every image since uses the same one (`5b5d65a` included); a PC that enrolled the earlier one needs the new one once), by *appending* it to the firmware's allow-list; the existing keys stay. Steps are on [Secure Boot](Secure-Boot).
 - **Secure Boot off:** the stick boots as it is. A development image asks before starting LexiKernel unverified.
 
-The boot menu offers LexiOS and LexiKernel. Start with **2 LexiOS on Linux 7.4**, which also starts by itself after 5 seconds: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi) and is still limited. Where the menu shows it, **3 LexiKernel (GPU)** is the entry for a Radeon RX 7900 series card; without one it runs on the processors. [Kernels](Kernels) compares them.
+The boot menu offers LexiOS and LexiKernel. Start with **2 LexiOS on Linux 7.4**, which also starts by itself after 5 seconds: it supports the widest range of hardware and runs the GPU natively. **1 LexiKernel** is LexiSuite's own Rust kernel; it needs an active IOMMU (Intel VT-d or AMD-Vi). **3 LexiKernel (GPU)** is the entry for a Radeon RX 7900 series card; without one it runs on the processors. [Kernels](Kernels) compares them.
 
 On the first boot the data partition grows to fill the stick.
 

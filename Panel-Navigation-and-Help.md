@@ -18,12 +18,12 @@ frame, so the header, instance bar and tabs stay the same wherever you are.
 | **Engines** | Engines, Builds, Decisions, Speculation, API |
 | **Media** | Images, Speech, Transcription, Video |
 | **Optimize** | Optimize, Backend tuning, Validate, Monitor |
-| **Bench** | Bench, Comparison |
-| **Fit** | Fit, Allocation and routing, Training, Abliteration lab |
-| **GPU** | GPU, GPU Tuning |
+| **Bench** | Bench, Comparison, Compute kernels |
+| **Fit** | Fit, Allocation and routing, Training, Abliteration lab, Measured quantization, Checkpoint import, Offline tools, Loom |
+| **GPU** | GPU, GPU Tuning, Card test |
 | **Fleet** | Fleet, Sync, Multi-node, Links |
 | **Files** | The file manager |
-| **System** | In sections. Overview; Network: Network, Firewall, Time; Storage: Storage, Backup & recovery, Installers & USB; Access: Users & access, Passwords, Security, Guard and policies, Agentic system, Attestation; Hardware: Hardware & drivers, Power options, VM hosting; Software: Updates, Services, LexiOS, LexiAgent, Branding, Administration; Tools: Diagnostics, Logs, Terminal |
+| **System** | In sections. Overview: System monitor, Overview, LexiOS parts; Network: Network, Firewall, Encryption, Time, Paired devices; Storage: Storage, Backup & recovery, Installers & USB; Access: Users & access, Passwords, Security, Guard and policies, Agentic system, Attestation; Hardware: Hardware & drivers, Power options, VM hosting; Software: Updates, Services, Linux distribution install, LexiAgent, Branding, Administration; Tools: Diagnostics, Logs, Terminal |
 | **Help** | Help, Guided tasks, Find a feature |
 
 Hover or click a tab to open its menu; with the keyboard, focus a tab and press the down arrow, and Escape closes the

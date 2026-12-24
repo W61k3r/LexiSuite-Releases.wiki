@@ -67,7 +67,7 @@ LexiEngine was ahead in every one of the 14 comparisons in this table that both 
 
 ## One Panel interface
 
-After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top (**Status, Models, Run, Optimize, Fleet, Files, System, Help**); each tab opens a drop-down menu of its pages, and the open tab shows them as a row of sub-tabs. On a wide screen the **Layout** choice in the header can put the instances and tools in a list on the left instead (**Side tree**); **Top tabs** is the default. Every page opens inside that frame. **Help → Find a feature** searches every control, setting and guided task by name without changing anything. Start with [Panel Overview](Panel-Overview), then [Navigation and Help](Panel-Navigation-and-Help).
+After first-boot enrollment, the Panel opens at `/`. Its tabs run across the top (**Status, Chat, Models, Parameters, Workload, Engines, Media, Optimize, Bench, Fit, GPU, Fleet, Files, System, Help**); a tab with several pages opens a drop-down menu of them, and the open tab shows them as a row of sub-tabs. On a wide screen the **Layout** choice in the header can put the instances and tools in a list on the left instead (**Side tree**); **Top tabs** is the default. Every page opens inside that frame. **Help → Find a feature** searches every control, setting and guided task by name without changing anything. Start with [Panel Overview](Panel-Overview), then [Navigation and Help](Panel-Navigation-and-Help).
 
 ## What can I do in the Panel?
 

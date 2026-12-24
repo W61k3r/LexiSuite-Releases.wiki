@@ -8,7 +8,7 @@
 
 **Does installation erase my computer?**  Flashing **erases the selected USB drive**. The documented procedure does not install to internal disks. If you select an internal disk as the write destination, that disk will be destroyed; always verify the target before confirming.
 
-**Which image and Linux version?**  The current image is the newest developer image, `LexiSuite-<id>-developer.img.xz`, on the Releases page, with a **Linux 7.4** boot entry and LexiKernel. Where the boot menu shows it, a third entry, **3 LexiKernel (GPU)**, is the LexiKernel entry for a Radeon RX 7900 series card. Do not mix artifacts or checksums.
+**Which image and Linux version?**  The current image is the newest developer image, `LexiSuite-<id>-developer.img.xz`, on the Releases page, with a **Linux 7.4** boot entry and LexiKernel. The third entry of its boot menu, **3 LexiKernel (GPU)**, is the LexiKernel entry for a Radeon RX 7900 series card. Do not mix artifacts or checksums.
 
 **What size stick do I need?**  **8 GB or larger**. The developer image of `5b5d65a` is **6.3 GiB** before `LEXIDATA` expansion; check the current release for its exact download size. The image has no models.
 
